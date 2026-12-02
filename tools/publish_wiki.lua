@@ -127,7 +127,7 @@ for _, p in ipairs( list ) do
 		else
 			p.timestamp = l.timestamp
 			local copy = DIR .. '/live/' .. p.title:gsub( '[^%w%.%-]', '_' )
-			write( copy, l.text )
+			write( copy, l.text .. '\n' ) -- MediaWiki drops the final newline
 			local lines = tonumber( shell( "diff '" .. copy .. "' '" .. p.file .. "' | grep -c '^[<>]'" ) ) or 0
 			state = string.format( 'differs: %d lines (diff %s %s)', lines, copy, p.file )
 			if l.user ~= who then
