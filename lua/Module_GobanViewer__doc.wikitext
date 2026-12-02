@@ -75,7 +75,7 @@ One corner of a problem, with its solution to step through:
 * Rules: captures, suicide, setup stones (<code>AB</code>, <code>AW</code>, <code>AE</code>) at any move, passes, <code>MN</code>. Only the main line of the record is shown.
 * Marks of the record are drawn on their move: labels (<code>LB</code>), triangles, squares, circles and crosses (<code>TR</code>, <code>SQ</code>, <code>CR</code>, <code>MA</code>).
 * Every text from the record is shown as plain text, never as wikitext.
-* Size: a 268-move game is about 206 KB of HTML, a tenth of the post-expand include limit; two or three long games fit on one page. It has only ‹ ›; with <code>jump=10</code>, about 416 KB.
+* Size: a 268-move game is about 206 KB of HTML, with only ‹ › (with <code>jump=10</code>, about 416 KB). Through the template it counts twice towards the post-expand include limit, since MediaWiki counts each level of nesting: about 413 KB, a fifth of the limit, so three long games fit on one page. A direct <code>#invoke</code> counts once.
 * Two boards made from identical calls on one page need different <code>id</code> values.
 * A mistake in the record or a parameter shows a red message instead of a board.
 * Styles: [[Module:GobanViewer/styles.css]]. The SGF parser: [[Module:SGF]].

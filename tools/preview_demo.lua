@@ -1,8 +1,9 @@
 -- Previews drafts/Goban_viewer_demo.wikitext on a real wiki without saving anything: a parse request with
 -- TemplateSandbox's preview parameters runs the page as if Module:GobanViewer held the text sent along,
 -- so the modules run on the wiki's own Scribunto and parser. A preview stands in for one page only, so
--- Module:SGF is inlined into Module:GobanViewer, and the boards call the module with #invoke instead
--- of the template. The stylesheet is not sent (sh tools/check_css.sh checks it): the preview uses the
+-- Module:SGF is inlined into Module:GobanViewer. The boards keep their {{Goban viewer}} calls: the saved
+-- template's #invoke reaches the text sent along, and the size counts the template as an article
+-- would (twice the module's output: MediaWiki counts each level of nesting). The stylesheet is not sent (sh tools/check_css.sh checks it): the preview uses the
 -- saved Module:GobanViewer/styles.css, or reports that its page has no content if there is none.
 --
 -- Prints the limit report and every error in the page, and writes sandbox/preview/page.html: the
@@ -23,8 +24,7 @@ local module, n = read( 'lua/Module_GobanViewer.lua' ):gsub( "local SGF = requir
 end )
 assert( n == 1, 'require of Module:SGF not found' )
 write( DIR .. '/module.lua', module )
-local page = read( 'drafts/Goban_viewer_demo.wikitext' ):gsub( '{{Goban viewer\n', '{{#invoke:GobanViewer|main\n' )
-write( DIR .. '/page.wikitext', page )
+write( DIR .. '/page.wikitext', read( 'drafts/Goban_viewer_demo.wikitext' ) )
 
 local res, raw = wiki.post( API, {
 	'action=parse', 'format=json', 'formatversion=2', 'title=Goban viewer demo', 'contentmodel=wikitext',
