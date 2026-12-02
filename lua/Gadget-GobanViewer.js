@@ -4,17 +4,25 @@
  * see README.md.
  *
  * Once a button of a viewer has been clicked, or has the focus, the left and right arrow keys step
- * back and forth: they click the ‹ or › of the caption shown. After every click on a button of the
- * bar, or Enter or Space on it, the focus moves to the same button of the new caption: the button
- * used lives in the caption that has just been hidden. So the keys keep working.
+ * back and forth: they click the ‹ or › of the caption shown. With Shift they move ten moves: they
+ * click « or » if the viewer has them (long games do not), else ‹ or › ten times, or up to the end.
+ * After every click on a button of the bar, or Enter or Space on it, the focus moves to the same
+ * button of the new caption: the button used lives in the caption that has just been hidden. So the
+ * keys keep working.
+ *
+ * The browser draws its focus ring around a button focused that way. After a click with the mouse the
+ * viewer gets the class gbv-mouse, under which the stylesheet draws no ring; the Tab key takes it away,
+ * so that someone moving with the keyboard sees where the focus is.
  *
  * MediaWiki's collapsible module stops clicks on its togglers from bubbling, handles Enter and Space
  * itself (without a click), and moves no focus: both listeners are on the capture phase, and the focus
- * moves once the module has handled the event.
+ * moves once the module has handled the event. Its toggling is synchronous, so ten clicks in a row
+ * step ten moves.
  * ES5, as gadgets are by default.
  */
 ( function () {
 	var KINDS = [ 'first', 'back', 'prev', 'next', 'fwd', 'last' ];
+	var JUMP = 10; // moves for Shift and an arrow, where there is no « or »
 
 	function kindOf( button ) {
 		for ( var i = 0; i < KINDS.length; i++ ) {
@@ -46,14 +54,32 @@
 		}, 0 );
 	}
 
+	// the button of that kind in the caption shown, if it is on
+	function live( frame, kind ) {
+		var nav = shown( frame );
+		var button = nav && nav.querySelector( '.gbv-' + kind );
+		return button && !button.classList.contains( 'gbv-off' ) ? button : null;
+	}
+
 	document.addEventListener( 'click', function ( e ) {
 		var button = e.target.closest && e.target.closest( '.gbv-btn' );
-		if ( button ) {
-			refocusLater( button );
+		if ( !button ) {
+			return;
 		}
+		var frame = button.closest( '.gbv-frame' );
+		if ( frame && e.detail > 0 ) { // a click of the mouse (or a tap), not one from a key
+			frame.classList.add( 'gbv-mouse' );
+		}
+		refocusLater( button );
 	}, true );
 
 	document.addEventListener( 'keydown', function ( e ) {
+		if ( e.key === 'Tab' ) {
+			var marked = document.querySelectorAll( '.gbv-mouse' );
+			for ( var i = 0; i < marked.length; i++ ) {
+				marked[ i ].classList.remove( 'gbv-mouse' );
+			}
+		}
 		var button = e.target.closest && e.target.closest( '.gbv-btn' );
 		if ( !button ) {
 			return;
@@ -62,18 +88,27 @@
 			refocusLater( button );
 			return;
 		}
-		if ( ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ) {
+		if ( ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) || e.altKey || e.ctrlKey || e.metaKey ) {
 			return;
 		}
 		var frame = button.closest( '.gbv-frame' );
-		var nav = frame && shown( frame );
-		if ( !nav ) {
+		if ( !frame || !shown( frame ) ) {
 			return;
 		}
 		e.preventDefault();
-		var step = nav.querySelector( e.key === 'ArrowLeft' ? '.gbv-prev' : '.gbv-next' );
-		if ( step && !step.classList.contains( 'gbv-off' ) ) {
-			step.click();
+		var back = e.key === 'ArrowLeft';
+		var step = back ? 'prev' : 'next';
+		var jump = e.shiftKey && live( frame, back ? 'back' : 'fwd' );
+		if ( jump ) {
+			jump.click();
+			return;
+		}
+		for ( var n = e.shiftKey ? JUMP : 1; n > 0; n-- ) {
+			var one = live( frame, step );
+			if ( !one ) {
+				break;
+			}
+			one.click();
 		}
 	}, true );
 }() );

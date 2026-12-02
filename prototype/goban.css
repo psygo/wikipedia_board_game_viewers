@@ -2,9 +2,9 @@
  * Stylesheet for Module:GobanViewer. On a wiki it is Module:GobanViewer/styles.css (TemplateStyles).
  * Same rules as the sibling projects: every selector starts with .gbv (or html.<state> .gbv), colours
  * of the page come from Codex tokens through var( --token, fallback ), no @import, no external urls.
- * The board's own colours are fixed, like a picture: kaya wood, slate and shell stones, in both themes.
- * They copy the kaya board of neofanaro.io, whose wood and stones are pictures; TemplateStyles allows
- * no picture but from Commons, so here they are gradients.
+ * The board's own colours are fixed, like a picture: kaya wood and plain stones, in both themes. They
+ * copy neofanaro.io's viewer in its dark theme: plain stones on a picture of kaya; TemplateStyles allows
+ * no picture but from Commons, so here the wood is gradients.
  *
  * Sizes: inside the board, 1em is one intersection (a tile), and the module positions everything in
  * whole em. The tile is a whole number of pixels: the module sets it inline as the font size of the
@@ -46,7 +46,7 @@
 	margin-left: auto;
 	margin-right: auto;
 }
-@media ( max-width: 640px ) {
+@media ( max-width: 960px ) {
 	.gbv-left,
 	.gbv-right {
 		float: none;
@@ -97,16 +97,16 @@
 .gbv-dot {
 	justify-self: end;
 }
-/* the stones' own gradients, with a rim that shows on a page of the same colour */
+/* the stones' colours, with a rim that shows on a page of the same colour */
 .gbv-dot-b,
 .gbv-caps b:first-child::before {
-	background: radial-gradient( circle at 33% 33%, #353d3b, #161a1a 31%, #090c0c 73% ) #161616;
+	background: #161616;
 	box-shadow: 0 0 0 1px rgba( 255, 255, 255, 0.18 );
 }
 .gbv-dot-w,
 .gbv-caps b + b::before {
-	background: radial-gradient( circle at 30% 28%, #fcfcfc, #dcdcdc 32%, #a8a8a8 70%, #979898 76% ) #f5f5f5;
-	box-shadow: inset 0 0 0 1px rgba( 0, 0, 0, 0.35 );
+	background: #f5f5f5;
+	box-shadow: inset 0 0 0 1px #161616;
 }
 
 /* ---------------------------------------------------------------- the frame: the board, then the
@@ -176,19 +176,15 @@
 	position: absolute;
 }
 
-/* lines: through the middle of their tiles, from end to end of the grid (not the coordinates). The
-   reference board draws them in #1a1208 about half a pixel wide (a pixel of the screen on a screen of
-   two pixels per px), which anti-aliasing makes a whole pixel at about half ink. Here, a whole pixel of
-   that ink on the wood, opaque so that crossings are no darker: crisp on any screen, as boxes are
-   drawn on whole px. The edge is a whole pixel of #1a1208; the module writes its lines last, so that
-   they are drawn over the ends of the others. */
+/* lines: through the middle of their tiles, from end to end of the grid (not the coordinates), a whole
+   pixel of #1a1208, as the reference draws them (1/32 of a tile, about a pixel at this size). The
+   edge of the board is thicker, as there: 2.75/32 of a tile, here the nearest odd number of pixels
+   and at least 3px, centred on the same pixel as the lines that end on it, so that a stone on the
+   edge stays centred on it (below). The module writes the edge lines last, so that they are drawn
+   over the ends of the others. */
 .gbv-h,
-.gbv-v {
-	background: #6b4f2d;
-}
-.gbv-o,
-.gbv-h.gbv-e,
-.gbv-v.gbv-e {
+.gbv-v,
+.gbv-o {
 	background: #1a1208;
 }
 .gbv-h {
@@ -228,6 +224,36 @@
 	margin-bottom: calc( 0.5em - 0.5px );
 	margin-bottom: calc( 1em - round( down, 0.5em, 1px ) - 1px );
 }
+/* the edge: 2K + 1px thick, K = clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ), from K before the
+   pixel of the lines to K after it, and K beyond the lines across it where those end */
+.gbv-h.gbv-e {
+	height: 3px;
+	margin-top: calc( 0.5em - 1.5px );
+	height: calc( 2 * clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) + 1px );
+	margin-top: calc( round( down, 0.5em, 1px ) - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
+.gbv-v.gbv-e {
+	width: 3px;
+	margin-left: calc( 0.5em - 1.5px );
+	width: calc( 2 * clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) + 1px );
+	margin-left: calc( round( down, 0.5em, 1px ) - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
+.gbv-board:not( .gbv-cutl ) .gbv-h.gbv-e {
+	margin-left: calc( 0.5em - 1.5px );
+	margin-left: calc( round( down, 0.5em, 1px ) - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
+.gbv-board:not( .gbv-cutr ) .gbv-h.gbv-e {
+	margin-right: calc( 0.5em - 1.5px );
+	margin-right: calc( 1em - round( down, 0.5em, 1px ) - 1px - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
+.gbv-board:not( .gbv-cutt ) .gbv-v.gbv-e {
+	margin-top: calc( 0.5em - 1.5px );
+	margin-top: calc( round( down, 0.5em, 1px ) - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
+.gbv-board:not( .gbv-cutb ) .gbv-v.gbv-e {
+	margin-bottom: calc( 0.5em - 1.5px );
+	margin-bottom: calc( 1em - round( down, 0.5em, 1px ) - 1px - clamp( 1px, round( 0.043em - 0.5px, 1px ), 9px ) );
+}
 /* star points: 0.18 of a tile across */
 .gbv-o {
 	width: 0.2em;
@@ -263,9 +289,11 @@
 	font-size: 0.5em;
 }
 
-/* stones: .gbv-b and .gbv-w, 0.92 of a tile across, slate and shell */
+/* stones: .gbv-b and .gbv-w, 0.92 of a tile across, plain: black, and white with a dark rim of 1/32
+   of a tile, as the reference draws them */
 .gbv-b,
 .gbv-w {
+	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -279,11 +307,13 @@
 }
 .gbv-b {
 	color: #f5f5f5;
-	background: radial-gradient( circle at 33% 33%, #353d3b, #262c2a 12%, #1b2020 21%, #161a1a 31%, #111515 42%, #0d1010 57%, #090c0c 73% ) #161616;
+	background: #161616;
 }
 .gbv-w {
 	color: #161616;
-	background: radial-gradient( circle at 30% 28%, #fcfcfc, #f7f7f7 10%, #ececec 20%, #dcdcdc 32%, #c9c9c9 46%, #b8b8b8 60%, #a8a8a8 70%, #979898 76% ) #f5f5f5;
+	background: #f5f5f5;
+	border: 1px solid #161616;
+	border-width: clamp( 1px, round( 0.031em, 1px ), 3px );
 }
 /* move numbers: shown in a figure; in a viewer, only while the # button is on */
 .gbv-b > span,
@@ -453,6 +483,11 @@
 }
 .gbv-btn:active {
 	background: var( --background-color-interactive-subtle--active, #dadde3 );
+}
+/* no focus ring after a click of the mouse: the optional key script marks the viewer gbv-mouse, and
+   takes the mark away when the Tab key is used (TemplateStyles rejects :focus-visible) */
+.gbv-mouse .gbv-btn:focus {
+	outline: none;
 }
 .gbv-btn.gbv-off {
 	opacity: 0.4;

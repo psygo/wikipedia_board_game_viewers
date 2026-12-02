@@ -29,7 +29,7 @@
 --   coords    yes/no: coordinates (A–T, 1–19) on the left and bottom. Default no.
 --   region    part of the board, as two corners: "A19:K10" (board coordinates) or "aa:jj" (SGF points).
 --             Default: the record's VW property, else the whole board.
---   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 1.4em per
+--   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 2.1em per
 --             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
@@ -49,7 +49,7 @@ local p = {}
 
 local STYLES = 'Module:GobanViewer/styles.css'
 local LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ' -- board coordinates skip I
-local TILE = 1.4 -- default size of an intersection, in em of the viewer's text
+local TILE = 2.1 -- default size of an intersection, in em of the viewer's text
 -- the wood around the grid, in intersections: past the tiles of the outer lines, and on a cut side
 -- (region), where the lines run on to the edge of their tiles
 local PAD, CUT = 0.125, 0.625

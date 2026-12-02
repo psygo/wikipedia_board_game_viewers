@@ -28,7 +28,7 @@ local boards = {
 	tsumego = { 'sgf', 'region', 'width', 'caption', {
 		sgf = sgf( 'tsumego' ),
 		region = 'K19:T9',
-		width = '20em',
+		width = '30em',
 		caption = 'The problem: step through the solution with the arrows.',
 	} },
 	figure = { 'sgf', 'controls', 'numbers', 'move', 'align', 'caption', {
@@ -44,12 +44,12 @@ local boards = {
 		controls = 'no',
 		region = 'A10:K1',
 		coords = 'yes',
-		width = '16em',
+		width = '24em',
 		caption = 'The lower left corner after move 31, where the record marks two points, A and 1.',
 	} },
 	nine = { 'sgf', 'width', {
 		sgf = sgf( 'example_9x9' ),
-		width = '22em',
+		width = '33em',
 	} },
 }
 
