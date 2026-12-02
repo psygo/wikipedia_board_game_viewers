@@ -1,3 +1,4 @@
+{{Module rating|alpha}}
 A parser for [[Smart Game Format|SGF]] (FF[4]) game records, for other modules to <code>require</code>. Used by [[Module:GobanViewer]].
 
 == Usage ==
@@ -36,3 +37,11 @@ end
 * Repeated properties in one node are merged; lowercase letters in property names (FF[3]) are dropped.
 * Not handled: the <code>CA</code> property (the text is taken as UTF-8, as on a wiki), and points for games other than Go.
 * Tests: [https://github.com/psygo/wikipedia_goban/tree/main/lua/test lua/test] in the source repository.
+
+<includeonly>{{Sandbox other||
+<!-- Categories below this line; interwikis at Wikidata -->
+[[Category:Go (game) templates]]
+}}</includeonly>
+<noinclude>
+[[Category:Module documentation pages]]
+</noinclude>

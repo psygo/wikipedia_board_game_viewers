@@ -1,4 +1,6 @@
+{{Module rating|alpha}}
 {{Lua|Module:SGF}}
+{{Uses TemplateStyles|Module:GobanViewer/styles.css}}
 A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. The board copies the look of a kaya board: wood, slate and shell stones, drawn with gradients, every line and stone on whole pixels.
 
 The buttons: ⏮ « ‹ ''n'' › » ⏭, then #. ‹ › step one move, « » ten, ⏮ ⏭ go to the first and the last move, # shows or hides the move numbers. ⏮ ⏭ and « » are left out of long games, whose size they would multiply (see <code>jump</code>). With the optional gadget [[MediaWiki:Gadget-GobanViewer.js]] (or the same script as a user script), the arrow keys ← → step too, once a button has been clicked.
@@ -77,3 +79,11 @@ One corner of a problem, with its solution to step through:
 * Two boards made from identical calls on one page need different <code>id</code> values.
 * A mistake in the record or a parameter shows a red message instead of a board.
 * Styles: [[Module:GobanViewer/styles.css]]. The SGF parser: [[Module:SGF]].
+
+<includeonly>{{Sandbox other||
+<!-- Categories below this line; interwikis at Wikidata -->
+[[Category:Goban templates]]
+}}</includeonly>
+<noinclude>
+[[Category:Module documentation pages]]
+</noinclude>
