@@ -139,5 +139,5 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 ## Next steps
 
-+ Save the new versions of the pages (`luajit tools/publish_wiki.lua --save`, or by hand from the README), and the gadget if an interface administrator agrees.
++ The gadget, if an interface administrator agrees; until then the arrow keys are a user script. (The pages themselves are saved with `luajit tools/publish_wiki.lua --save --keys` after each pushed change.)
 + Variations could be extra captions with their own togglers, at the cost of size.
