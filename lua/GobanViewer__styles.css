@@ -49,7 +49,8 @@
 }
 
 /* What MediaWiki collapses is hidden; before its script runs, so is everything marked collapsed, which
-   gives the right first position (and the only one without JavaScript). */
+   gives the right first position (and the only one without JavaScript). display: none, unlike the
+   hidden="until-found" that MediaWiki sets, also keeps find-in-page from opening a hidden caption. */
 .gbv .mw-collapsed,
 .gbv-flag {
 	display: none;
