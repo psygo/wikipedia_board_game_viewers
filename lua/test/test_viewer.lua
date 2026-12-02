@@ -99,7 +99,7 @@ hasNot( 'no buttons without controls', html, 'gbv-btn' )
 eq( 'diagram shows the end by default', stoneCount( html ), 3 )
 has( 'last move marked', html, 'class="gbv-lmb"' )
 has( 'board size label', html, 'aria-label="Go board, 9×9"' )
-has( 'tile size from the width', html, '--gbv-t:calc(100cqw / 9.8)' )
+has( 'tile size from the width', html, 'font-size:10.2041cqw">' )
 has( 'default width', html, 'style="width:13.72em"' )
 eq( 'lines', countOf( html, 'class="gbv-h' ) .. ' ' .. countOf( html, 'class="gbv-v' ), '9 9' )
 eq( 'edge lines', countOf( html, ' gbv-e"' ), 4 )
@@ -111,7 +111,7 @@ has( 'screen reader text', html, 'Black: C7, E5. White: G3.' )
 html = build( { sgf = '(;SZ[9]AB[cc]AW[gg];B[ee])', controls = 'no', move = '0', coords = 'no' } )
 eq( 'move=0 shows the setup', stoneCount( html ), 2 )
 hasNot( 'no coordinates', html, 'gbv-cx' )
-has( 'no coordinate margin', html, '--gbv-t:calc(100cqw / 9)' )
+has( 'no coordinate margin', html, 'font-size:11.1111cqw">' )
 
 -- a numbered figure: the position before move `from`, then every move numbered
 html = build( { sgf = KO, controls = 'no', numbers = 'yes', coords = 'no' } )
@@ -336,8 +336,8 @@ end
 check( 'a mixed walk', allOk )
 has( 'one # button, outside the captions', html, 'class="gbv-btn gbv-numbtn mw-customtoggle-k-num" role="button"' )
 eq( 'only one # button', countOf( html, 'gbv-numbtn' ), 1 )
-has( 'the # button sits under the board', html, 'style="top:calc(var(--gbv-t) * 19.8)">#</span>' )
-has( 'marks are in the captions', html, '<span class="gbv-lmb" style="left:16.8em;top:3em"></span></div>' )
+has( 'the # button sits under the board', html, 'style="top:100cqw">#</span>' )
+has( 'marks are in the captions, with the board font size', html, '<span class="gbv-lmb" style="left:16.8em;top:3em;font-size:5.0505cqw"></span></div>' )
 
 -- opening elsewhere, and with numbers shown
 html = build( { sgf = KISEI, id = 'k', move = '150', numbers = 'yes' } )

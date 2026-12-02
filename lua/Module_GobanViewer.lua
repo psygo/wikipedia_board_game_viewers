@@ -302,6 +302,10 @@ local function geometry( cols, rows, rg, coords )
 	g.m = ( coords and cols <= #LETTERS ) and COORD or 0
 	g.w = rg.c1 - rg.c0 + 1 + g.m
 	g.h = rg.r1 - rg.r0 + 1 + g.m
+	-- one intersection as a font size: the frame is a size container, so 100cqw is its width. Inline,
+	-- because TemplateStyles rejects container queries, cqw and var() in font-size (the wikitext
+	-- sanitizer, which checks style attributes, allows them)
+	g.font = 'font-size:' .. num( 100 / g.w ) .. 'cqw'
 	function g.x( c ) return g.m + c - g.c0 end
 	function g.y( r ) return r - g.r0 end
 	function g.inside( c, r ) return c >= g.c0 and c <= g.c1 and r >= g.r0 and r <= g.r1 end
@@ -378,13 +382,14 @@ end
 local GLYPH = { tr = '△' }
 
 -- The marks of a state: the last move (gbv-lmb, gbv-lmw) and the record's markup (gbv-k: labels,
--- triangles, ...). Positioned in intersections, like the stones: those classes set the font size to one
--- intersection, so they can be drawn outside the board too (in the captions).
-local function drawMarks( g, st, lastMove, skip )
+-- triangles, ...). Positioned in intersections, like the stones; outside the board (in the captions)
+-- they need the board's font size too: style is then g.font.
+local function drawMarks( g, st, lastMove, skip, style )
+	style = style and ( ';' .. style ) or ''
 	local out = {}
 	local m = st.move
 	if lastMove and m and not m.pass and g.inside( m.c, m.r ) then
-		out[ #out + 1 ] = '<span class="gbv-lm' .. m.color:lower() .. '" style="' .. at( g, m.c, m.r ) .. '"></span>'
+		out[ #out + 1 ] = '<span class="gbv-lm' .. m.color:lower() .. '" style="' .. at( g, m.c, m.r ) .. style .. '"></span>'
 	end
 	for _, k in ipairs( st.marks ) do
 		if g.inside( k.c, k.r ) and not ( skip and skip[ k.r * g.cols + k.c ] ) then
@@ -392,7 +397,7 @@ local function drawMarks( g, st, lastMove, skip )
 			local cls = 'gbv-k gbv-' .. k.kind .. ' gbv-on-' .. k.on
 			if k.text and mw.ustring.len( k.text ) > 2 then cls = cls .. ' gbv-long' end
 			out[ #out + 1 ] = '<span class="' .. cls .. '"' .. ( text and ' aria-hidden="true"' or '' ) .. ' style="' ..
-				at( g, k.c, k.r ) .. '">' .. ( text and ( '<span>' .. text .. '</span>' ) or '' ) .. '</span>'
+				at( g, k.c, k.r ) .. style .. '">' .. ( text and ( '<span>' .. text .. '</span>' ) or '' ) .. '</span>'
 		end
 	end
 	return table.concat( out )
@@ -570,11 +575,11 @@ local function drawInteractive( g, game, s0, opts )
 		navs[ #navs + 1 ] = '<div class="gbv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s .. '">' ..
 			table.concat( bar ) .. statusText( g, st ) ..
 			( opts.comments and commentHtml( st.comment ) or '' ) ..
-			( s == s0 and describe( g, game.stones, s ) or '' ) .. drawMarks( g, st, true ) .. '</div>'
+			( s == s0 and describe( g, game.stones, s ) or '' ) .. drawMarks( g, st, true, nil, g.font ) .. '</div>'
 	end
 	local numbersFlag = '<span class="gbv-flag' .. collapsible( opts.numbers ) .. '" id="' .. idp .. 'num"></span>'
 	local numbersButton = '<span class="gbv-btn gbv-numbtn ' .. tgp .. 'num" role="button" title="' .. MSG.numbers ..
-		'" style="top:calc(var(--gbv-t) * ' .. num( g.h ) .. ')">#</span>'
+		'" style="top:' .. num( g.h * 100 / g.w ) .. 'cqw">#</span>'
 	return table.concat( stones ), table.concat( navs ), numbersFlag, numbersButton
 end
 
@@ -730,14 +735,13 @@ local function build( args )
 	end
 
 	local caption = trim( args.caption )
-	-- --gbv-t is the size of one intersection: the frame is a size container, so 100cqw is its width
 	local html = {
 		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '" style="width:', width, '">',
 		flag( args.info, true ) and header( root, args ) or '',
-		'<div class="gbv-frame" style="--gbv-t:calc(100cqw / ', num( g.w ), ')">',
+		'<div class="gbv-frame" style="container-type:inline-size">',
 		numbersFlag or '',
 		'<div class="gbv-board" role="img" aria-label="', string.format( MSG.board, cols, rows ),
-		'" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em">', drawGrid( g ), layers, '</div>',
+		'" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em;', g.font, '">', drawGrid( g ), layers, '</div>',
 		interactive and ( numbersButton .. below ) or '',
 		'</div>',
 		interactive and '' or below,
