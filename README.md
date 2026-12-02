@@ -4,7 +4,7 @@
 
 A Goban viewer for Wikipedia.
 
-Two Lua modules (Scribunto) and a TemplateStyles sheet: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, as a viewer that steps through the moves or as a fixed diagram (a position, or a numbered figure as in books). No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements. See [Docs.md](Docs.md) for how it works, and for design notes and next steps.
+Two Lua modules (Scribunto) and a TemplateStyles sheet: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, as a viewer that steps through the moves or as a fixed diagram (a position, or a numbered figure as in books). The board copies the kaya board of [neofanaro.io](https://neofanaro.io): wood, slate and shell stones and the same buttons, ⏮ « ‹ › » ⏭ and #, with every line and stone on whole pixels. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. See [Docs.md](Docs.md) for how it works, and for design notes and next steps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
@@ -33,9 +33,9 @@ Every parameter is listed in [lua/Module_GobanViewer__doc.wikitext](lua/Module_G
 
 `index.html` is a viewer: drag the handles on the left and right edges to change the page width, and use the Theme button (system / light / dark). `article.html` is the mock article itself, with five boards. The prototype is published with GitHub Pages on every push (see `.github/workflows/pages.yml`).
 
-## Try the modules (run in an en.wiki preview, not saved there yet)
+## The wiki pages
 
-Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of these pages exists on en.wiki yet). The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`:
+Needs Scribunto and TemplateStyles. One paste-ready file per wiki page; the modules, the stylesheet, the template and the demo page were first saved on en.wiki in December 2026. The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`. The gadget is optional: it only adds the arrow keys.
 
 <table>
   <thead>
@@ -73,6 +73,11 @@ Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of 
       <td>yes</td>
     </tr>
     <tr>
+      <td><code>MediaWiki:Gadget-GobanViewer.js</code> (an interface administrator only, with a line in <code>MediaWiki:Gadgets-definition</code>), or a user script such as <code>User:Fanaro009/GobanViewer.js</code>, loaded from <code>common.js</code></td>
+      <td><a href="lua/Gadget-GobanViewer.js"><code>lua/Gadget-GobanViewer.js</code></a></td>
+      <td>no: copy of <code>prototype/goban-keys.js</code></td>
+    </tr>
+    <tr>
       <td>a user subpage, e.g. <code>User:Fanaro009/Goban viewer demo</code></td>
       <td><a href="drafts/Goban_viewer_demo.wikitext"><code>drafts/Goban_viewer_demo.wikitext</code></a></td>
       <td>no: the demo article, made by <code>tools/build_demo.lua</code></td>
@@ -83,7 +88,7 @@ Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of 
 ## Development
 
     luajit lua/test/test.lua      # the tests: parser, rules, and every click of a 268-move game
-    luajit tools/build_demo.lua   # rebuild prototype/article.html, the demo article and lua/GobanViewer__styles.css
+    luajit tools/build_demo.lua   # rebuild prototype/article.html, the demo article, and the copies in lua/ of the stylesheet and the key script
     sh tools/check_css.sh         # check the stylesheet against the en.wiki TemplateStyles sanitizer
     luajit tools/preview_demo.lua # run the demo article on en.wiki's parser, without saving: limits and errors
 

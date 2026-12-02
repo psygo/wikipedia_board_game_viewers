@@ -1,6 +1,6 @@
 # wikipedia_goban
 
-A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, either as a viewer that steps through the moves or as a fixed diagram. No image, no SVG, and no JavaScript of its own.
+A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, either as a viewer that steps through the moves or as a fixed diagram. No image, no SVG, and no JavaScript of its own; an optional gadget adds the arrow keys. It copies the look and the buttons of the kaya board of neofanaro.io.
 
 ## Why
 
@@ -16,6 +16,7 @@ A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Mo
 + `lua/Module_SGF__doc.wikitext`, `lua/Module_GobanViewer__doc.wikitext`: paste into `Module:SGF/doc` and `Module:GobanViewer/doc`.
 + `lua/template/Goban_viewer.wikitext`: the `{{Goban viewer}}` wrapper, documented by `Module:GobanViewer/doc`.
 + `lua/GobanViewer__styles.css`: paste into `Module:GobanViewer/styles.css`. Generated copy of `prototype/goban.css`; never edit.
++ `lua/Gadget-GobanViewer.js`: the optional arrow keys, for `MediaWiki:Gadget-GobanViewer.js` or a user script. Generated copy of `prototype/goban-keys.js`; never edit.
 + `lua/test/`: `test.lua` runs `test_sgf.lua` and `test_viewer.lua` with a small mock of the `mw` library (`mw_mock.lua`). Run `luajit lua/test/test.lua` from the project root.
 + `data/`: the SGF records of the demo. `example_9x9.sgf` was made for the demo and is not a real game.
 + `prototype/`: standalone HTML.
@@ -23,8 +24,9 @@ A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Mo
   + `article.html`: mock article with five boards. Generated, never edit.
   + `goban.css`: the real stylesheet.
   + `collapsible-shim.js`: stands in for core's `jquery.makeCollapsible`, with only the behaviour the module relies on. Nothing from it goes to the wiki.
+  + `goban-keys.js`: the arrow keys (see below). The demo loads it.
   + `vector-stub.css`, `theme-toggle.js`: copied from `wikipedia_barchart`.
-+ `tools/build_demo.lua`: runs the real module under luajit and writes `prototype/article.html` from `tools/article.template.html`, then copies the stylesheet to `lua/`. It also writes `drafts/Goban_viewer_demo.wikitext` from `tools/article.template.wikitext`: the same five boards as a wiki page, each a whole `{{Goban viewer}}` call with its record inside `<nowiki>`. Run it after any change to the module, the stylesheet, either template or `data/`.
++ `tools/build_demo.lua`: runs the real module under luajit and writes `prototype/article.html` from `tools/article.template.html`, then copies the stylesheet and the key script to `lua/`. It also writes `drafts/Goban_viewer_demo.wikitext` from `tools/article.template.wikitext`: the same five boards as a wiki page, each a whole `{{Goban viewer}}` call with its record inside `<nowiki>`. Run it after any change to the module, the stylesheet, either template or `data/`.
 + `drafts/Goban_viewer_demo.wikitext`: the demo article, to paste into a user subpage. Generated, never edit.
 + `tools/preview_demo.lua`: previews the demo article on en.wiki without saving anything (see Checks).
 + `tools/check_css.sh`: sends the stylesheet to the en.wiki sanitizer and lists what it drops (see below).
@@ -35,22 +37,42 @@ A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Mo
 `jquery.makeCollapsible` is loaded by core on every page that has an element with the class `mw-collapsible`. Its "custom" variant hides or shows an element with `id="mw-customcollapsible-X"` whenever an element with the class `mw-customtoggle-X` is clicked. The module builds the whole game out of that:
 
 + Every stone that is not on the board for the whole game is a custom collapsible with its own id (`…-s12`). Stones that never change are drawn plainly.
-+ Every position has its caption, a custom collapsible (`…-n12`): the buttons, the move number, who played where, the captures, the comment, and the marks of that move (the last-move ring, labels). Only the current caption is expanded.
-+ A button is a custom toggler whose class list names exactly what differs between two positions: both captions, and every stone shown in one and not the other. The › of position 12 toggles caption 12, caption 13, the stone played at move 13 and any stones it captured. One click and the board is at position 13.
++ Every position has its caption, a custom collapsible (`…-n12`): the bar of buttons with the move number, who played where, the captures, the comment, and the marks of that move (the last-move ring, labels). Only the current caption is expanded.
++ A button is a custom toggler whose class list names exactly what differs between two positions: both captions, and every stone shown in one and not the other. The › of position 12 toggles caption 12, caption 13, the stone played at move 13 and any stones it captured. One click and the board is at position 13. ⏮ « » ⏭ are the same, between position 12 and the first, the one 10 moves back or on, and the last.
++ A button is an empty span with a class for its kind (`gbv-first`, `gbv-back`, `gbv-prev`, `gbv-next`, `gbv-fwd`, `gbv-last`); the stylesheet draws its icon with borders (triangles of 8 by 10 pixels, bars of 2 by 10), and its `title` is its name for screen readers. One that cannot be used (‹ at the start) is a plain span with `gbv-off`.
++ A caption takes no box of its own (`display: contents`): its bar, status and comment are rows of the frame, after the board, and the stylesheet orders them around the one # button (`order`), which is outside the captions: bar, #, status, comment, as in the reference viewer.
 + An element can carry several `mw-customtoggle-*` classes. Core looks up the togglers of each collapsible with `$( '.mw-customtoggle-X' )`, one collapsible at a time, so one click toggles all of them. This was checked in core's source (`resources/src/jquery/jquery.makeCollapsible.js`).
-+ The # button toggles an empty collapsible, `gbv-flag`, placed before the board and the captions. The stylesheet reads its state with the `~` combinator to show or hide the move numbers, and to turn the last-move ring red while they are shown.
++ The # button toggles an empty collapsible, `gbv-flag`, placed before the board and the captions. The stylesheet reads its state with the `~` combinator to show or hide the move numbers, and to hide the last-move ring while they are shown: the number marks the last move, as in the reference. A mark of the record on the last move also takes the ring's place.
 + Every collapsible needs at least one toggler, or core adds a [hide] button to it. The tests check this for every board.
 + Collapsing adds the class `mw-collapsed` and sets `hidden="until-found"`. The stylesheet hides `.gbv .mw-collapsed` with `display: none`. That also gives the right first position before the script runs, and the only one without JavaScript, since the module writes `mw-collapsed` on everything that starts hidden. It also keeps the browser's find-in-page out of hidden captions. Core listens for `beforematch` and would expand a found caption by itself, leaving two captions shown.
 + Core sets `content: none !important` on `::before` of custom collapsibles, so the stylesheet never uses `::before` on stones or captions.
 + Without JavaScript (`html.client-nojs`) the buttons are hidden and the reader sees the position given by `move`.
 
+## Arrow keys (optional)
+
++ Core gives a custom toggler `tabindex="0"`, and handles Enter and Space on it, but no other key, and moves no focus. The button used lives in the caption that has just been hidden, so without help the focus is lost after every step.
++ `prototype/goban-keys.js`, a short ES5 script, adds both, as the reference viewer does: once a button has been clicked (or has the focus), ← and → click the ‹ or › of the caption shown, and after every click, Enter or Space on a button of the bar, the focus moves to the same button of the new caption (else to ‹ or ›). Arrow keys elsewhere on the page are left alone, and so is an arrow with a modifier key.
++ Core stops clicks on its togglers from bubbling (`stopPropagation`) and handles Enter and Space without a click, so the script listens on the capture phase and moves the focus once core is done (`setTimeout`).
++ A wiki runs no script for readers but its gadgets: on en.wiki that takes an interface administrator (the page `MediaWiki:Gadget-GobanViewer.js` and a line in `MediaWiki:Gadgets-definition`, e.g. `* GobanViewer[ResourceLoader|default]|GobanViewer.js`). Anyone can use it as a user script: save it as a user subpage and load it from `common.js` with `mw.loader.load`. Without it, everything but the arrow keys works.
+
 ## Board geometry
 
-+ The board's font size is one intersection: everything inside is placed in whole `em`, so the board is a grid of absolutely positioned spans (lines, star points, stones, marks) with no measurements in the stylesheet.
-+ The frame is a size container (`container-type: inline-size`) and the board's font size is `100 / columns` cqw, so the board fills its frame and shrinks with the column. Both are inline styles, because TemplateStyles rejects them (see below). A browser without container queries falls back to `font-size: 1.4em` from the stylesheet.
-+ Coordinates take a margin of 0.8 intersection on the left and bottom. A cut side (`region`) draws its lines to the edge of the crop instead of a border.
-+ The marks of a position are drawn inside its caption, which is outside the board, so the module gives them the board's font size and positions as well.
-+ Default width: 1.4em per intersection (about 28em for 19×19). `max-width: 100%` keeps it in the column; under 640px floats are cancelled.
++ The board's font size is one intersection (a tile): everything inside is placed in whole `em`, so the board is a grid of absolutely positioned spans (lines, star points, stones, marks). The module gives a line only its tile (`top:3em`); the stylesheet draws it from end to end of the grid.
++ The tile is a whole number of pixels, so that nothing is placed on a fraction of a pixel. The viewer (`.gbv`) is a size container, and the module sets on it `--t: round(down, Xcqw, 1px)`, X = 100 divided by the width of the wood in tiles; the board and the marks of the captions take `font-size: var(--t)`. These are inline styles, because TemplateStyles rejects `container-type`, `cqw`, custom properties and `var()` in `font-size` (see below). A browser without `round()` (Chrome before 125) draws the board at the size of the text.
++ Before, the tile was a fraction of a pixel (17.64 px), so each line, star point and stone was rounded to pixels on its own, and lines of 1px sat half a pixel off the centre of the stones: the misplacement that showed at some intersections.
++ Now everything is centred on the same pixel. Let h = `round(down, 0.5em, 1px)`. A line is 1px at h from the corner of its tile; a stone, star point or ring is 2R + 1px across with R = `round(x - 0.5px, 1px)`, at h − R: its centre is h + 0.5px, the centre of the line, whether the tile is odd or even. Sizes: stones 0.92 of a tile, star points 0.18, the last-move ring 0.36, as in the reference.
++ No half pixels: Chromium draws boxes on whole CSS pixels even on a screen of two pixels per px (a 0.5px line is drawn 1px; only shadows and transforms go finer), so lines of half a pixel would put the stones half a pixel off again.
++ The reference board draws its lines about half a pixel wide, which anti-aliasing turns into a whole pixel at about half ink. Here, lines are a whole pixel of that colour on the wood (`#6b4f2d`, opaque so that crossings are no darker), and the edge a whole pixel of `#1a1208`. The module writes the edge lines last, so they are drawn over the ends of the others.
++ The wood (the board's padding) is 0.125 tile around the grid, so 0.625 tile from the outer lines, as in the reference (20 px for a cell of 32); a cut side (`region`) has 0.625 tile more, as its lines run on half a tile to the edge of the crop. The module marks the cut sides with the classes `gbv-cutl`, `gbv-cutr`, `gbv-cutt`, `gbv-cutb` (not `gbv-cr`: that is the circle mark), and the padding is rounded down to whole pixels too.
++ Coordinates (`coords=yes`, off by default) take one whole tile on the left and at the bottom.
++ The marks of a position are drawn inside its caption, which is outside the board, so the module gives them the board's font size and positions as well. Their origin is the frame's, which is as wide as the board (`width: fit-content`; the rows under it take `width: 0; min-width: 100%`, so as not to widen it), and the stylesheet moves them by the wood (`translate`, rounded the same way).
++ Default width: 1.4em per tile of wood (about 27em for 19×19). `max-width: 100%` keeps it in the column; under 640px floats are cancelled. `width` (or `size`) takes em, px (a plain number is px) or %; since the tile is rounded down, the board can be a few pixels narrower than the viewer, and is centred in it.
+
+## The look
+
++ The reference is the kaya theme of neofanaro.io's viewer: pictures of kaya wood and of slate and shell stones. TemplateStyles allows no `url()` but to upload.wikimedia.org, and the pictures cannot go to Commons without a known source and licence, so the wood and the stones are gradients sampled from the pictures: a linear gradient of the wood's colour across the board, low repeating gradients for the grain (periods of 7, 11, 23 and 41 px, so that they do not line up), soft radial blotches; and a radial gradient for each kind of stone.
++ The board has rounded corners (0.25rem). The players are a grid of two columns, a stone and the name in bold, black first. The facts line gives the date, komi, result and the length of the game.
++ The buttons are those of the reference: 2rem square (narrower on a narrow board), rounded, the page's colour, a hover and an active background from Codex tokens, 40% opacity when off. Pass and Reset are left out: there is no playing on the board without a script.
 
 ## What the sanitizers allow
 
@@ -58,12 +80,12 @@ Two sanitizers apply. They were probed on en.wiki in December 2026.
 
 **TemplateStyles** (the stylesheet). `tools/check_css.sh` sends the stylesheet as a TemplateSandbox preview (`templatesandboxtitle`, `templatesandboxcontentmodel=sanitized-css`), which renders the `<templatestyles>` tag as if the page were saved and lists every error. A plain `action=parse` with `contentmodel=sanitized-css` reports only the last error of each kind, which hid most of the problems at first.
 
-+ Rejected: `container-type` and the `container` shorthand, the `cqw` and `cqi` units, `@container`, custom property declarations, `var()` in `font-size`, `var()` in the `border-color` longhand, `:has()`, `:focus-visible`, `text-wrap`, `pointer-events`.
-+ Accepted: `var()` in `color`, `background`, `outline` and the `border` shorthand; `vw`, `clamp()`, `min()`, `aspect-ratio`, `inset`, the `~` combinator, `[hidden]`, `radial-gradient()`, selectors on `html.client-nojs` and `html.skin-theme-*`, `!important`.
++ Rejected: `container-type` and the `container` shorthand, the `cqw` and `cqi` units, `@container`, custom property declarations, `var()` in `font-size`, `var()` in the `border-color` longhand, `:has()`, `:focus-visible`, `text-wrap`, `pointer-events`, gradient colour stops with two positions (`#000 0 1px`), `url()` to any host but upload.wikimedia.org.
++ Accepted: `var()` in `color`, `background`, `outline` and the `border` shorthand; `vw`, `clamp()`, `min()`, `round()` (also inside `calc()` and `translate()`), `aspect-ratio`, `inset`, the `~` combinator, `:not()`, `[hidden]`, `radial-gradient()`, `repeating-linear-gradient()`, several background layers, `width: fit-content`, `display: contents`, `order`, `gap`, grids, `@media (min-resolution: 2dppx)`, selectors on `html.client-nojs` and `html.skin-theme-*`, `!important`. A declaration may be repeated as a fallback (a plain one before one with `round()`).
 
 **The wikitext sanitizer** (the module's HTML).
 
-+ Inline `style` attributes may use custom properties, `var()`, `cqw`, `calc()`, `container-type` and `aspect-ratio`. So what TemplateStyles rejects goes inline.
++ Inline `style` attributes may use custom properties, `var()`, `cqw`, `calc()`, `round()`, `container-type` and `aspect-ratio`. So what TemplateStyles rejects goes inline.
 + It strips the `hidden` attribute and escapes `__` in class names.
 + A newline in the module's output becomes a paragraph, so the HTML is written on one line.
 
@@ -71,9 +93,10 @@ Two sanitizers apply. They were probed on en.wiki in December 2026.
 
 The post-expand include size of a page is limited to 2,097,152 bytes, and a long game is the largest thing on its page.
 
-+ The 7th Kisei game 7 (268 moves) is 206,466 bytes, about 770 bytes per move: one stone (about 120 bytes) and one caption with its two class lists. A test fails if it passes 10% of the limit (209,715 bytes).
++ The 7th Kisei game 7 (268 moves) is 206,469 bytes, about 770 bytes per move: one stone (about 120 bytes) and one caption with its two class lists. A test fails if it passes 10% of the limit (209,715 bytes). The move number between the arrows is a plain `<b>`, which is 22 bytes shorter than a span with a class: 5.9 KB on this game.
 + The first version was 572 KB. It was cut by moving the marks into the captions instead of giving each mark its own collapsible, by having one # button instead of one per caption, by shortening ids (`g` + 4 hex digits, from a hash of the arguments), and by dropping wrappers and repeated classes.
-+ « » buttons (`jump=10`) cost about 900 bytes per move: 413,036 bytes for the same game. That is why they are off by default.
++ « » buttons (`jump=10`) cost about 900 bytes per move: 416,494 bytes for the same game. ⏮ ⏭ cost more: each lists every stone that differs from the first or the last position, so their size grows with the square of the game's length (about 900 KB more for this game). No other way was found: a toggler can only name collapsibles, and core has no "show this, hide the others".
++ So the module spends a budget: a board gets ⏮ ⏭ and « » while it stays under 200,000 bytes, else only « », else neither. The Kisei game (206 KB with ‹ › alone) gets neither; the problem (11 moves) and the 9×9 game (17 moves) of the demo get all of them, at 25 and 38 KB. `jump=N` keeps « » whatever their size; `jump=no` leaves them out.
 + Diagrams and figures are small: 4 to 16 KB in the demo.
 + On en.wiki (previewed with `tools/preview_demo.lua`, December 2026), the whole demo article, five boards with the Kisei game, used 248,093 bytes of post-expand include size (12% of the limit), 0.04 s of Lua time (of 10 s) and 3.3 MB of Lua memory (of 50 MB). The expensive parser function count was 5 of 500, one per board.
 
@@ -85,21 +108,22 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 ## Checks
 
-+ `luajit lua/test/test.lua`: 3,354 checks. Besides the parser and the rules (captures, suicide, setup stones, passes), it simulates core's collapsible module on the generated HTML: it clicks through all 268 moves of the Kisei game forward and back, with jumps and in a mixed walk, and checks after each click that exactly one caption is shown and that the stones shown are the position of that move. It also checks unique ids, a toggler for every collapsible, and the size budget.
++ `luajit lua/test/test.lua`: 3,461 checks. Besides the parser and the rules (captures, suicide, setup stones, passes), it simulates core's collapsible module on the generated HTML: it clicks through all 268 moves of the Kisei game forward and back, with jumps and in a mixed walk, and walks the 9×9 game with every button, and checks after each click that exactly one caption is shown and that the stones shown are the position of that move. It also checks unique ids, a toggler for every collapsible, and the size budget.
 + `sh tools/check_css.sh`: the stylesheet against the en.wiki sanitizer.
 + `luajit tools/preview_demo.lua`: the demo article on en.wiki's own parser and Scribunto, with nothing saved. A TemplateSandbox preview (`templatesandboxtitle=Module:GobanViewer`, `templatesandboxcontentmodel=Scribunto`) runs the page as if the module held the text sent along. It stands in for one page only, so `Module:SGF` is inlined into the module text, the boards call `#invoke` instead of the template, and the stylesheet page is reported missing (expected). It prints the limit report and any other error, and writes `sandbox/preview/page.html`: the parser's HTML with the prototype's stylesheet and shim. That page was clicked through in the browser like the prototype, with the same results.
-+ What the wiki parser changed in the module's HTML: it drops `aria-disabled` (not on the sanitizer's list, so the module no longer writes it) and keeps everything else (inline `container-type` and `cqw`, `role`, `aria-label`, `aria-hidden`, `title`, the toggler classes). With the stylesheet page present, the `<style>` tag goes straight before the board, with no empty paragraph.
-+ In a browser: the demo was clicked through in headless Chromium (Playwright): stepping, Enter on a focused button, the # button, light and dark themes, a 400px viewport. No console warnings from the shim.
++ What the wiki parser changed in the module's HTML: it drops `aria-disabled` (not on the sanitizer's list, so the module no longer writes it) and keeps everything else (inline `container-type`, `cqw`, the custom property `--t` and `round()`, `role`, `aria-label`, `aria-hidden`, `title`, the toggler classes). With the stylesheet page present, the `<style>` tag goes straight before the board, with no empty paragraph.
++ In a browser: the demo was clicked through in headless Chromium (Playwright): stepping, every button, the arrow keys, Enter on a focused button, the # button, light and dark themes, a 400px viewport. No console warnings from the shim. A script measured every stone, star point and last-move ring of the five boards, at one and two pixels per px: each on whole pixels from the board's corner and centred on its lines.
++ With the real `jquery.makeCollapsible` (December 2026): the saved demo page on en.wiki was loaded in headless Chromium, its boards replaced with the new output, stylesheet and key script, and `wikipage.content` fired so that core made them. Core made 598 collapsibles and added no [hide] link; stepping, the arrow keys, Enter, the # button and ⏮ « » ⏭ worked, with no errors on the page.
 
 ## Known limits
 
-+ Focus is lost after a click. The button clicked lives in the caption that just collapsed, so a keyboard user has to Tab again to reach the new caption's button.
++ Without the key script, focus is lost after a step: the button used lives in the caption that has just collapsed, so a keyboard user has to Tab again.
 + Core sets `aria-expanded="true"` on every custom toggler and never updates it, which is meaningless for these buttons.
 + Two boards made from identical calls on one page get the same ids, and their buttons would drive both. The `id` parameter tells them apart.
 + Only the main line of a record is shown: no variations.
-+ Not saved on a wiki yet. The modules ran on en.wiki's Scribunto in a preview, but the real `makeCollapsible` has only been stood in for by the shim.
++ ⏮ ⏭ and « » only on records short enough (see Size).
 
 ## Next steps
 
-+ Save the pages (see the README) and open the demo article, to click through it with the real collapsible module.
++ Save the new versions of the pages (see the README), and the gadget if an interface administrator agrees.
 + Variations could be extra captions with their own togglers, at the cost of size.

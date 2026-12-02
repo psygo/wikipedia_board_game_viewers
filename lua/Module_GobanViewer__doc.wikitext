@@ -1,5 +1,7 @@
 {{Lua|Module:SGF}}
-A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons.
+A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. The board copies the look of a kaya board: wood, slate and shell stones, drawn with gradients, every line and stone on whole pixels.
+
+The buttons: ⏮ « ‹ ''n'' › » ⏭, then #. ‹ › step one move, « » ten, ⏮ ⏭ go to the first and the last move, # shows or hides the move numbers. ⏮ ⏭ and « » are left out of long games, whose size they would multiply (see <code>jump</code>). With the optional gadget [[MediaWiki:Gadget-GobanViewer.js]] (or the same script as a user script), the arrow keys ← → step too, once a button has been clicked.
 
 Used through {{tl|Goban viewer}}, or directly with <code><nowiki>{{#invoke:GobanViewer|main|…}}</nowiki></code>.
 
@@ -46,15 +48,15 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>from</code> || First numbered move of a figure. || 1
 |-
-| <code>coords</code> || <code>yes</code> or <code>no</code>: coordinates (A–T, 1–19) on the left and bottom. || yes
+| <code>coords</code> || <code>yes</code> or <code>no</code>: coordinates (A–T, 1–19) on the left and bottom. || no
 |-
 | <code>region</code> || Part of the board, as two corners: <code>A19:K10</code> (board coordinates, no I) or <code>aa:jj</code> (SGF points). || the record's <code>VW</code>, else the whole board
 |-
-| <code>width</code> || A CSS width in <code>em</code> or <code>px</code>, e.g. <code>30em</code>. Never wider than the column. || 1.4em per intersection
+| <code>width</code> or <code>size</code> || The width of the viewer: a number of <code>em</code>, <code>px</code> or <code>%</code>, e.g. <code>30em</code>; a plain number is pixels (<code>size=420</code>). Never wider than the column. The intersections are a whole number of pixels, so the board can be a few pixels narrower. || 1.4em per intersection
 |-
 | <code>align</code> || <code>none</code>, <code>left</code>, <code>right</code> or <code>center</code>. || none
 |-
-| <code>jump</code> || Adds « » buttons that skip this many moves (e.g. 10). They cost about 900 bytes per move, more than doubling the size of a long game. || off
+| <code>jump</code> || How many moves « » skip, or <code>no</code> for no « ». Each button lists what changes on the board, on every move: « » cost about 900 bytes per move (more than doubling a long game), ⏮ ⏭ more as the game goes on. A board gets both when it stays under 200,000 bytes, else only « », else neither; a number given here keeps « » whatever their size. || 10
 |-
 | <code>comments</code> || <code>yes</code> or <code>no</code>: the record's comments (<code>C</code>) in a box under the board. || yes
 |-
@@ -71,7 +73,7 @@ One corner of a problem, with its solution to step through:
 * Rules: captures, suicide, setup stones (<code>AB</code>, <code>AW</code>, <code>AE</code>) at any move, passes, <code>MN</code>. Only the main line of the record is shown.
 * Marks of the record are drawn on their move: labels (<code>LB</code>), triangles, squares, circles and crosses (<code>TR</code>, <code>SQ</code>, <code>CR</code>, <code>MA</code>).
 * Every text from the record is shown as plain text, never as wikitext.
-* Size: a 268-move game is about 206 KB of HTML, a tenth of the post-expand include limit; two or three long games fit on one page.
+* Size: a 268-move game is about 206 KB of HTML, a tenth of the post-expand include limit; two or three long games fit on one page. It has only ‹ ›; with <code>jump=10</code>, about 416 KB.
 * Two boards made from identical calls on one page need different <code>id</code> values.
 * A mistake in the record or a parameter shows a red message instead of a board.
 * Styles: [[Module:GobanViewer/styles.css]]. The SGF parser: [[Module:SGF]].
