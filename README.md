@@ -4,7 +4,7 @@
 
 A Goban viewer for Wikipedia.
 
-Two Lua modules (Scribunto) and a TemplateStyles sheet: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, as a viewer that steps through the moves or as a fixed diagram (a position, or a numbered figure as in books). The board copies the kaya board of [neofanaro.io](https://neofanaro.io): wood, slate and shell stones and the same buttons, ⏮ « ‹ › » ⏭ and #, with every line and stone on whole pixels. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. See [Docs.md](Docs.md) for how it works, and for design notes and next steps.
+Two Lua modules (Scribunto) and a TemplateStyles sheet: `Module:SGF` reads a game record, `Module:GobanViewer` draws it, as a viewer that steps through the moves or as a fixed diagram (a position, or a numbered figure as in books). The board copies the viewer of [neofanaro.io](https://neofanaro.io) in its dark theme: kaya wood, plain stones, the thicker edge and the same buttons, ⏮ « ‹ › » ⏭ and #, with every line and stone on whole pixels. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. See [Docs.md](Docs.md) for how it works, and for design notes and next steps.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">

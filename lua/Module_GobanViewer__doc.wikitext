@@ -1,9 +1,9 @@
 {{Module rating|alpha}}
 {{Lua|Module:SGF}}
 {{Uses TemplateStyles|Module:GobanViewer/styles.css}}
-A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. The board copies the look of a kaya board: wood, slate and shell stones, drawn with gradients, every line and stone on whole pixels.
+A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. The board looks like kaya wood (drawn with gradients), with plain stones and a thicker edge, every line and stone on whole pixels.
 
-The buttons: ⏮ « ‹ ''n'' › » ⏭, then #. ‹ › step one move, « » ten, ⏮ ⏭ go to the first and the last move, # shows or hides the move numbers. ⏮ ⏭ and « » are left out of long games, whose size they would multiply (see <code>jump</code>). With the optional gadget [[MediaWiki:Gadget-GobanViewer.js]] (or the same script as a user script), the arrow keys ← → step too, once a button has been clicked.
+The buttons: ⏮ « ‹ ''n'' › » ⏭, then #. ‹ › step one move, « » ten, ⏮ ⏭ go to the first and the last move, # shows or hides the move numbers. ⏮ ⏭ and « » are left out of long games, whose size they would multiply (see <code>jump</code>). With the optional gadget [[MediaWiki:Gadget-GobanViewer.js]] (or the same script as a user script), the arrow keys ← → step too, once a button has been clicked, and Shift+← Shift+→ move ten moves.
 
 Used through {{tl|Goban viewer}}, or directly with <code><nowiki>{{#invoke:GobanViewer|main|…}}</nowiki></code>.
 
@@ -29,7 +29,7 @@ Moves 1 to 50 as a numbered figure:
 
 One corner of a problem, with its solution to step through:
 <syntaxhighlight lang="wikitext">
-{{Goban viewer|sgf=(;SZ[19]AB[…]AW[…];B[…] … )|region=K19:T9|width=20em}}
+{{Goban viewer|sgf=(;SZ[19]AB[…]AW[…];B[…] … )|region=K19:T9|width=30em}}
 </syntaxhighlight>
 
 == Parameters ==
@@ -54,7 +54,7 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>region</code> || Part of the board, as two corners: <code>A19:K10</code> (board coordinates, no I) or <code>aa:jj</code> (SGF points). || the record's <code>VW</code>, else the whole board
 |-
-| <code>width</code> or <code>size</code> || The width of the viewer: a number of <code>em</code>, <code>px</code> or <code>%</code>, e.g. <code>30em</code>; a plain number is pixels (<code>size=420</code>). Never wider than the column. The intersections are a whole number of pixels, so the board can be a few pixels narrower. || 1.4em per intersection
+| <code>width</code> or <code>size</code> || The width of the viewer: a number of <code>em</code>, <code>px</code> or <code>%</code>, e.g. <code>30em</code>; a plain number is pixels (<code>size=420</code>). Never wider than the column. The intersections are a whole number of pixels, so the board can be a few pixels narrower. || 2.1em per intersection
 |-
 | <code>align</code> || <code>none</code>, <code>left</code>, <code>right</code> or <code>center</code>. || none
 |-
