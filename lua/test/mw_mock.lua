@@ -1,0 +1,68 @@
+-- Just enough of Scribunto's `mw` library to run Module:SGF and Module:GobanViewer outside MediaWiki.
+-- Started from the mock in the sibling project wikipedia_barchart.
+mw = {
+	text = {
+		encode = function( s )
+			return ( s:gsub( '[&<>"\']', { ['&'] = '&amp;', ['<'] = '&lt;', ['>'] = '&gt;', ['"'] = '&quot;', ["'"] = '&#039;' } ) )
+		end,
+		decode = function( s )
+			s = s:gsub( '&#(%d+);', function( n ) return string.char( tonumber( n ) ) end )
+			return ( s:gsub( '&(%a+);', { lt = '<', gt = '>', quot = '"', amp = '&' } ) )
+		end,
+		-- <nowiki> content reaches a module as a strip marker; MediaWiki keeps the content HTML-escaped
+		unstripNoWiki = function( s )
+			return ( s:gsub( '\127\'"`UNIQ%-%-nowiki%-(%x+)%-QINU`"\'\127', function( k )
+				return mw.text.encode( mw_mock_nowiki[ k ] or '' )
+			end ) )
+		end,
+	},
+	ustring = {
+		len = function( s ) return select( 2, s:gsub( '[^\128-\191]', '' ) ) end,
+	},
+	hash = {
+		-- not FNV, but as deterministic, which is all the module needs
+		hashValue = function( _, s )
+			local h = 5381
+			for i = 1, #s do h = ( h * 33 + s:byte( i ) ) % 4294967296 end
+			return string.format( '%08x', h )
+		end,
+	},
+}
+
+-- mw.text.nowiki, as in Scribunto's mw.text.lua
+do
+	local function charRef( c ) return '&#' .. c:byte() .. ';' end
+	function mw.text.nowiki( s )
+		s = s:gsub( '["&\'<=>%[%]{|}]', charRef )
+		s = ( '\n' .. s ):gsub( '(\r?\n)([#*:; ])', function( nl, c ) return nl .. charRef( c ) end )
+		s = s:gsub( '(\r?\n)%-%-%-%-', '%1&#45;---' ):sub( 2 )
+		s = s:gsub( '__', '_&#95;' ):gsub( '://', '&#58;//' )
+		s = s:gsub( 'ISBN(%s)', function( w ) return 'ISBN' .. charRef( w ) end )
+		s = s:gsub( 'RFC(%s)', function( w ) return 'RFC' .. charRef( w ) end )
+		s = s:gsub( 'PMID(%s)', function( w ) return 'PMID' .. charRef( w ) end )
+		return s
+	end
+end
+
+-- The content of <nowiki> strip markers: mw_mock_nowiki[ '00000001' ] = text.
+mw_mock_nowiki = {}
+
+-- Pages that mw.title.new( name ):getContent() can read: set mw_mock_pages[ name ] = text.
+mw_mock_pages = {}
+mw.title = {
+	new = function( name )
+		if not name or name == '' then return nil end
+		return { getContent = function() return mw_mock_pages[ name ] end }
+	end,
+}
+
+-- A frame as #invoke gives it: args of the invoke, and (when called from a template) the parent's args.
+function mw.frame( args, parentArgs )
+	local f = { args = args or {} }
+	function f:extensionTag( name, _, a ) return '<' .. name .. ' src="' .. a.src .. '" />' end
+	function f:getParent() return parentArgs and { args = parentArgs } or nil end
+	return f
+end
+
+-- require( 'Module:SGF' ) loads the file from lua/
+package.preload[ 'Module:SGF' ] = function() return assert( loadfile( 'lua/Module_SGF.lua' ) )() end

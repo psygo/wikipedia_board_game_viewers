@@ -1,0 +1,397 @@
+-- Tests of Module:GobanViewer. Run through lua/test/test.lua.
+local h = require( 'harness' )
+local SGF = require( 'Module:SGF' )
+local p = assert( loadfile( 'lua/Module_GobanViewer.lua' ) )()
+local eq, check, has, hasNot, countOf = h.eq, h.check, h.has, h.hasNot, h.countOf
+
+local function build( args )
+	local html, err = p._build( args )
+	if not html then error( 'build failed: ' .. tostring( err ), 2 ) end
+	return html
+end
+local function replay( text )
+	local root = SGF.parse( text )[ 1 ]
+	local cols, rows = SGF.size( root )
+	return p._replay( root, cols, rows )
+end
+-- stones on the board at state s, as "Bcr" strings, sorted
+local function stoneCount( html )
+	local n = 0
+	for _ in html:gmatch( 'class="gbv%-[bw][" ]' ) do n = n + 1 end
+	return n
+end
+local function boardAt( game, s )
+	local out = {}
+	for _, st in ipairs( game.stones ) do
+		if st.born <= s and s < ( st.died or math.huge ) then out[ #out + 1 ] = st.color .. st.c .. st.r end
+	end
+	table.sort( out )
+	return table.concat( out, ' ' )
+end
+
+---------------------------------------------------------------- rules
+local g = replay( '(;SZ[5];B[cc];W[bc];B[aa];W[dc];B[ae];W[cb];B[ea];W[cd])' )
+eq( 'states', g.last, 8 )
+eq( 'surrounded stone is captured', g.stones[ 1 ].died, 8 )
+eq( 'captures counted for White', g.states[ 8 ].caps.W, 1 )
+eq( 'no capture before', g.states[ 7 ].caps.W, 0 )
+eq( 'move numbers', g.states[ 8 ].number, 8 )
+eq( 'last move', g.states[ 8 ].move.c .. g.states[ 8 ].move.r, '23' )
+
+g = replay( '(;SZ[5];B[aa];W[ba];B[ee];W[ab])' )
+eq( 'corner capture', g.stones[ 1 ].died, 4 )
+
+g = replay( '(;SZ[5]AB[aa][ba][ca]AW[ab][bb][cb];W[da])' )
+eq( 'group of three captured at once', boardAt( g, 1 ), 'W01 W11 W21 W30' )
+eq( 'three captures', g.states[ 1 ].caps.W, 3 )
+
+-- suicide: the stone (or group) that has no liberty and captures nothing goes
+g = replay( '(;SZ[5]AW[ba][ab];B[aa])' )
+eq( 'suicide removes the stone', boardAt( g, 1 ), 'W01 W10' )
+eq( 'suicide counts for the other side', g.states[ 1 ].caps.W, 1 )
+
+-- ko: a capture comes before the suicide check, and the retake works
+local KO = '(;SZ[5]AB[ac][bb][bd]AW[cb][dc][cd][bc];B[cc];W[bc];B[ee];W[aa];B[cc])'
+g = replay( KO )
+eq( 'ko: Black takes', g.states[ 1 ].caps.B, 1 )
+eq( 'ko: White retakes', g.states[ 2 ].caps.W, 1 )
+eq( 'ko: Black takes back', g.states[ 5 ].caps.B, 2 )
+check( 'ko: the taken stone is back', boardAt( g, 2 ):find( 'W12', 1, true ) ~= nil, boardAt( g, 2 ) )
+
+g = replay( '(;SZ[19];B[pd];W[];B[tt];W[dp])' )
+check( 'empty value is a pass', g.states[ 2 ].move.pass )
+check( 'tt is a pass on 19x19', g.states[ 3 ].move.pass )
+eq( 'passes count as moves', g.states[ 4 ].number, 4 )
+g = replay( '(;SZ[9]AB[ee][ff];AE[ee];B[ee]MN[40];W[gg])' )
+eq( 'AE removes', g.stones[ 1 ].died, 1 )
+eq( 'MN sets the move number', g.states[ 2 ].number, 40 )
+eq( 'numbering goes on from MN', g.states[ 3 ].number, 41 )
+g = replay( '(;SZ[9];B[ee];W[ee])' )
+eq( 'a stone on an occupied point replaces it', boardAt( g, 2 ), 'W44' )
+g = replay( '(;SZ[9]PL[W]LB[ee:A][ff:long]TR[aa]C[  hello  ])' )
+eq( 'player to move', g.states[ 0 ].toPlay, 'W' )
+eq( 'marks', #g.states[ 0 ].marks, 3 )
+eq( 'comment trimmed', g.states[ 0 ].comment, 'hello' )
+
+---------------------------------------------------------------- star points
+eq( '19x19 star points', #p._hoshi( 19 ), 9 )
+eq( '13x13 star points', #p._hoshi( 13 ), 9 )
+eq( '9x9 star points', #p._hoshi( 9 ), 5 )
+eq( '6x6 none', #p._hoshi( 6 ), 0 )
+
+---------------------------------------------------------------- regions
+local rg = p._region( 'A19:K10', 19, 19 )
+eq( 'region from coordinates', rg.c0 .. rg.c1 .. ',' .. rg.r0 .. rg.r1, '09,09' )
+rg = p._region( 'k10-a19', 19, 19 )
+eq( 'region in any order and case', rg.c0 .. rg.c1 .. ',' .. rg.r0 .. rg.r1, '09,09' )
+rg = p._region( 'pa:ss', 19, 19 )
+eq( 'region from SGF points', rg.c0 .. '-' .. rg.c1 .. ',' .. rg.r0 .. '-' .. rg.r1, '15-18,0-18' )
+check( 'I is not a column', p._region( 'I1:K3', 19, 19 ) == nil )
+check( 'off the board', p._region( 'A20:K10', 19, 19 ) == nil )
+
+---------------------------------------------------------------- a fixed diagram
+local html = build( { sgf = '(;SZ[9]AB[cc]AW[gg];B[ee])', controls = 'no' } )
+local ok, why = h.balanced( html )
+check( 'diagram balanced', ok, why )
+hasNot( 'one line of HTML (newlines would become paragraphs)', html, '\n' )
+hasNot( 'no collapsible without controls', html, 'mw-collapsible' )
+hasNot( 'no buttons without controls', html, 'gbv-btn' )
+eq( 'diagram shows the end by default', stoneCount( html ), 3 )
+has( 'last move marked', html, 'class="gbv-lmb"' )
+has( 'board size label', html, 'aria-label="Go board, 9×9"' )
+has( 'tile size from the width', html, '--gbv-t:calc(100cqw / 9.8)' )
+has( 'default width', html, 'style="width:13.72em"' )
+eq( 'lines', countOf( html, 'class="gbv-h' ) .. ' ' .. countOf( html, 'class="gbv-v' ), '9 9' )
+eq( 'edge lines', countOf( html, ' gbv-e"' ), 4 )
+eq( 'star points', countOf( html, 'class="gbv-o"' ), 5 )
+has( 'columns skip I', html, '<span>H</span><span>J</span>' )
+has( 'rows count up from the bottom', html, '<span>9</span><span>8</span>' )
+has( 'stone position', html, 'class="gbv-b" style="left:2.8em;top:2em"' )
+has( 'screen reader text', html, 'Black: C7, E5. White: G3.' )
+html = build( { sgf = '(;SZ[9]AB[cc]AW[gg];B[ee])', controls = 'no', move = '0', coords = 'no' } )
+eq( 'move=0 shows the setup', stoneCount( html ), 2 )
+hasNot( 'no coordinates', html, 'gbv-cx' )
+has( 'no coordinate margin', html, '--gbv-t:calc(100cqw / 9)' )
+
+-- a numbered figure: the position before move `from`, then every move numbered
+html = build( { sgf = KO, controls = 'no', numbers = 'yes', coords = 'no' } )
+ok, why = h.balanced( html )
+check( 'figure balanced', ok, why )
+has( 'first move numbered', html, '"><span>1</span></span>' )
+has( 'retake on a setup stone is a note', html, '2 at B3' )
+has( 'second take is a note', html, '5 at 1' )
+has( 'notes', html, '<div class="gbv-notes">' )
+check( 'the figure keeps the taken stone', html:find( 'class="gbv-w" style="left:1em;top:2em"', 1, true ) ~= nil )
+hasNot( 'no last-move ring in a figure', html, 'gbv-lm' )
+html = build( { sgf = '(;SZ[9];B[aa];W[bb];B[cc];W[];B[dd])', controls = 'no', numbers = 'yes', from = '3', coords = 'no' } )
+hasNot( 'moves before from are not numbered', html, '<span>2</span>' )
+has( 'from numbers from there', html, '"><span>3</span></span>' )
+has( 'pass note', html, '4 pass' )
+
+html = build( { sgf = '(;SZ[9];B[ee];W[cc]LB[ee:A][gg:B])', controls = 'no', numbers = 'yes', coords = 'no' } )
+hasNot( 'a figure draws no label over a number', html, '<span>A</span>' )
+has( 'a figure keeps labels on empty points', html, '<span>B</span>' )
+
+-- marks and labels
+html = build( { sgf = '(;SZ[9]AB[cc];W[dd]LB[cc:A][ee:B][ff:long]TR[dd]SQ[aa]CR[bb]MA[gg])', controls = 'no' } )
+has( 'label on a black stone', html, 'gbv-k gbv-lb gbv-on-b" aria-hidden="true" style="left:2.8em;top:2em"><span>A</span>' )
+has( 'label on an empty point', html, 'gbv-k gbv-lb gbv-on-e' )
+has( 'long label is smaller', html, 'gbv-lb gbv-on-e gbv-long' )
+has( 'triangle glyph', html, 'gbv-tr gbv-on-w" aria-hidden="true" style="left:3.8em;top:3em"><span>△</span>' )
+has( 'square', html, 'gbv-k gbv-sq gbv-on-e' )
+has( 'circle', html, 'gbv-k gbv-cr gbv-on-e' )
+has( 'cross', html, 'gbv-k gbv-ma gbv-on-e' )
+
+-- a region
+html = build( { sgf = '(;SZ[19];B[pd];W[dp];B[qp])', controls = 'no', region = 'K19:T10' } )
+eq( 'region: stones inside only', stoneCount( html ), 1 )
+eq( 'region: lines', countOf( html, 'class="gbv-h' ), 10 )
+has( 'region: cut side extends the line to the edge', html, 'class="gbv-h gbv-e" style="left:0.8em;top:0.5em;width:9.5em"' )
+eq( 'region: two edges (top and right)', countOf( html, ' gbv-e"' ), 2 )
+has( 'region: columns', html, '<span>K</span><span>L</span>' )
+html = build( { sgf = '(;SZ[19]VW[aa:ii];B[cc];W[pp])', controls = 'no' } )
+eq( 'VW crops like region', stoneCount( html ), 1 )
+
+-- the players line
+html = build( { sgf = '(;SZ[9]PB[Honinbo Shusaku]BR[4d]PW[Gennan Inseki]KM[0]RE[B+2]DT[1846-09-11]EV[Castle game];B[ee])' } )
+has( 'title from EV', html, '<div class="gbv-title">Castle game</div>' )
+has( 'black player and rank', html, '<span class="gbv-dot gbv-dot-b"></span>Honinbo Shusaku 4d</span>' )
+has( 'white player', html, '<span class="gbv-dot gbv-dot-w"></span>Gennan Inseki</span>' )
+has( 'result in words', html, 'Black won by 2 points' )
+has( 'komi', html, 'Komi 0' )
+has( 'date', html, '1846-09-11' )
+html = build( { sgf = '(;PB[x]RE[W+R];B[aa])', black = '[[Honinbo Shusaku]]', result = "''Jigo''", title = 'T' } )
+has( 'player given as wikitext', html, '[[Honinbo Shusaku]]' )
+has( 'result given as wikitext', html, "''Jigo''" )
+has( 'title given', html, '<div class="gbv-title">T</div>' )
+html = build( { sgf = '(;RE[W+R];B[aa])', info = 'no' } )
+hasNot( 'info=no', html, 'gbv-head' )
+for re, words in pairs( { [ 'W+R' ] = 'White won by resignation', [ 'B+T' ] = 'Black won by time', [ 'W+1' ] = 'White won by 1 point',
+	[ 'B+0.5' ] = 'Black won by 0.5 points', [ '0' ] = 'Draw', Void = 'No result', [ 'B+' ] = 'Black won' } ) do
+	has( 'result ' .. re, build( { sgf = '(;RE[' .. re .. '];B[aa])' } ), words )
+end
+
+-- escaping: the record is data, never markup
+html = build( { sgf = [==[(;PB[<script>x</script>]PW[[[Link\]\]]GN[''bold'' {{tpl}}]RE[a|b]C[http://x.org
+* not a list];B[aa]LB[aa:<i>];W[bb])]==] } )
+hasNot( 'no tag from the record', html, '<script' )
+hasNot( 'no italic tag from a label', html, '<i>' )
+hasNot( 'no wikilink from the record', html, '[[Link' )
+hasNot( 'no bold from the record', html, "''bold''" )
+hasNot( 'no template from the record', html, '{{tpl' )
+hasNot( 'no external link from the record', html, 'http://x' )
+has( 'comment line breaks', html, '<br>&#42; not a list' )
+local okb = h.balanced( html )
+check( 'escaped record balanced', okb )
+
+---------------------------------------------------------------- errors (a red message, never a crash)
+local function errs( name, args, needle )
+	local r = p.main( mw.frame( args ) )
+	has( name .. ' is an error', r, '<strong class="error">GobanViewer: ' )
+	has( name .. ' says why', r, needle )
+end
+errs( 'no sgf', {}, 'no SGF' )
+errs( 'bad sgf', { sgf = '(;B[aa' }, 'unclosed property value' )
+errs( 'bad size', { sgf = '(;SZ[99])' }, 'board size' )
+errs( 'bad move point', { sgf = '(;SZ[9];B[zz])' }, 'move 1: point &#34;zz&#34; is off the board' )
+errs( 'bad setup point', { sgf = '(;SZ[9]AB[zz])' }, 'AB: ' )
+errs( 'missing page', { page = 'Nowhere' }, 'does not exist' )
+errs( 'missing game', { sgf = '(;B[aa])', game = '2' }, 'has 1 game' )
+errs( 'bad move', { sgf = '(;B[aa])', move = 'x' }, 'not a move number' )
+errs( 'move past the end', { sgf = '(;B[aa];W[bb])', move = '5' }, 'has 2 moves' )
+errs( 'bad region', { sgf = '(;B[aa])', region = 'Z1:A1' }, 'two corners' )
+errs( 'bad width', { sgf = '(;B[aa])', width = '10px;position:fixed' }, 'use em, px or %' )
+errs( 'bad align', { sgf = '(;B[aa])', align = 'top' }, 'align&#61;top' )
+errs( 'bad id', { sgf = '(;B[aa])', id = 'a b' }, 'letters and digits' )
+errs( 'bad jump', { sgf = '(;B[aa])', jump = '-2' }, 'jump&#61;-2' )
+
+---------------------------------------------------------------- input routes
+mw_mock_pages[ 'Go/Game' ] = '<pre>(;SZ[9];B[ee])</pre>'
+html = build( { page = 'Go/Game', controls = 'no' } )
+eq( 'page= reads the page, without its <pre>', stoneCount( html ), 1 )
+mw_mock_nowiki[ '00000001' ] = '(;SZ[9];B[ee]C[1 < 2 & "x"];W[cc])'
+html = build( { sgf = '\127\'"`UNIQ--nowiki-00000001-QINU`"\'\127' } )
+eq( 'sgf=<nowiki>...</nowiki> is read', stoneCount( html ), 2 )
+has( 'and its entities decoded (then escaped again for the page)', html, '1 &#60; 2 &#38; &#34;x&#34;' )
+html = build( { [ 1 ] = '(;SZ[9];B[ee])', controls = 'no' } )
+eq( 'first positional argument', stoneCount( html ), 1 )
+local fromTemplate = p.main( mw.frame( { controls = 'yes' }, { sgf = '(;SZ[9];B[ee];W[cc])', controls = 'no' } ) )
+has( 'template arguments win', fromTemplate, '<templatestyles src="Module:GobanViewer/styles.css" />' )
+hasNot( 'template controls=no is read', fromTemplate, 'gbv-btn' )
+html = build( { sgf = '(;GM[1];B[aa])(;SZ[9];B[ee];W[cc])', game = '2', controls = 'no' } )
+has( 'game=2 picks the second record', html, '9×9' )
+
+---------------------------------------------------------------- the viewer, simulated
+-- What jquery.makeCollapsible does with the output: which collapsibles are shown, and what each button
+-- of each move caption toggles (a toggler toggles every collapsible named in its classes).
+local function simulate( out )
+	local sim = { shown = {}, navs = {}, toggled = {} }
+	for attrs in out:gmatch( '<%w+([^>]*)>' ) do
+		local id = attrs:match( 'id="mw%-customcollapsible%-([^"]+)"' )
+		if id then
+			check( 'unique id ' .. id, sim.shown[ id ] == nil )
+			local cls = ' ' .. attrs:match( 'class="([^"]*)"' ) .. ' '
+			sim.shown[ id ] = not cls:find( ' mw-collapsed ', 1, true )
+		end
+		for t in ( attrs:match( 'class="([^"]*)"' ) or '' ):gmatch( 'mw%-customtoggle%-(%S+)' ) do sim.toggled[ t ] = true end
+	end
+	for nid, bar in out:gmatch( 'class="gbv%-nav[^"]*" id="mw%-customcollapsible%-([%w%-]+)">(.-)<div class="gbv%-status">' ) do
+		local buttons = {}
+		for cls, title in bar:gmatch( '<span class="gbv%-btn ([^"]*)" role="button" title="([^"]*)"' ) do
+			local ids = {}
+			for t in cls:gmatch( 'mw%-customtoggle%-(%S+)' ) do ids[ #ids + 1 ] = t end
+			buttons[ title ] = ids
+		end
+		sim.navs[ nid ] = buttons
+	end
+	function sim.current()
+		local found
+		for id in pairs( sim.navs ) do
+			if sim.shown[ id ] then
+				if found then error( 'two captions shown: ' .. found .. ' and ' .. id ) end
+				found = id
+			end
+		end
+		return found
+	end
+	function sim.click( title )
+		local ids = sim.navs[ sim.current() ][ title ]
+		if not ids then error( 'no button "' .. title .. '" in ' .. sim.current() ) end
+		for _, id in ipairs( ids ) do
+			if sim.shown[ id ] == nil then error( 'toggler for a missing element ' .. id ) end
+			sim.shown[ id ] = not sim.shown[ id ]
+		end
+	end
+	return sim
+end
+
+-- Checks that the shown elements are those of state s: its caption, its marks, its stones.
+local function verify( name, sim, game, gid, s )
+	local cur = sim.current()
+	if cur ~= gid .. '-n' .. s then
+		check( name .. ': caption of state ' .. s, false, 'shown: ' .. tostring( cur ) )
+		return false
+	end
+	for id, shown in pairs( sim.shown ) do
+		local n = tonumber( id:match( '%-s(%d+)$' ) )
+		local want
+		if n then
+			local st = game.stones[ n ]
+			want = st.born <= s and s < ( st.died or math.huge )
+		end
+		if want ~= nil and want ~= shown then
+			check( name .. ': state ' .. s .. ', element ' .. id, false, 'shown ' .. tostring( shown ) .. ', want ' .. tostring( want ) )
+			return false
+		end
+	end
+	return true
+end
+
+local KISEI = h.read( 'data/kisei_1983_game7.sgf' )
+html = build( { sgf = KISEI, id = 'k', jump = '10' } )
+ok, why = h.balanced( html )
+check( 'Kisei balanced', ok, why )
+hasNot( 'Kisei: one line', html, '\n' )
+local game = replay( KISEI )
+eq( 'Kisei: 268 moves', game.last, 268 )
+local sim = simulate( html )
+for id in pairs( sim.shown ) do
+	check( 'every collapsible has a toggler (else MediaWiki adds a [hide] link): ' .. id, sim.toggled[ id ] )
+end
+for t in pairs( sim.toggled ) do check( 'every toggler names an element: ' .. t, sim.shown[ t ] ~= nil ) end
+check( 'starts at move 0', verify( 'start', sim, game, 'k', 0 ) )
+has( 'numbers start hidden', html, 'class="gbv-flag mw-collapsible mw-collapsed" id="mw-customcollapsible-k-num"' )
+has( 'previous is off at the start', html, '<span class="gbv-btn gbv-off" aria-disabled="true">‹</span>' )
+has( 'position', html, '<span class="gbv-pos">0 / 268</span>' )
+has( 'status after a move', html, '<span>Black R16</span>' )
+
+local s, allOk = 0, true
+while s < game.last and allOk do
+	sim.click( 'Next move' ); s = s + 1
+	allOk = verify( 'next', sim, game, 'k', s )
+end
+check( 'next steps through all 268 moves', allOk and s == 268 )
+while s > 0 and allOk do
+	sim.click( 'Previous move' ); s = s - 1
+	allOk = verify( 'previous', sim, game, 'k', s )
+end
+check( 'previous steps back to the start', allOk and s == 0 )
+while s < game.last and allOk do
+	sim.click( 'Forward 10 moves' ); s = math.min( game.last, s + 10 )
+	allOk = verify( 'forward 10', sim, game, 'k', s )
+end
+check( 'forward 10 reaches the end', allOk and s == 268 )
+while s > 0 and allOk do
+	sim.click( 'Back 10 moves' ); s = math.max( 0, s - 10 )
+	allOk = verify( 'back 10', sim, game, 'k', s )
+end
+check( 'back 10 reaches the start', allOk and s == 0 )
+-- a mixed walk
+for _, b in ipairs( { 'Forward 10 moves', 'Next move', 'Next move', 'Back 10 moves', 'Forward 10 moves', 'Previous move' } ) do
+	sim.click( b )
+	s = ( { [ 'Forward 10 moves' ] = math.min( game.last, s + 10 ), [ 'Back 10 moves' ] = math.max( 0, s - 10 ),
+		[ 'Next move' ] = s + 1, [ 'Previous move' ] = s - 1 } )[ b ]
+	allOk = allOk and verify( 'mixed', sim, game, 'k', s )
+end
+check( 'a mixed walk', allOk )
+has( 'one # button, outside the captions', html, 'class="gbv-btn gbv-numbtn mw-customtoggle-k-num" role="button"' )
+eq( 'only one # button', countOf( html, 'gbv-numbtn' ), 1 )
+has( 'the # button sits under the board', html, 'style="top:calc(var(--gbv-t) * 19.8)">#</span>' )
+has( 'marks are in the captions', html, '<span class="gbv-lmb" style="left:16.8em;top:3em"></span></div>' )
+
+-- opening elsewhere, and with numbers shown
+html = build( { sgf = KISEI, id = 'k', move = '150', numbers = 'yes' } )
+sim = simulate( html )
+check( 'opens at move 150', verify( 'move=150', sim, game, 'k', 150 ) )
+check( 'numbers start shown', sim.shown[ 'k-num' ] == true )
+html = build( { sgf = KISEI, id = 'k', move = 'end' } )
+sim = simulate( html )
+check( 'opens at the end', verify( 'move=end', sim, game, 'k', 268 ) )
+has( 'next is off at the end', html, '<span class="gbv-btn gbv-off" aria-disabled="true">›</span>' )
+
+-- a region: elements outside it are neither drawn nor toggled
+html = build( { sgf = KISEI, id = 'k', region = 'A19:K10' } )
+sim = simulate( html )
+local n = 0
+while n < game.last do
+	sim.click( 'Next move' ); n = n + 1
+	if sim.current() ~= 'k-n' .. n then break end
+end
+eq( 'region: steps through every move', n, 268 )
+for id in pairs( sim.shown ) do
+	local k = tonumber( id:match( '%-s(%d+)$' ) )
+	if k then
+		local st = game.stones[ k ]
+		check( 'region: only stones inside ' .. id, st.c <= 9 and st.r <= 9 )
+	end
+end
+
+-- jump=no, small games, ids
+html = build( { sgf = KISEI } )
+hasNot( 'no jumps by default', html, 'Forward 10' )
+hasNot( 'jump=no', build( { sgf = KISEI, jump = 'no' } ), 'Forward 10' )
+html = build( { sgf = '(;SZ[9];B[ee];W[cc];B[gg])' } )
+hasNot( 'no jump buttons when the game is shorter', build( { sgf = '(;SZ[9];B[ee];W[cc];B[gg])', jump = '10' } ), '«' )
+local id1 = html:match( 'id="mw%-customcollapsible%-(g%x+)%-' )
+check( 'generated id', id1 ~= nil and #id1 == 5, tostring( id1 ) )
+local id2 = build( { sgf = '(;SZ[9];B[ee];W[cc];B[gg])', move = '1' } ):match( 'id="mw%-customcollapsible%-(g%x+)%-' )
+check( 'different calls, different ids', id1 ~= id2 )
+html = build( { sgf = '(;SZ[9];B[ee];W[cc]C[a comment];B[gg])' } )
+eq( 'comment boxes in every caption when the record has comments', countOf( html, 'class="gbv-comment"' ), 4 )
+has( 'the comment', html, '<div class="gbv-comment">a comment</div>' )
+html = build( { sgf = '(;SZ[9];B[ee];W[cc];B[gg])' } )
+hasNot( 'no comment boxes without comments', html, 'gbv-comment' )
+html = build( { sgf = '(;SZ[9];B[ee];W[cc]C[x];B[gg])', comments = 'no' } )
+hasNot( 'comments=no', html, 'gbv-comment' )
+html = build( { sgf = '(;SZ[9]AB[cc][dd]PL[W];W[ee])' } )
+has( 'to play', html, '<span>White to play</span>' )
+html = build( { sgf = '(;SZ[9];B[ee];W[cc])', align = 'right', width = '20em', caption = "A ''caption''" } )
+has( 'align', html, 'class="gbv gbv-right" style="width:20em"' )
+has( 'caption is wikitext', html, "<div class=\"gbv-caption\">A ''caption''</div>" )
+
+-- size, for the record (the post-expand include limit is 2,097,152 bytes)
+local full = build( { sgf = KISEI } )
+local jumps = build( { sgf = KISEI, jump = '10' } )
+print( string.format( '  size: Kisei 1983 (268 moves) %d bytes, %d per move; with jump=10 %d', #full,
+	math.floor( #full / 268 ), #jumps ) )
+check( 'Kisei 1983 stays under 10% of the 2 MB post-expand limit', #full < 209715, #full )
