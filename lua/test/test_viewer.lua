@@ -301,7 +301,7 @@ end
 for t in pairs( sim.toggled ) do check( 'every toggler names an element: ' .. t, sim.shown[ t ] ~= nil ) end
 check( 'starts at move 0', verify( 'start', sim, game, 'k', 0 ) )
 has( 'numbers start hidden', html, 'class="gbv-flag mw-collapsible mw-collapsed" id="mw-customcollapsible-k-num"' )
-has( 'previous is off at the start', html, '<span class="gbv-btn gbv-off" aria-disabled="true">‹</span>' )
+has( 'previous is off at the start', html, '<span class="gbv-btn gbv-off">‹</span>' )
 has( 'position', html, '<span class="gbv-pos">0 / 268</span>' )
 has( 'status after a move', html, '<span>Black R16</span>' )
 
@@ -347,7 +347,7 @@ check( 'numbers start shown', sim.shown[ 'k-num' ] == true )
 html = build( { sgf = KISEI, id = 'k', move = 'end' } )
 sim = simulate( html )
 check( 'opens at the end', verify( 'move=end', sim, game, 'k', 268 ) )
-has( 'next is off at the end', html, '<span class="gbv-btn gbv-off" aria-disabled="true">›</span>' )
+has( 'next is off at the end', html, '<span class="gbv-btn gbv-off">›</span>' )
 
 -- a region: elements outside it are neither drawn nor toggled
 html = build( { sgf = KISEI, id = 'k', region = 'A19:K10' } )

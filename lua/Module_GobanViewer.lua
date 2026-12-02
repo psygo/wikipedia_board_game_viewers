@@ -553,7 +553,7 @@ local function drawInteractive( g, game, s0, opts )
 		return table.concat( t, ' ' )
 	end
 	local function button( label, title, classes )
-		if not classes then return '<span class="gbv-btn gbv-off" aria-disabled="true">' .. label .. '</span>' end
+		if not classes then return '<span class="gbv-btn gbv-off">' .. label .. '</span>' end
 		return '<span class="gbv-btn ' .. classes .. '" role="button" title="' .. title .. '">' .. label .. '</span>'
 	end
 
