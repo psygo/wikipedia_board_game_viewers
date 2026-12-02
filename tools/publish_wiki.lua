@@ -18,7 +18,9 @@
 -- are deleted after the logout.
 --
 -- --save refuses when the files have changes not committed, or a commit not pushed: the edit summary
--- names the commit. It stops at the first page it cannot save (an edit conflict, a Lua error...).
+-- names the commit. It stops at the first page it cannot save (an edit conflict, a Lua error...). After
+-- saving, it purges the other pages of the list: a page that was not edited keeps the copy the wiki
+-- made with the old module and stylesheet until then.
 local wiki = require 'tools.wikiapi'
 local read, write = wiki.read, wiki.write
 
@@ -213,6 +215,7 @@ local ok, err = pcall( function()
 		end
 		local e = call( params ).edit
 		if e.result ~= 'Success' then error( p.title .. ': ' .. tostring( e.result ), 0 ) end
+		p.saved = true
 		print( string.format( '%-34s %s', p.title, e.nochange and 'saved, no change' or
 			string.format( 'saved: %s/w/index.php?diff=%d', WIKI, e.newrevid ) ) )
 	end
@@ -227,6 +230,23 @@ end )
 if csrf then pcall( call, { 'action=logout', 'format=json', 'token=' .. csrf } ) end
 os.remove( jar )
 os.remove( answer )
+
+-- the pages not edited, so that they are drawn again with what was saved (a purge needs no login)
+local saved, rest = false, {}
+for _, p in ipairs( list ) do
+	if p.saved then saved = true elseif not p.skip then rest[ #rest + 1 ] = p.title end
+end
+if saved and #rest > 0 then
+	local r = wiki.post( API, { 'action=purge', 'format=json', 'formatversion=2', 'titles=' .. table.concat( rest, '|' ) },
+		{ out = answer, agent = AGENT, timeout = 60 } )
+	local n = 0
+	for _, page in ipairs( r and r.purge or {} ) do
+		if page.purged then n = n + 1 end
+	end
+	print( n == #rest and 'purged the others: ' .. table.concat( rest, ', ' )
+		or string.format( 'purged %d of %d others: purge the rest by hand (?action=purge)', n, #rest ) )
+	os.remove( answer )
+end
 if not ok then
 	print( 'stopped: ' .. tostring( err ) )
 	if tostring( err ):find( 'mycustomjsprotected', 1, true ) then
