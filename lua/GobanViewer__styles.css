@@ -1,0 +1,389 @@
+/*
+ * Stylesheet for Module:GobanViewer. On a wiki it is Module:GobanViewer/styles.css (TemplateStyles).
+ * Same rules as the sibling projects: every selector starts with .gbv (or html.<state> .gbv), colours
+ * of the page come from Codex tokens through var( --token, fallback ), no @import, no external urls.
+ * The board's own colours are fixed, like a picture: wood, black and white in both themes.
+ *
+ * Sizes: inside the board, 1em is one intersection, and the module positions everything in em. The
+ * module sets that font size inline, in cqw of .gbv-frame (which it makes a size container, inline
+ * too): TemplateStyles rejects container-type, the cqw unit, custom properties and var() in font-size,
+ * which the wikitext sanitizer allows in a style attribute. Without container queries in the browser,
+ * the board falls back to 1.4em per intersection.
+ *
+ * Interactivity: MediaWiki's jquery.makeCollapsible adds or removes the class mw-collapsed on the
+ * stones and move captions. Never use ::before on those elements: core sets content: none !important
+ * on ::before of custom collapsibles.
+ *
+ * Checked against the TemplateStyles sanitizer (see Docs.md for how). Besides the above, it rejects
+ * :has(), :focus-visible, @container, text-wrap, pointer-events, and var() in border-color (but not in
+ * the border shorthand, color, background or outline).
+ */
+.gbv {
+	margin: 0.5em 0 1em;
+	max-width: 100%;
+	font-size: 90%;
+	line-height: 1.4;
+	color: var( --color-base, #202122 );
+}
+.gbv-left {
+	float: left;
+	clear: left;
+	margin: 0.5em 1.4em 1em 0;
+}
+.gbv-right {
+	float: right;
+	clear: right;
+	margin: 0.5em 0 1em 1.4em;
+}
+.gbv-center {
+	margin-left: auto;
+	margin-right: auto;
+}
+@media ( max-width: 640px ) {
+	.gbv-left,
+	.gbv-right {
+		float: none;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+/* What MediaWiki collapses is hidden; before its script runs, so is everything marked collapsed, which
+   gives the right first position (and the only one without JavaScript). */
+.gbv .mw-collapsed,
+.gbv-flag {
+	display: none;
+}
+
+/* ---------------------------------------------------------------- players line */
+.gbv-head {
+	margin-bottom: 0.4em;
+	text-align: center;
+}
+.gbv-title {
+	font-weight: bold;
+}
+.gbv-players {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	column-gap: 0.4em;
+}
+.gbv-vs,
+.gbv-meta {
+	color: var( --color-subtle, #54595d );
+}
+.gbv-dot,
+.gbv-caps b::before {
+	content: '';
+	display: inline-block;
+	width: 0.75em;
+	height: 0.75em;
+	margin-right: 0.3em;
+	border-radius: 50%;
+	vertical-align: -0.05em;
+}
+.gbv-dot-b,
+.gbv-caps b:first-child::before {
+	background: #111;
+	box-shadow: 0 0 0 1px #777; /* seen on a dark page too */
+}
+.gbv-dot-w,
+.gbv-caps b + b::before {
+	background: #fff;
+	box-shadow: inset 0 0 0 1px #666;
+}
+
+/* ---------------------------------------------------------------- the board */
+.gbv-frame {
+	position: relative;
+}
+.gbv-board {
+	position: relative;
+	font-size: 1.4em;
+	font-family: sans-serif;
+	line-height: 1;
+	color: #3b2a14;
+	background: #dcb35c;
+	user-select: none;
+}
+.gbv-h,
+.gbv-v,
+.gbv-o,
+.gbv-cx,
+.gbv-cy,
+.gbv-b,
+.gbv-w,
+.gbv-k,
+.gbv-lmb,
+.gbv-lmw {
+	position: absolute;
+}
+.gbv-h {
+	height: 1px;
+	background: #3b2a14;
+}
+.gbv-v {
+	width: 1px;
+	background: #3b2a14;
+}
+/* the edge of the board is twice as thick, and its lines overlap at the corners */
+.gbv-h.gbv-e {
+	height: 2px;
+	margin: -0.5px 0 0 -0.5px;
+	padding-right: 1px;
+}
+.gbv-v.gbv-e {
+	width: 2px;
+	margin: -0.5px 0 0 -0.5px;
+	padding-bottom: 1px;
+}
+.gbv-o {
+	width: 0.22em;
+	height: 0.22em;
+	margin: -0.11em 0 0 -0.11em;
+	border-radius: 50%;
+	background: #3b2a14;
+}
+/* coordinates: a row of letters under the board, a column of numbers on its left */
+.gbv-cx,
+.gbv-cy {
+	display: flex;
+}
+.gbv-cx {
+	height: 0.8em;
+}
+.gbv-cy {
+	left: 0;
+	top: 0;
+	width: 0.8em;
+	flex-direction: column;
+}
+.gbv-cx span,
+.gbv-cy span {
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	justify-content: center;
+	font-size: clamp( 0.4em, 10px, 0.55em ); /* about 10px, but within the margin */
+}
+
+/* stones: .gbv-b and .gbv-w, the size of an intersection less a hair */
+.gbv-b,
+.gbv-w {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 0.94em;
+	height: 0.94em;
+	margin: 0.03em;
+	border-radius: 50%;
+	box-shadow: 0.02em 0.04em 0.06em rgba( 0, 0, 0, 0.4 );
+}
+.gbv-b {
+	color: #fff;
+	background: radial-gradient( circle at 35% 30%, #5c5c5c, #1c1c1c 45%, #000 80% );
+}
+.gbv-w {
+	color: #000;
+	background: radial-gradient( circle at 35% 30%, #fff 25%, #e6e6e6 65%, #bcbcbc );
+}
+/* move numbers: shown in a figure; in a viewer, only while the # button is on */
+.gbv-b > span,
+.gbv-w > span {
+	font-size: 0.46em;
+	font-weight: bold;
+}
+.gbv-b > .gbv-n3,
+.gbv-w > .gbv-n3 {
+	font-size: 0.36em;
+	letter-spacing: -0.04em;
+}
+.gbv-flag.mw-collapsed ~ .gbv-board .gbv-b > span,
+.gbv-flag.mw-collapsed ~ .gbv-board .gbv-w > span {
+	display: none;
+}
+
+/* marks: the last move, labels, triangles, squares, circles, crosses. Also drawn from the captions,
+   which are outside the board: the module gives those the board's font size. */
+.gbv-k,
+.gbv-lmb,
+.gbv-lmw {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1em;
+	height: 1em;
+	font-family: sans-serif;
+	line-height: 1;
+	color: #000;
+}
+.gbv-lmb,
+.gbv-on-b {
+	color: #fff;
+}
+.gbv-lmb::after,
+.gbv-lmw::after {
+	content: '';
+	box-sizing: border-box;
+	width: 0.36em;
+	height: 0.36em;
+	border: 0.07em solid;
+	border-radius: 50%;
+}
+/* with the numbers on, the last move is a red ring around its stone instead */
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmb::after,
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmw::after {
+	width: 0.94em;
+	height: 0.94em;
+	border-width: 0.06em;
+	border-color: #d33;
+}
+.gbv-k > span {
+	font-size: 0.55em;
+	font-weight: bold;
+}
+.gbv-long > span {
+	font-size: 0.38em;
+}
+.gbv-tr > span {
+	font-size: 0.62em;
+	font-weight: normal;
+}
+/* a label or triangle on an empty point hides the lines under it */
+.gbv-lb.gbv-on-e,
+.gbv-tr.gbv-on-e {
+	background: radial-gradient( closest-side, #dcb35c 80%, transparent 84% );
+}
+.gbv-sq::after,
+.gbv-cr::after {
+	content: '';
+	box-sizing: border-box;
+	width: 0.42em;
+	height: 0.42em;
+	border: 0.07em solid;
+}
+.gbv-cr::after {
+	width: 0.5em;
+	height: 0.5em;
+	border-radius: 50%;
+}
+.gbv-ma::before,
+.gbv-ma::after {
+	content: '';
+	position: absolute;
+	left: 0.22em;
+	top: 0.465em;
+	width: 0.56em;
+	height: 0.07em;
+	background: currentColor;
+	transform: rotate( 45deg );
+}
+.gbv-ma::after {
+	transform: rotate( -45deg );
+}
+
+/* ---------------------------------------------------------------- the captions under the board */
+.gbv-nav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.3em;
+	padding-top: 0.4em;
+}
+.gbv-btn {
+	display: inline-block;
+	box-sizing: border-box;
+	min-width: 2em;
+	padding: 0 0.45em;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 2px;
+	background: var( --background-color-interactive-subtle, #f8f9fa );
+	color: var( --color-base, #202122 );
+	font-weight: bold;
+	line-height: 1.6;
+	text-align: center;
+	cursor: pointer;
+	user-select: none;
+}
+.gbv-btn:hover {
+	border: 1px solid var( --color-progressive, #36c );
+}
+.gbv-btn:focus {
+	outline: 2px solid var( --color-progressive, #36c );
+	outline-offset: 1px;
+}
+.gbv-btn.gbv-off,
+.gbv-btn.gbv-off:hover {
+	opacity: 0.4;
+	cursor: default;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+}
+.gbv-pos {
+	min-width: 5.5em;
+	text-align: center;
+	font-variant-numeric: tabular-nums;
+}
+/* the one # button, level with the buttons of the caption shown (the module sets its top, in cqw) */
+.gbv-numbtn {
+	position: absolute;
+	right: 0;
+	margin-top: 0.4em;
+}
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-numbtn {
+	border: 1px solid var( --color-progressive, #36c );
+	background: var( --color-progressive, #36c );
+	color: #fff;
+}
+.gbv-status {
+	display: flex;
+	flex-basis: 100%;
+	justify-content: space-between;
+	gap: 0.5em;
+	color: var( --color-subtle, #54595d );
+}
+.gbv-caps b {
+	margin-left: 0.4em;
+	font-weight: normal;
+	font-variant-numeric: tabular-nums;
+}
+/* one height for every comment box, so that the page does not move while stepping */
+.gbv-comment {
+	flex-basis: 100%;
+	box-sizing: border-box;
+	height: 6.5em;
+	overflow-y: auto;
+	padding: 0.25em 0.5em;
+	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	background: var( --background-color-neutral-subtle, #f8f9fa );
+}
+.gbv-notes,
+.gbv-caption {
+	margin-top: 0.4em;
+}
+.gbv-notes {
+	color: var( --color-subtle, #54595d );
+}
+.gbv-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	white-space: nowrap;
+}
+
+/* Without JavaScript nothing can step: no buttons. */
+html.client-nojs .gbv-btn {
+	display: none;
+}
+@media print {
+	.gbv-btn {
+		display: none;
+	}
+	.gbv-comment {
+		height: auto;
+	}
+}

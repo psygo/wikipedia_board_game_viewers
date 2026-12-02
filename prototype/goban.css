@@ -87,6 +87,7 @@
 .gbv-dot-b,
 .gbv-caps b:first-child::before {
 	background: #111;
+	box-shadow: 0 0 0 1px #777; /* seen on a dark page too */
 }
 .gbv-dot-w,
 .gbv-caps b + b::before {
@@ -165,7 +166,7 @@
 	flex: 1 1 0;
 	align-items: center;
 	justify-content: center;
-	font-size: 0.38em;
+	font-size: clamp( 0.4em, 10px, 0.55em ); /* about 10px, but within the margin */
 }
 
 /* stones: .gbv-b and .gbv-w, the size of an intersection less a hair */
