@@ -1,6 +1,9 @@
 -- Builds prototype/article.html: tools/article.template.html with each <!--BOARD:name--> replaced by
 -- the HTML that Module:GobanViewer really produces (run through luajit and the mw mock), plus the
 -- wikitext call that made it; then copies the stylesheet to lua/ for pasting into the wiki.
+-- Also writes drafts/Goban_viewer_demo.wikitext, the same article for a wiki page: the template
+-- tools/article.template.wikitext with each <!--BOARD:name--> replaced by the whole call (the record
+-- inside <nowiki>), and each <!--CALL:name--> by the call shown with a long record cut short.
 -- Run from the project root:  luajit tools/build_demo.lua
 -- Started from the sibling project wikipedia_barchart.
 package.path = 'lua/test/?.lua;' .. package.path
@@ -48,14 +51,20 @@ local boards = {
 	} },
 }
 
--- The wikitext that makes the board; a long SGF is cut for display.
-local function wikitext( spec )
+-- The wikitext that makes the board. Shown: a long SGF is cut. Whole: the SGF goes inside <nowiki>,
+-- which keeps a "|", "}}" or "[[" of the record from being read as wikitext.
+local function wikitext( spec, whole )
 	local args = spec[ #spec ]
 	local out = { '{{Goban viewer' }
 	for _, k in ipairs( spec ) do
 		if type( k ) == 'string' then
 			local v = args[ k ]
-			if k == 'sgf' and #v > 160 then v = v:sub( 1, 150 ):gsub( '%s+$', '' ) .. ' …)' end
+			if k == 'sgf' and whole then
+				assert( not v:find( '</nowiki', 1, true ), 'a record holds </nowiki' )
+				v = '<nowiki>' .. v .. '</nowiki>'
+			elseif k == 'sgf' and #v > 160 then
+				v = v:sub( 1, 150 ):match( '^(.*%])' ) .. ' …)' -- after a whole value, never inside a character
+			end
 			out[ #out + 1 ] = '|' .. k .. '=' .. v
 		end
 	end
@@ -86,6 +95,22 @@ end )
 write( 'prototype/article.html', article )
 print( 'wrote prototype/article.html (' .. #article .. ' bytes)' )
 print( table.concat( sizes, '\n' ) )
+
+-- the same boards as a wiki page
+local used = {}
+local draft = read( 'tools/article.template.wikitext' ):gsub( '<!%-%-(%u+):(%w+)%-%->', function( kind, name )
+	local spec = assert( boards[ name ], 'unknown board ' .. name )
+	if kind == 'BOARD' then
+		used[ name ] = true
+		return wikitext( spec, true )
+	elseif kind == 'CALL' then
+		return '<syntaxhighlight lang="wikitext">\n' .. wikitext( spec ) .. '\n</syntaxhighlight>'
+	end
+	error( 'unknown placeholder ' .. kind )
+end )
+for name in pairs( boards ) do assert( used[ name ], 'board missing from the wiki page: ' .. name ) end
+write( 'drafts/Goban_viewer_demo.wikitext', draft )
+print( 'wrote drafts/Goban_viewer_demo.wikitext (' .. #draft .. ' bytes)' )
 
 -- the stylesheet goes to Module:GobanViewer/styles.css unchanged: keep the paste-ready copy in step
 write( 'lua/GobanViewer__styles.css', read( 'prototype/goban.css' ) )

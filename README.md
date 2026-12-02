@@ -33,9 +33,9 @@ Every parameter is listed in [lua/Module_GobanViewer__doc.wikitext](lua/Module_G
 
 `index.html` is a viewer: drag the handles on the left and right edges to change the page width, and use the Theme button (system / light / dark). `article.html` is the mock article itself, with five boards. The prototype is published with GitHub Pages on every push (see `.github/workflows/pages.yml`).
 
-## Try the modules (untested on a wiki)
+## Try the modules (run in an en.wiki preview, not saved there yet)
 
-Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of these pages exists on en.wiki yet):
+Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of these pages exists on en.wiki yet). The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`:
 
 <table>
   <thead>
@@ -72,13 +72,19 @@ Needs Scribunto and TemplateStyles. One paste-ready file per wiki page (none of 
       <td><a href="lua/template/Goban_viewer.wikitext"><code>lua/template/Goban_viewer.wikitext</code></a></td>
       <td>yes</td>
     </tr>
+    <tr>
+      <td>a user subpage, e.g. <code>User:Fanaro009/Goban viewer demo</code></td>
+      <td><a href="drafts/Goban_viewer_demo.wikitext"><code>drafts/Goban_viewer_demo.wikitext</code></a></td>
+      <td>no: the demo article, made by <code>tools/build_demo.lua</code></td>
+    </tr>
   </tbody>
 </table>
 
 ## Development
 
     luajit lua/test/test.lua      # the tests: parser, rules, and every click of a 268-move game
-    luajit tools/build_demo.lua   # rebuild prototype/article.html and lua/GobanViewer__styles.css
+    luajit tools/build_demo.lua   # rebuild prototype/article.html, the demo article and lua/GobanViewer__styles.css
     sh tools/check_css.sh         # check the stylesheet against the en.wiki TemplateStyles sanitizer
+    luajit tools/preview_demo.lua # run the demo article on en.wiki's parser, without saving: limits and errors
 
 Tools and tests are Lua (luajit), and the modules stay within Lua 5.1, which Scribunto runs.

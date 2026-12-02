@@ -24,7 +24,9 @@ A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Mo
   + `goban.css`: the real stylesheet.
   + `collapsible-shim.js`: stands in for core's `jquery.makeCollapsible`, with only the behaviour the module relies on. Nothing from it goes to the wiki.
   + `vector-stub.css`, `theme-toggle.js`: copied from `wikipedia_barchart`.
-+ `tools/build_demo.lua`: runs the real module under luajit and writes `prototype/article.html` from `tools/article.template.html`, then copies the stylesheet to `lua/`. Run it after any change to the module, the stylesheet, the template or `data/`.
++ `tools/build_demo.lua`: runs the real module under luajit and writes `prototype/article.html` from `tools/article.template.html`, then copies the stylesheet to `lua/`. It also writes `drafts/Goban_viewer_demo.wikitext` from `tools/article.template.wikitext`: the same five boards as a wiki page, each a whole `{{Goban viewer}}` call with its record inside `<nowiki>`. Run it after any change to the module, the stylesheet, either template or `data/`.
++ `drafts/Goban_viewer_demo.wikitext`: the demo article, to paste into a user subpage. Generated, never edit.
++ `tools/preview_demo.lua`: previews the demo article on en.wiki without saving anything (see Checks).
 + `tools/check_css.sh`: sends the stylesheet to the en.wiki sanitizer and lists what it drops (see below).
 + `.github/workflows/pages.yml`: deploys `prototype/` to GitHub Pages on every push to `main`.
 
@@ -73,7 +75,7 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 + The first version was 572 KB. It was cut by moving the marks into the captions instead of giving each mark its own collapsible, by having one # button instead of one per caption, by shortening ids (`g` + 4 hex digits, from a hash of the arguments), and by dropping wrappers and repeated classes.
 + « » buttons (`jump=10`) cost about 900 bytes per move: 413,036 bytes for the same game. That is why they are off by default.
 + Diagrams and figures are small: 4 to 16 KB in the demo.
-+ Lua time has not been measured yet. It needs the module on a wiki (`prop=limitreportdata` in the parse API).
++ On en.wiki (previewed with `tools/preview_demo.lua`, December 2026), the whole demo article, five boards with the Kisei game, used 248,093 bytes of post-expand include size (12% of the limit), 0.04 s of Lua time (of 10 s) and 3.3 MB of Lua memory (of 50 MB). The expensive parser function count was 5 of 500, one per board.
 
 ## Escaping
 
@@ -85,6 +87,8 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 + `luajit lua/test/test.lua`: 3,354 checks. Besides the parser and the rules (captures, suicide, setup stones, passes), it simulates core's collapsible module on the generated HTML: it clicks through all 268 moves of the Kisei game forward and back, with jumps and in a mixed walk, and checks after each click that exactly one caption is shown and that the stones shown are the position of that move. It also checks unique ids, a toggler for every collapsible, and the size budget.
 + `sh tools/check_css.sh`: the stylesheet against the en.wiki sanitizer.
++ `luajit tools/preview_demo.lua`: the demo article on en.wiki's own parser and Scribunto, with nothing saved. A TemplateSandbox preview (`templatesandboxtitle=Module:GobanViewer`, `templatesandboxcontentmodel=Scribunto`) runs the page as if the module held the text sent along. It stands in for one page only, so `Module:SGF` is inlined into the module text, the boards call `#invoke` instead of the template, and the stylesheet page is reported missing (expected). It prints the limit report and any other error, and writes `sandbox/preview/page.html`: the parser's HTML with the prototype's stylesheet and shim. That page was clicked through in the browser like the prototype, with the same results.
++ What the wiki parser changed in the module's HTML: it drops `aria-disabled` (not on the sanitizer's list, so the module no longer writes it) and keeps everything else (inline `container-type` and `cqw`, `role`, `aria-label`, `aria-hidden`, `title`, the toggler classes). With the stylesheet page present, the `<style>` tag goes straight before the board, with no empty paragraph.
 + In a browser: the demo was clicked through in headless Chromium (Playwright): stepping, Enter on a focused button, the # button, light and dark themes, a 400px viewport. No console warnings from the shim.
 
 ## Known limits
@@ -93,9 +97,9 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 + Core sets `aria-expanded="true"` on every custom toggler and never updates it, which is meaningless for these buttons.
 + Two boards made from identical calls on one page get the same ids, and their buttons would drive both. The `id` parameter tells them apart.
 + Only the main line of a record is shown: no variations.
-+ Not tried on a wiki yet. The sanitizers were probed, but the module has never run on Scribunto, so limits and the real `makeCollapsible` are untested.
++ Not saved on a wiki yet. The modules ran on en.wiki's Scribunto in a preview, but the real `makeCollapsible` has only been stood in for by the shim.
 
 ## Next steps
 
-+ Put the modules in a sandbox (`Module:Sandbox/…`), check the limit report of the Kisei game, and click through it with the real collapsible module.
++ Save the pages (see the README) and open the demo article, to click through it with the real collapsible module.
 + Variations could be extra captions with their own togglers, at the cost of size.
