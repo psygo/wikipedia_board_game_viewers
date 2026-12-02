@@ -1,0 +1,38 @@
+A parser for [[Smart Game Format|SGF]] (FF[4]) game records, for other modules to <code>require</code>. Used by [[Module:GobanViewer]].
+
+== Usage ==
+<syntaxhighlight lang="lua">
+local SGF = require( 'Module:SGF' )
+local games, err = SGF.parse( text )       -- nil and a message (with a line number) on bad input
+local root = games[ 1 ]                     -- a collection can hold several games
+local cols, rows = SGF.size( root )         -- SZ[19] or SZ[19:13]; 19 x 19 when absent
+for _, node in ipairs( SGF.mainLine( root ) ) do
+	local move = SGF.value( node, 'B' )      -- first value of a property, or nil
+	local c, r = SGF.point( move, cols, rows )
+end
+</syntaxhighlight>
+
+== Functions ==
+{| class="wikitable"
+! Function !! Returns
+|-
+| <code>parse( text )</code> || A list of root nodes (one per game), or <code>nil</code> and a message. A node is <code>{ props = { B = { 'pd' }, AB = { 'aa', 'bb' } }, children = { … } }</code>.
+|-
+| <code>value( node, id )</code> || The first value of a property, or <code>nil</code>.
+|-
+| <code>mainLine( root )</code> || The nodes of the main line (first child at every step), root first.
+|-
+| <code>size( root )</code> || Columns and rows (<code>SZ[19]</code> or <code>SZ[19:13]</code>, at most 52).
+|-
+| <code>point( value, cols, rows )</code> || A 0-based column and row from the top left; <code>nil</code> for a pass (an empty value, or <code>tt</code> on a board of at most 19 × 19); <code>nil</code> and a message for a point off the board.
+|-
+| <code>points( values, cols, rows )</code> || A list of points, with compressed rectangles (<code>aa:cc</code>) expanded.
+|-
+| <code>text( value )</code>, <code>simpleText( value )</code> || A value for display, trimmed: Text with tabs made spaces, SimpleText with all white space made single spaces.
+|}
+
+== Notes ==
+* Escapes are resolved (a backslash keeps the next character; a backslash before a line break removes both) and line breaks become <code>\n</code>.
+* Repeated properties in one node are merged; lowercase letters in property names (FF[3]) are dropped.
+* Not handled: the <code>CA</code> property (the text is taken as UTF-8, as on a wiki), and points for games other than Go.
+* Tests: [https://github.com/psygo/wikipedia_goban/tree/main/lua/test lua/test] in the source repository.

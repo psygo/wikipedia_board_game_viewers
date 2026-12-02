@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:GobanViewer|main}}</includeonly><noinclude>{{Documentation|Module:GobanViewer/doc}}</noinclude>

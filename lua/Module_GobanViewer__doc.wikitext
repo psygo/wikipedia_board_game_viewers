@@ -1,0 +1,77 @@
+{{Lua|Module:SGF}}
+A Go board drawn from an [[Smart Game Format|SGF]] game record: a viewer that steps through the moves, or a fixed diagram (a position, or a numbered figure as in books). Plain HTML and [[Module:GobanViewer/styles.css|TemplateStyles]]: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons.
+
+Used through {{tl|Goban viewer}}, or directly with <code><nowiki>{{#invoke:GobanViewer|main|…}}</nowiki></code>.
+
+== Usage ==
+A game to step through:
+<syntaxhighlight lang="wikitext">
+{{Goban viewer
+|sgf=(;EV[7th Kisei Title]RO[Game 7]PB[Fujisawa Hideyuki]BR[9p]PW[Cho Chikun]WR[9p]KM[5.5]RE[W+1.5]
+;B[pd];W[cc];B[pq];W[cq] … )
+|align=right
+}}
+</syntaxhighlight>
+
+A long record is best kept on a page of its own and read with <code>page</code>:
+<syntaxhighlight lang="wikitext">
+{{Goban viewer|page=Template:Goban viewer/Kisei 1983 game 7|align=right}}
+</syntaxhighlight>
+
+Moves 1 to 50 as a numbered figure:
+<syntaxhighlight lang="wikitext">
+{{Goban viewer|page=…|controls=no|numbers=yes|move=50|caption=Moves 1–50.}}
+</syntaxhighlight>
+
+One corner of a problem, with its solution to step through:
+<syntaxhighlight lang="wikitext">
+{{Goban viewer|sgf=(;SZ[19]AB[…]AW[…];B[…] … )|region=K19:T9|width=20em}}
+</syntaxhighlight>
+
+== Parameters ==
+{| class="wikitable"
+! Parameter !! Meaning !! Default
+|-
+| <code>sgf</code> || The SGF text. A <code>|</code> inside it must be written <code><nowiki>{{!}}</nowiki></code>; <code><nowiki><nowiki>…</nowiki></nowiki></code> around it is fine. One of <code>sgf</code> and <code>page</code> is required. ||
+|-
+| <code>page</code> || Instead of <code>sgf</code>: the title of a page whose whole text is the SGF (a <code><nowiki><pre></nowiki></code> or <code><nowiki><nowiki></nowiki></code> around it is dropped). The text is read raw, with no wikitext rules. ||
+|-
+| <code>game</code> || Which game of a collection. || 1
+|-
+| <code>move</code> || The position shown first: a move number, <code>0</code> (before the first move) or <code>end</code>. With <code>controls=no</code>, the position drawn. || 0 with buttons, <code>end</code> without
+|-
+| <code>controls</code> || <code>yes</code> or <code>no</code>: the buttons. || yes when the record has moves
+|-
+| <code>numbers</code> || With buttons: whether the move numbers start shown (the # button switches them). Without: a numbered figure, the position before move <code>from</code> and every move up to <code>move</code> with its number; a move on a point already used is listed under the board ("12 at 7"). || no
+|-
+| <code>from</code> || First numbered move of a figure. || 1
+|-
+| <code>coords</code> || <code>yes</code> or <code>no</code>: coordinates (A–T, 1–19) on the left and bottom. || yes
+|-
+| <code>region</code> || Part of the board, as two corners: <code>A19:K10</code> (board coordinates, no I) or <code>aa:jj</code> (SGF points). || the record's <code>VW</code>, else the whole board
+|-
+| <code>width</code> || A CSS width in <code>em</code> or <code>px</code>, e.g. <code>30em</code>. Never wider than the column. || 1.4em per intersection
+|-
+| <code>align</code> || <code>none</code>, <code>left</code>, <code>right</code> or <code>center</code>. || none
+|-
+| <code>jump</code> || Adds « » buttons that skip this many moves (e.g. 10). They cost about 900 bytes per move, more than doubling the size of a long game. || off
+|-
+| <code>comments</code> || <code>yes</code> or <code>no</code>: the record's comments (<code>C</code>) in a box under the board. || yes
+|-
+| <code>info</code> || <code>yes</code> or <code>no</code>: the lines above the board (title, players, date, komi, result). || yes
+|-
+| <code>title</code>, <code>black</code>, <code>white</code>, <code>date</code>, <code>result</code> || Wikitext that replaces what the record says (<code>GN</code> or <code>EV</code>+<code>RO</code>, <code>PB</code>+<code>BR</code>, <code>PW</code>+<code>WR</code>, <code>DT</code>, <code>RE</code>), e.g. <code><nowiki>black=[[Honinbo Shusaku]]</nowiki></code>. ||
+|-
+| <code>caption</code> || Wikitext under the board. ||
+|-
+| <code>id</code> || Letters and digits, to tell apart two boards made from identical calls on one page. ||
+|}
+
+== Notes ==
+* Rules: captures, suicide, setup stones (<code>AB</code>, <code>AW</code>, <code>AE</code>) at any move, passes, <code>MN</code>. Only the main line of the record is shown.
+* Marks of the record are drawn on their move: labels (<code>LB</code>), triangles, squares, circles and crosses (<code>TR</code>, <code>SQ</code>, <code>CR</code>, <code>MA</code>).
+* Every text from the record is shown as plain text, never as wikitext.
+* Size: a 268-move game is about 206 KB of HTML, a tenth of the post-expand include limit; two or three long games fit on one page.
+* Two boards made from identical calls on one page need different <code>id</code> values.
+* A mistake in the record or a parameter shows a red message instead of a board.
+* Styles: [[Module:GobanViewer/styles.css]]. The SGF parser: [[Module:SGF]].
