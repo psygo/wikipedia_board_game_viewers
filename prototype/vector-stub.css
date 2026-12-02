@@ -11,6 +11,8 @@
 	--border-color-subtle: #c8ccd1;
 	--background-color-base: #fff;
 	--background-color-interactive-subtle: #f8f9fa;
+	--background-color-interactive-subtle--hover: #eaecf0;
+	--background-color-interactive-subtle--active: #dadde3;
 	--background-color-neutral-subtle: #f8f9fa;
 	color-scheme: light dark;
 }
@@ -24,6 +26,8 @@
 		--border-color-subtle: #54595d;
 		--background-color-base: #101418;
 		--background-color-interactive-subtle: #1b1f23;
+		--background-color-interactive-subtle--hover: #2c3136;
+		--background-color-interactive-subtle--active: #3e444a;
 		--background-color-neutral-subtle: #1b1f23;
 		color-scheme: dark;
 	}
@@ -37,6 +41,8 @@
 		--border-color-subtle: #54595d;
 		--background-color-base: #101418;
 		--background-color-interactive-subtle: #1b1f23;
+		--background-color-interactive-subtle--hover: #2c3136;
+		--background-color-interactive-subtle--active: #3e444a;
 		--background-color-neutral-subtle: #1b1f23;
 		color-scheme: dark;
 }

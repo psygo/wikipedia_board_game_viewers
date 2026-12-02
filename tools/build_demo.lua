@@ -1,6 +1,7 @@
 -- Builds prototype/article.html: tools/article.template.html with each <!--BOARD:name--> replaced by
 -- the HTML that Module:GobanViewer really produces (run through luajit and the mw mock), plus the
--- wikitext call that made it; then copies the stylesheet to lua/ for pasting into the wiki.
+-- wikitext call that made it; then copies the stylesheet and the key script to lua/ for pasting
+-- into the wiki.
 -- Also writes drafts/Goban_viewer_demo.wikitext, the same article for a wiki page: the template
 -- tools/article.template.wikitext with each <!--BOARD:name--> replaced by the whole call (the record
 -- inside <nowiki>), and each <!--CALL:name--> by the call shown with a long record cut short.
@@ -28,7 +29,7 @@ local boards = {
 		sgf = sgf( 'tsumego' ),
 		region = 'K19:T9',
 		width = '20em',
-		caption = 'The problem: step through the solution with ›.',
+		caption = 'The problem: step through the solution with the arrows.',
 	} },
 	figure = { 'sgf', 'controls', 'numbers', 'move', 'align', 'caption', {
 		sgf = sgf( 'honinbo_81_game4' ),
@@ -38,10 +39,11 @@ local boards = {
 		align = 'center',
 		caption = 'Moves 1–50.',
 	} },
-	marks = { 'sgf', 'controls', 'region', 'width', 'caption', {
+	marks = { 'sgf', 'controls', 'region', 'coords', 'width', 'caption', {
 		sgf = sgf( 'kim_eunji_vs_lee_jihyeon' ),
 		controls = 'no',
 		region = 'A10:K1',
+		coords = 'yes',
 		width = '16em',
 		caption = 'The lower left corner after move 31, where the record marks two points, A and 1.',
 	} },
@@ -87,7 +89,7 @@ local article = read( 'tools/article.template.html' ):gsub( '<!%-%-BOARD:(%w+)%-
 	-- a floated board takes its wikitext along, at its width (in the panel's smaller type)
 	local style = ''
 	if args.align == 'right' then
-		local em = tonumber( out:match( 'class="gbv gbv%-right" style="width:([%d.]+)em"' ) )
+		local em = tonumber( out:match( 'class="gbv gbv%-right" style="width:([%d.]+)em;' ) )
 		style = string.format( ' style="float:right;clear:right;width:%.2fem;margin-left:1.4em"', em * 0.9 / 0.85 )
 	end
 	return out .. '\n<details class="wikitext"' .. style .. '><summary>Wikitext</summary><pre>' .. html( wikitext( spec ) ) .. '</pre></details>'
@@ -112,6 +114,9 @@ for name in pairs( boards ) do assert( used[ name ], 'board missing from the wik
 write( 'drafts/Goban_viewer_demo.wikitext', draft )
 print( 'wrote drafts/Goban_viewer_demo.wikitext (' .. #draft .. ' bytes)' )
 
--- the stylesheet goes to Module:GobanViewer/styles.css unchanged: keep the paste-ready copy in step
+-- the stylesheet goes to Module:GobanViewer/styles.css unchanged, and the key script to the gadget
+-- MediaWiki:Gadget-GobanViewer.js: keep the paste-ready copies in step
 write( 'lua/GobanViewer__styles.css', read( 'prototype/goban.css' ) )
 print( 'wrote lua/GobanViewer__styles.css' )
+write( 'lua/Gadget-GobanViewer.js', read( 'prototype/goban-keys.js' ) )
+print( 'wrote lua/Gadget-GobanViewer.js' )

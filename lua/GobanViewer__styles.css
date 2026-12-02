@@ -2,21 +2,28 @@
  * Stylesheet for Module:GobanViewer. On a wiki it is Module:GobanViewer/styles.css (TemplateStyles).
  * Same rules as the sibling projects: every selector starts with .gbv (or html.<state> .gbv), colours
  * of the page come from Codex tokens through var( --token, fallback ), no @import, no external urls.
- * The board's own colours are fixed, like a picture: wood, black and white in both themes.
+ * The board's own colours are fixed, like a picture: kaya wood, slate and shell stones, in both themes.
+ * They copy the kaya board of neofanaro.io, whose wood and stones are pictures; TemplateStyles allows
+ * no picture but from Commons, so here they are gradients.
  *
- * Sizes: inside the board, 1em is one intersection, and the module positions everything in em. The
- * module sets that font size inline, in cqw of .gbv-frame (which it makes a size container, inline
- * too): TemplateStyles rejects container-type, the cqw unit, custom properties and var() in font-size,
- * which the wikitext sanitizer allows in a style attribute. Without container queries in the browser,
- * the board falls back to 1.4em per intersection.
+ * Sizes: inside the board, 1em is one intersection (a tile), and the module positions everything in
+ * whole em. The tile is a whole number of pixels: the module sets it inline as the font size of the
+ * board, var( --t ), a custom property of .gbv rounded down from cqw (TemplateStyles rejects
+ * container-type, the cqw unit, custom properties and var() in font-size; the wikitext sanitizer
+ * allows them in a style attribute). Then every line, star point and stone is drawn with sizes rounded
+ * to whole pixels too, all centred on the same pixel: a line of 1px at round( down, 0.5em, 1px ) from
+ * the corner of its tile, and an odd size 2R + 1px around it, R = round( x - 0.5px, 1px ). Never
+ * half pixels: Chromium draws boxes on whole px, even on a screen of two pixels per px. Each such
+ * rule follows a plainer one, for browsers without round(): those also lack the rounded tile, and
+ * draw the board at the size of the text.
  *
  * Interactivity: MediaWiki's jquery.makeCollapsible adds or removes the class mw-collapsed on the
  * stones and move captions. Never use ::before on those elements: core sets content: none !important
  * on ::before of custom collapsibles.
  *
  * Checked against the TemplateStyles sanitizer (see Docs.md for how). Besides the above, it rejects
- * :has(), :focus-visible, @container, text-wrap, pointer-events, and var() in border-color (but not in
- * the border shorthand, color, background or outline).
+ * :has(), :focus-visible, @container, text-wrap, pointer-events, var() in border-color (but not in
+ * the border shorthand, color, background or outline), and gradient colour stops with two positions.
  */
 .gbv {
 	margin: 0.5em 0 1em;
@@ -56,22 +63,26 @@
 	display: none;
 }
 
-/* ---------------------------------------------------------------- players line */
+/* ---------------------------------------------------------------- title, players, facts */
 .gbv-head {
-	margin-bottom: 0.4em;
+	margin-bottom: 0.5em;
 	text-align: center;
 }
 .gbv-title {
 	font-weight: bold;
 }
+/* two columns, stone and name, so that the stones line up */
 .gbv-players {
-	display: flex;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: auto auto;
 	justify-content: center;
 	align-items: center;
 	column-gap: 0.4em;
 }
-.gbv-vs,
+.gbv-players b {
+	font-weight: 600;
+	text-align: left;
+}
 .gbv-meta {
 	color: var( --color-subtle, #54595d );
 }
@@ -81,33 +92,76 @@
 	display: inline-block;
 	width: 0.75em;
 	height: 0.75em;
-	margin-right: 0.3em;
 	border-radius: 50%;
-	vertical-align: -0.05em;
 }
+.gbv-dot {
+	justify-self: end;
+}
+/* the stones' own gradients, with a rim that shows on a page of the same colour */
 .gbv-dot-b,
 .gbv-caps b:first-child::before {
-	background: #111;
-	box-shadow: 0 0 0 1px #777; /* seen on a dark page too */
+	background: radial-gradient( circle at 33% 33%, #353d3b, #161a1a 31%, #090c0c 73% ) #161616;
+	box-shadow: 0 0 0 1px rgba( 255, 255, 255, 0.18 );
 }
 .gbv-dot-w,
 .gbv-caps b + b::before {
-	background: #fff;
-	box-shadow: inset 0 0 0 1px #666;
+	background: radial-gradient( circle at 30% 28%, #fcfcfc, #dcdcdc 32%, #a8a8a8 70%, #979898 76% ) #f5f5f5;
+	box-shadow: inset 0 0 0 1px rgba( 0, 0, 0, 0.35 );
 }
 
-/* ---------------------------------------------------------------- the board */
+/* ---------------------------------------------------------------- the frame: the board, then the
+   rows of the caption shown (its bar of buttons, status, comment) around the # button. The frame is as
+   wide as the board, which is its origin: the marks drawn from the captions are placed in it. */
 .gbv-frame {
 	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: fit-content;
+	margin: 0 auto;
 }
+.gbv-nav {
+	display: contents;
+}
+
+/* ---------------------------------------------------------------- the board: kaya wood */
 .gbv-board {
-	position: relative;
-	font-size: 1.4em;
+	padding: 0.125em;
+	padding: round( down, 0.125em, 1px );
+	border-radius: 0.25rem;
+	background-color: #cd9a5a;
+	background-image:
+		radial-gradient( ellipse 22% 50% at 48% 62%, rgba( 200, 115, 45, 0.16 ), rgba( 200, 115, 45, 0 ) ),
+		radial-gradient( ellipse 14% 30% at 50% 22%, rgba( 200, 120, 50, 0.08 ), rgba( 200, 120, 50, 0 ) ),
+		radial-gradient( ellipse 30% 40% at 12% 20%, rgba( 240, 205, 140, 0.18 ), rgba( 240, 205, 140, 0 ) ),
+		repeating-linear-gradient( 90deg, rgba( 120, 65, 20, 0 ), rgba( 120, 65, 20, 0.045 ) 1px, rgba( 120, 65, 20, 0 ) 2px, rgba( 120, 65, 20, 0 ) 7px ),
+		repeating-linear-gradient( 90deg, rgba( 120, 65, 20, 0 ), rgba( 120, 65, 20, 0.04 ) 1.5px, rgba( 120, 65, 20, 0 ) 3px, rgba( 120, 65, 20, 0 ) 11px ),
+		repeating-linear-gradient( 90deg, rgba( 255, 236, 190, 0 ), rgba( 255, 236, 190, 0.09 ) 3px, rgba( 255, 236, 190, 0 ) 6px, rgba( 255, 236, 190, 0 ) 23px ),
+		repeating-linear-gradient( 90deg, rgba( 150, 80, 25, 0 ), rgba( 150, 80, 25, 0.05 ) 5px, rgba( 150, 80, 25, 0 ) 10px, rgba( 150, 80, 25, 0 ) 41px ),
+		linear-gradient( 90deg, #d2a86d, #d1a366 10%, #cd9d5f 15%, #cc9958 25%, #ca9657 35%, #c79052 48%, #cb9555 53%, #cf9b56 60%, #d09e5a 72%, #cc9856 85%, #cf9c5b 92%, #cd9b5c );
 	font-family: sans-serif;
 	line-height: 1;
-	color: #3b2a14;
-	background: #dcb35c;
+	color: #1a1208;
 	user-select: none;
+}
+/* a cut side (region) has more wood: its lines run on to the edge of their tiles */
+.gbv-cutl {
+	padding-left: 0.625em;
+	padding-left: round( down, 0.625em, 1px );
+}
+.gbv-cutr {
+	padding-right: 0.625em;
+	padding-right: round( down, 0.625em, 1px );
+}
+.gbv-cutt {
+	padding-top: 0.625em;
+	padding-top: round( down, 0.625em, 1px );
+}
+.gbv-cutb {
+	padding-bottom: 0.625em;
+	padding-bottom: round( down, 0.625em, 1px );
+}
+.gbv-grid {
+	position: relative;
 }
 .gbv-h,
 .gbv-v,
@@ -121,44 +175,83 @@
 .gbv-lmw {
 	position: absolute;
 }
+
+/* lines: through the middle of their tiles, from end to end of the grid (not the coordinates). The
+   reference board draws them in #1a1208 about half a pixel wide (a pixel of the screen on a screen of
+   two pixels per px), which anti-aliasing makes a whole pixel at about half ink. Here, a whole pixel of
+   that ink on the wood, opaque so that crossings are no darker: crisp on any screen, as boxes are
+   drawn on whole px. The edge is a whole pixel of #1a1208; the module writes its lines last, so that
+   they are drawn over the ends of the others. */
+.gbv-h,
+.gbv-v {
+	background: #6b4f2d;
+}
+.gbv-o,
+.gbv-h.gbv-e,
+.gbv-v.gbv-e {
+	background: #1a1208;
+}
 .gbv-h {
+	left: 0;
+	right: 0;
 	height: 1px;
-	background: #3b2a14;
+	margin-top: calc( 0.5em - 0.5px );
+	margin-top: round( down, 0.5em, 1px );
 }
 .gbv-v {
+	top: 0;
+	bottom: 0;
 	width: 1px;
-	background: #3b2a14;
+	margin-left: calc( 0.5em - 0.5px );
+	margin-left: round( down, 0.5em, 1px );
 }
-/* the edge of the board is twice as thick, and its lines overlap at the corners */
-.gbv-h.gbv-e {
-	height: 2px;
-	margin: -0.5px 0 0 -0.5px;
-	padding-right: 1px;
+.gbv-xy .gbv-h {
+	left: 1em;
 }
-.gbv-v.gbv-e {
-	width: 2px;
-	margin: -0.5px 0 0 -0.5px;
-	padding-bottom: 1px;
+.gbv-xy .gbv-v {
+	bottom: 1em;
 }
+/* where the board has an edge, they stop at the outer intersections */
+.gbv-board:not( .gbv-cutl ) .gbv-h {
+	margin-left: calc( 0.5em - 0.5px );
+	margin-left: round( down, 0.5em, 1px );
+}
+.gbv-board:not( .gbv-cutr ) .gbv-h {
+	margin-right: calc( 0.5em - 0.5px );
+	margin-right: calc( 1em - round( down, 0.5em, 1px ) - 1px );
+}
+.gbv-board:not( .gbv-cutt ) .gbv-v {
+	margin-top: calc( 0.5em - 0.5px );
+	margin-top: round( down, 0.5em, 1px );
+}
+.gbv-board:not( .gbv-cutb ) .gbv-v {
+	margin-bottom: calc( 0.5em - 0.5px );
+	margin-bottom: calc( 1em - round( down, 0.5em, 1px ) - 1px );
+}
+/* star points: 0.18 of a tile across */
 .gbv-o {
-	width: 0.22em;
-	height: 0.22em;
-	margin: -0.11em 0 0 -0.11em;
+	width: 0.2em;
+	height: 0.2em;
+	margin: 0.4em;
+	width: calc( 2 * round( 0.09em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.09em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.09em - 0.5px, 1px ) );
 	border-radius: 50%;
-	background: #3b2a14;
 }
-/* coordinates: a row of letters under the board, a column of numbers on its left */
-.gbv-cx,
-.gbv-cy {
-	display: flex;
-}
+/* coordinates: a row of letters under the board, a column of numbers on its left, one tile each */
 .gbv-cx {
-	height: 0.8em;
+	left: 1em;
+	right: 0;
+	bottom: 0;
+	height: 1em;
+	display: flex;
 }
 .gbv-cy {
 	left: 0;
 	top: 0;
-	width: 0.8em;
+	bottom: 1em;
+	width: 1em;
+	display: flex;
 	flex-direction: column;
 }
 .gbv-cx span,
@@ -167,39 +260,41 @@
 	flex: 1 1 0;
 	align-items: center;
 	justify-content: center;
-	font-size: clamp( 0.4em, 10px, 0.55em ); /* about 10px, but within the margin */
+	font-size: 0.5em;
 }
 
-/* stones: .gbv-b and .gbv-w, the size of an intersection less a hair */
+/* stones: .gbv-b and .gbv-w, 0.92 of a tile across, slate and shell */
 .gbv-b,
 .gbv-w {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 0.94em;
-	height: 0.94em;
-	margin: 0.03em;
+	width: calc( 1em - 2px );
+	height: calc( 1em - 2px );
+	margin: 1px;
+	width: calc( 2 * round( 0.46em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.46em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.46em - 0.5px, 1px ) );
 	border-radius: 50%;
-	box-shadow: 0.02em 0.04em 0.06em rgba( 0, 0, 0, 0.4 );
 }
 .gbv-b {
-	color: #fff;
-	background: radial-gradient( circle at 35% 30%, #5c5c5c, #1c1c1c 45%, #000 80% );
+	color: #f5f5f5;
+	background: radial-gradient( circle at 33% 33%, #353d3b, #262c2a 12%, #1b2020 21%, #161a1a 31%, #111515 42%, #0d1010 57%, #090c0c 73% ) #161616;
 }
 .gbv-w {
-	color: #000;
-	background: radial-gradient( circle at 35% 30%, #fff 25%, #e6e6e6 65%, #bcbcbc );
+	color: #161616;
+	background: radial-gradient( circle at 30% 28%, #fcfcfc, #f7f7f7 10%, #ececec 20%, #dcdcdc 32%, #c9c9c9 46%, #b8b8b8 60%, #a8a8a8 70%, #979898 76% ) #f5f5f5;
 }
 /* move numbers: shown in a figure; in a viewer, only while the # button is on */
 .gbv-b > span,
 .gbv-w > span {
-	font-size: 0.46em;
+	font-size: 0.5em;
 	font-weight: bold;
 }
 .gbv-b > .gbv-n3,
 .gbv-w > .gbv-n3 {
-	font-size: 0.36em;
-	letter-spacing: -0.04em;
+	font-size: 0.4em;
+	letter-spacing: -0.03em;
 }
 .gbv-flag.mw-collapsed ~ .gbv-board .gbv-b > span,
 .gbv-flag.mw-collapsed ~ .gbv-board .gbv-w > span {
@@ -207,10 +302,55 @@
 }
 
 /* marks: the last move, labels, triangles, squares, circles, crosses. Also drawn from the captions,
-   which are outside the board: the module gives those the board's font size. */
-.gbv-k,
+   which are outside the board: the module gives those the board's font size, and they are moved by
+   the wood around the grid. */
+.gbv-board ~ .gbv-nav > .gbv-k,
+.gbv-board ~ .gbv-nav > .gbv-lmb,
+.gbv-board ~ .gbv-nav > .gbv-lmw {
+	transform: translate( 0.125em, 0.125em );
+	transform: translate( round( down, 0.125em, 1px ), round( down, 0.125em, 1px ) );
+}
+.gbv-cutl ~ .gbv-nav > .gbv-k,
+.gbv-cutl ~ .gbv-nav > .gbv-lmb,
+.gbv-cutl ~ .gbv-nav > .gbv-lmw {
+	transform: translate( 0.625em, 0.125em );
+	transform: translate( round( down, 0.625em, 1px ), round( down, 0.125em, 1px ) );
+}
+.gbv-cutt ~ .gbv-nav > .gbv-k,
+.gbv-cutt ~ .gbv-nav > .gbv-lmb,
+.gbv-cutt ~ .gbv-nav > .gbv-lmw {
+	transform: translate( 0.125em, 0.625em );
+	transform: translate( round( down, 0.125em, 1px ), round( down, 0.625em, 1px ) );
+}
+.gbv-cutl.gbv-cutt ~ .gbv-nav > .gbv-k,
+.gbv-cutl.gbv-cutt ~ .gbv-nav > .gbv-lmb,
+.gbv-cutl.gbv-cutt ~ .gbv-nav > .gbv-lmw {
+	transform: translate( 0.625em, 0.625em );
+	transform: translate( round( down, 0.625em, 1px ), round( down, 0.625em, 1px ) );
+}
+/* the last move: a ring, 0.36 of a tile across */
 .gbv-lmb,
 .gbv-lmw {
+	box-sizing: border-box;
+	width: 0.36em;
+	height: 0.36em;
+	margin: 0.32em;
+	width: calc( 2 * round( 0.18em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.18em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.18em - 0.5px, 1px ) );
+	border: 1px solid;
+	border-radius: 50%;
+	color: #161616;
+}
+.gbv-lmb {
+	color: #f5f5f5;
+}
+/* with the numbers shown, the number marks the last move */
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmb,
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmw {
+	display: none;
+}
+.gbv-k {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -218,28 +358,10 @@
 	height: 1em;
 	font-family: sans-serif;
 	line-height: 1;
-	color: #000;
+	color: #161616;
 }
-.gbv-lmb,
-.gbv-on-b {
-	color: #fff;
-}
-.gbv-lmb::after,
-.gbv-lmw::after {
-	content: '';
-	box-sizing: border-box;
-	width: 0.36em;
-	height: 0.36em;
-	border: 0.07em solid;
-	border-radius: 50%;
-}
-/* with the numbers on, the last move is a red ring around its stone instead */
-.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmb::after,
-.gbv-flag:not( .mw-collapsed ) ~ .gbv-nav .gbv-lmw::after {
-	width: 0.94em;
-	height: 0.94em;
-	border-width: 0.06em;
-	border-color: #d33;
+.gbv-k.gbv-on-b {
+	color: #f5f5f5;
 }
 .gbv-k > span {
 	font-size: 0.55em;
@@ -255,19 +377,33 @@
 /* a label or triangle on an empty point hides the lines under it */
 .gbv-lb.gbv-on-e,
 .gbv-tr.gbv-on-e {
-	background: radial-gradient( closest-side, #dcb35c 80%, transparent 84% );
+	background: radial-gradient( closest-side, #cd9a5a 80%, rgba( 205, 154, 90, 0 ) 84% );
 }
 .gbv-sq::after,
 .gbv-cr::after {
 	content: '';
+	position: absolute;
 	box-sizing: border-box;
-	width: 0.42em;
-	height: 0.42em;
-	border: 0.07em solid;
+	left: 0.32em;
+	top: 0.32em;
+	width: 0.36em;
+	height: 0.36em;
+	left: calc( round( down, 0.5em, 1px ) - round( 0.18em - 0.5px, 1px ) );
+	top: calc( round( down, 0.5em, 1px ) - round( 0.18em - 0.5px, 1px ) );
+	width: calc( 2 * round( 0.18em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.18em - 0.5px, 1px ) + 1px );
+	border: 0.08em solid;
+	border-width: clamp( 1px, round( down, 0.08em, 1px ), 3px );
 }
 .gbv-cr::after {
-	width: 0.5em;
-	height: 0.5em;
+	left: 0.2em;
+	top: 0.2em;
+	width: 0.6em;
+	height: 0.6em;
+	left: calc( round( down, 0.5em, 1px ) - round( 0.3em - 0.5px, 1px ) );
+	top: calc( round( down, 0.5em, 1px ) - round( 0.3em - 0.5px, 1px ) );
+	width: calc( 2 * round( 0.3em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.3em - 0.5px, 1px ) + 1px );
 	border-radius: 50%;
 }
 .gbv-ma::before,
@@ -285,64 +421,124 @@
 	transform: rotate( -45deg );
 }
 
-/* ---------------------------------------------------------------- the captions under the board */
-.gbv-nav {
+/* ---------------------------------------------------------------- the controls: ⏮ « ‹ n › » ⏭, then # */
+.gbv-bar {
+	order: 1;
 	display: flex;
-	flex-wrap: wrap;
 	justify-content: center;
 	align-items: center;
-	gap: 0.3em;
-	padding-top: 0.4em;
+	gap: 0.25rem;
+	width: 0; /* adds nothing to the width of the frame, which is the board's */
+	min-width: 100%;
+	margin-top: 0.375rem;
 }
 .gbv-btn {
-	display: inline-block;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 1 2rem; /* narrower on a narrow board, down to 1.5rem */
 	box-sizing: border-box;
-	min-width: 2em;
-	padding: 0 0.45em;
-	border: 1px solid var( --border-color-base, #a2a9b1 );
-	border-radius: 2px;
-	background: var( --background-color-interactive-subtle, #f8f9fa );
+	min-width: 1.5rem;
+	height: 2rem;
+	border-radius: 0.375rem;
 	color: var( --color-base, #202122 );
-	font-weight: bold;
-	line-height: 1.6;
-	text-align: center;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1;
 	cursor: pointer;
 	user-select: none;
 }
 .gbv-btn:hover {
-	border: 1px solid var( --color-progressive, #36c );
+	background: var( --background-color-interactive-subtle--hover, #eaecf0 );
 }
-.gbv-btn:focus {
-	outline: 2px solid var( --color-progressive, #36c );
-	outline-offset: 1px;
+.gbv-btn:active {
+	background: var( --background-color-interactive-subtle--active, #dadde3 );
 }
-.gbv-btn.gbv-off,
-.gbv-btn.gbv-off:hover {
+.gbv-btn.gbv-off {
 	opacity: 0.4;
-	cursor: default;
-	border: 1px solid var( --border-color-base, #a2a9b1 );
+	cursor: not-allowed;
+	background: none;
 }
-.gbv-pos {
-	min-width: 5.5em;
+/* icons: triangles of 8px by 10px, bars of 2px by 10px; even widths, centred on whole pixels */
+.gbv-first::before,
+.gbv-first::after,
+.gbv-back::before,
+.gbv-back::after,
+.gbv-prev::before,
+.gbv-next::before,
+.gbv-fwd::before,
+.gbv-fwd::after,
+.gbv-last::before,
+.gbv-last::after {
+	content: '';
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+}
+.gbv-first::after,
+.gbv-back::before,
+.gbv-back::after,
+.gbv-prev::before {
+	border-right: 8px solid;
+}
+.gbv-next::before,
+.gbv-fwd::before,
+.gbv-fwd::after,
+.gbv-last::before {
+	border-left: 8px solid;
+}
+.gbv-back::after,
+.gbv-fwd::after {
+	margin-left: -2px;
+}
+.gbv-first::before,
+.gbv-last::after {
+	width: 2px;
+	height: 10px;
+	border: 0;
+	background: currentColor;
+}
+.gbv-first::after,
+.gbv-last::after {
+	margin-left: 2px;
+}
+/* the move number */
+.gbv-bar > b {
+	min-width: 2rem;
+	padding: 0 0.25rem;
+	box-sizing: border-box;
 	text-align: center;
+	font-size: 0.875rem;
+	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
-/* the one # button, level with the buttons of the caption shown (the module sets its top, in cqw) */
+/* the one # button, on a row of its own under the bar; darker while the numbers are shown */
 .gbv-numbtn {
-	position: absolute;
-	right: 0;
-	margin-top: 0.4em;
+	order: 2;
+	align-self: center;
+	margin-top: 0.25rem;
 }
 .gbv-flag:not( .mw-collapsed ) ~ .gbv-numbtn {
-	border: 1px solid var( --color-progressive, #36c );
-	background: var( --color-progressive, #36c );
-	color: #fff;
+	background: var( --background-color-interactive-subtle--active, #dadde3 );
+}
+.gbv-numbtn {
+	width: 2rem;
+}
+@media ( max-width: 400px ) {
+	.gbv-btn {
+		height: 1.75rem;
+	}
+	.gbv-numbtn {
+		width: 1.75rem;
+	}
 }
 .gbv-status {
+	order: 3;
 	display: flex;
-	flex-basis: 100%;
 	justify-content: space-between;
 	gap: 0.5em;
+	width: 0;
+	min-width: 100%;
+	margin-top: 0.25rem;
 	color: var( --color-subtle, #54595d );
 }
 .gbv-caps b {
@@ -350,14 +546,22 @@
 	font-weight: normal;
 	font-variant-numeric: tabular-nums;
 }
+.gbv-caps b::before {
+	margin-right: 0.3em;
+	vertical-align: -0.05em;
+}
 /* one height for every comment box, so that the page does not move while stepping */
 .gbv-comment {
-	flex-basis: 100%;
+	order: 4;
 	box-sizing: border-box;
+	width: 0;
+	min-width: 100%;
 	height: 6.5em;
 	overflow-y: auto;
+	margin-top: 0.4em;
 	padding: 0.25em 0.5em;
 	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	border-radius: 0.25rem;
 	background: var( --background-color-neutral-subtle, #f8f9fa );
 }
 .gbv-notes,
@@ -377,11 +581,13 @@
 }
 
 /* Without JavaScript nothing can step: no buttons. */
-html.client-nojs .gbv-btn {
+html.client-nojs .gbv-bar,
+html.client-nojs .gbv-numbtn {
 	display: none;
 }
 @media print {
-	.gbv-btn {
+	.gbv-bar,
+	.gbv-numbtn {
 		display: none;
 	}
 	.gbv-comment {

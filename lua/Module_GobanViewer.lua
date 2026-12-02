@@ -1,6 +1,7 @@
 -- Module:GobanViewer
 -- A Go board for Wikipedia, drawn from an SGF game record: a game viewer that steps through the moves,
--- or a fixed diagram. HTML and TemplateStyles only: no image, no SVG, and no script of its own.
+-- or a fixed diagram. HTML and TemplateStyles only: no image, no SVG, and no script of its own (an
+-- optional gadget, MediaWiki:Gadget-GobanViewer.js, adds the arrow keys).
 --
 --   {{#invoke:GobanViewer|main |sgf=(;SZ[19]PB[...];B[pd];W[dp]...) }}
 --   {{#invoke:GobanViewer|main |page=Some page holding the SGF |move=end |controls=no |numbers=yes }}
@@ -8,8 +9,9 @@
 -- Stepping through the moves uses MediaWiki's own collapsible elements (jquery.makeCollapsible, which
 -- core loads on any page with the class mw-collapsible): every stone that comes or goes, and every
 -- move's caption, is a "custom collapsible", and the next/previous buttons are "custom togglers" that
--- list exactly the elements that change between two positions. Without JavaScript the reader sees the
--- starting position and no buttons.
+-- list exactly the elements that change between two positions. The buttons are ⏮ « ‹ n › » ⏭ and #
+-- (move numbers); ⏮ ⏭ and « » only when their size allows (see jump). Without JavaScript the reader
+-- sees the starting position and no buttons.
 --
 -- Parameters (all optional but one of sgf/page):
 --   sgf       the SGF text. A "|" inside it must be written {{!}}; <nowiki>...</nowiki> around it is fine.
@@ -24,13 +26,16 @@
 --             up to `move` with its number; a move on a point already used is listed under the board
 --             ("12 at 7").
 --   from      first numbered move of a figure, default 1.
---   coords    yes/no: coordinates (A–T, 1–19) on the left and bottom. Default yes.
+--   coords    yes/no: coordinates (A–T, 1–19) on the left and bottom. Default no.
 --   region    part of the board, as two corners: "A19:K10" (board coordinates) or "aa:jj" (SGF points).
 --             Default: the record's VW property, else the whole board.
---   width     e.g. 30em or 420px. Default: 1.4em per intersection. Never wider than the column.
+--   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 1.4em per
+--             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
---   jump      adds « » buttons that skip this many moves (e.g. 10). Off by default: they cost about
---             900 bytes per move, more than doubling the size of a long game (see Docs.md).
+--   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
+--             move) and « » cost bytes on every move, ⏮ ⏭ more as the game goes on: a board gets
+--             both when it stays within 200,000 bytes, else only « », else neither (see Docs.md).
+--             A number given here keeps « » whatever their size.
 --   comments  yes/no: the record's comments (C) under the board, default yes.
 --   info      yes/no: the players line above the board, default yes.
 --   title, black, white, date, result   wikitext that replaces what the record says (GN or EV+RO,
@@ -44,15 +49,20 @@ local p = {}
 
 local STYLES = 'Module:GobanViewer/styles.css'
 local LETTERS = 'ABCDEFGHJKLMNOPQRSTUVWXYZ' -- board coordinates skip I
-local COORD = 0.8 -- width of the coordinate margin, in intersections
 local TILE = 1.4 -- default size of an intersection, in em of the viewer's text
+-- the wood around the grid, in intersections: past the tiles of the outer lines, and on a cut side
+-- (region), where the lines run on to the edge of their tiles
+local PAD, CUT = 0.125, 0.625
+local JUMP = 10 -- moves skipped by « and »
+local BUDGET = 200000 -- bytes of a board with ⏮ ⏭ and « »: past that, they are left out
 local NEVER = math.huge
 
 -- Every text the reader sees, for translation.
 local MSG = {
 	name = 'GobanViewer',
-	black = 'Black', white = 'White', vs = 'vs',
-	position = '%d / %d',
+	black = 'Black', white = 'White',
+	moves = '%d moves', move = '1 move',
+	first = 'First move', last = 'Last move',
 	prev = 'Previous move', next = 'Next move',
 	back = 'Back %d moves', forward = 'Forward %d moves',
 	numbers = 'Show or hide the move numbers',
@@ -296,16 +306,22 @@ end
 ---------------------------------------------------------------- drawing
 
 -- Geometry, in intersections ("tiles"; 1em inside the board): the tile of point (c, r) has its top
--- left corner at (x(c), y(r)); the coordinate margin is on the left and at the bottom.
+-- left corner at (x(c), y(r)), whole numbers; the coordinate margin, one tile, is on the left and at
+-- the bottom. The board's wood adds PAD around the grid, or CUT on a cut side.
 local function geometry( cols, rows, rg, coords )
 	local g = { cols = cols, rows = rows, c0 = rg.c0, c1 = rg.c1, r0 = rg.r0, r1 = rg.r1 }
-	g.m = ( coords and cols <= #LETTERS ) and COORD or 0
+	g.m = ( coords and cols <= #LETTERS ) and 1 or 0
 	g.w = rg.c1 - rg.c0 + 1 + g.m
 	g.h = rg.r1 - rg.r0 + 1 + g.m
-	-- one intersection as a font size: the frame is a size container, so 100cqw is its width. Inline,
-	-- because TemplateStyles rejects container queries, cqw and var() in font-size (the wikitext
-	-- sanitizer, which checks style attributes, allows them)
-	g.font = 'font-size:' .. num( 100 / g.w ) .. 'cqw'
+	g.cut = { l = rg.c0 > 0, r = rg.c1 < cols - 1, t = rg.r0 > 0, b = rg.r1 < rows - 1 }
+	g.wood = g.w + ( g.cut.l and CUT or PAD ) + ( g.cut.r and CUT or PAD )
+	-- One tile, as the custom property --t of the viewer, which is a size container: so many cqw that
+	-- the wood fills the viewer's width, rounded down to whole pixels, so that every line, star point
+	-- and stone falls on the same pixels. The board and the marks drawn from the captions take it as
+	-- their font size. Inline, because TemplateStyles rejects container-type, cqw, custom properties
+	-- and var() in font-size (the wikitext sanitizer, which checks style attributes, allows them).
+	g.size = 'container-type:inline-size;--t:round(down,' .. num( math.floor( 1e6 / g.wood ) / 1e4 ) .. 'cqw,1px)'
+	g.font = 'font-size:var(--t)'
 	function g.x( c ) return g.m + c - g.c0 end
 	function g.y( r ) return r - g.r0 end
 	function g.inside( c, r ) return c >= g.c0 and c <= g.c1 and r >= g.r0 and r <= g.r1 end
@@ -333,29 +349,28 @@ function p._hoshi( size )
 	return pts
 end
 
--- Lines, star points and coordinates.
+-- Lines, star points and coordinates. A line is given only its tile; the stylesheet draws it through
+-- the middle of its tiles, from end to end of the grid, stopping at the outer intersections where the
+-- board has an edge (the board's classes gbv-cutl, gbv-cutr, gbv-cutt, gbv-cutb mark the cut sides). The
+-- lines of the edge (gbv-e) are thicker, and come last, to be drawn over the others.
 local function drawGrid( g )
-	local out = {}
-	local x0 = g.x( g.c0 ) + ( g.c0 > 0 and 0 or 0.5 )
-	local x1 = g.x( g.c1 ) + ( g.c1 < g.cols - 1 and 1 or 0.5 )
-	local y0 = g.y( g.r0 ) + ( g.r0 > 0 and 0 or 0.5 )
-	local y1 = g.y( g.r1 ) + ( g.r1 < g.rows - 1 and 1 or 0.5 )
+	local out, edges = {}, {}
 	for r = g.r0, g.r1 do
-		local edge = ( r == 0 or r == g.rows - 1 ) and ' gbv-e' or ''
-		out[ #out + 1 ] = '<span class="gbv-h' .. edge .. '" style="left:' .. num( x0 ) .. 'em;top:' ..
-			num( g.y( r ) + 0.5 ) .. 'em;width:' .. num( x1 - x0 ) .. 'em"></span>'
+		local line = '" style="top:' .. num( g.y( r ) ) .. 'em"></span>'
+		if r == 0 or r == g.rows - 1 then edges[ #edges + 1 ] = '<span class="gbv-h gbv-e' .. line
+		else out[ #out + 1 ] = '<span class="gbv-h' .. line end
 	end
 	for c = g.c0, g.c1 do
-		local edge = ( c == 0 or c == g.cols - 1 ) and ' gbv-e' or ''
-		out[ #out + 1 ] = '<span class="gbv-v' .. edge .. '" style="left:' .. num( g.x( c ) + 0.5 ) ..
-			'em;top:' .. num( y0 ) .. 'em;height:' .. num( y1 - y0 ) .. 'em"></span>'
+		local line = '" style="left:' .. num( g.x( c ) ) .. 'em"></span>'
+		if c == 0 or c == g.cols - 1 then edges[ #edges + 1 ] = '<span class="gbv-v gbv-e' .. line
+		else out[ #out + 1 ] = '<span class="gbv-v' .. line end
 	end
+	out[ #out + 1 ] = table.concat( edges )
 	if g.cols == g.rows then
 		for _, pt in ipairs( p._hoshi( g.cols ) ) do
 			local c, r = pt[ 1 ], pt[ 2 ]
 			if g.inside( c, r ) then
-				out[ #out + 1 ] = '<span class="gbv-o" style="left:' .. num( g.x( c ) + 0.5 ) .. 'em;top:' ..
-					num( g.y( r ) + 0.5 ) .. 'em"></span>'
+				out[ #out + 1 ] = '<span class="gbv-o" style="' .. at( g, c, r ) .. '"></span>'
 			end
 		end
 	end
@@ -363,9 +378,8 @@ local function drawGrid( g )
 		local cs, rs = {}, {}
 		for c = g.c0, g.c1 do cs[ #cs + 1 ] = '<span>' .. LETTERS:sub( c + 1, c + 1 ) .. '</span>' end
 		for r = g.r0, g.r1 do rs[ #rs + 1 ] = '<span>' .. ( g.rows - r ) .. '</span>' end
-		out[ #out + 1 ] = '<span class="gbv-cx" style="left:' .. num( g.m ) .. 'em;top:' .. num( g.h - g.m ) ..
-			'em;width:' .. num( g.w - g.m ) .. 'em">' .. table.concat( cs ) .. '</span>'
-		out[ #out + 1 ] = '<span class="gbv-cy" style="height:' .. num( g.h - g.m ) .. 'em">' .. table.concat( rs ) .. '</span>'
+		out[ #out + 1 ] = '<span class="gbv-cx">' .. table.concat( cs ) .. '</span><span class="gbv-cy">' ..
+			table.concat( rs ) .. '</span>'
 	end
 	return table.concat( out )
 end
@@ -383,11 +397,15 @@ local GLYPH = { tr = '△' }
 
 -- The marks of a state: the last move (gbv-lmb, gbv-lmw) and the record's markup (gbv-k: labels,
 -- triangles, ...). Positioned in intersections, like the stones; outside the board (in the captions)
--- they need the board's font size too: style is then g.font.
+-- they need the board's font size too: style is then g.font (the stylesheet moves them by the wood).
 local function drawMarks( g, st, lastMove, skip, style )
 	style = style and ( ';' .. style ) or ''
 	local out = {}
 	local m = st.move
+	-- a mark of the record on the last move takes the place of the ring
+	for _, k in ipairs( st.marks ) do
+		if m and k.c == m.c and k.r == m.r then lastMove = false end
+	end
 	if lastMove and m and not m.pass and g.inside( m.c, m.r ) then
 		out[ #out + 1 ] = '<span class="gbv-lm' .. m.color:lower() .. '" style="' .. at( g, m.c, m.r ) .. style .. '"></span>'
 	end
@@ -441,7 +459,9 @@ local function resultText( re )
 	return esc( s )
 end
 
-local function header( root, args )
+-- The title, the players and a line of facts (date, komi, result, and moves: the length of the game,
+-- given in a viewer).
+local function header( root, args, moves )
 	local function rec( id ) return SGF.simpleText( SGF.value( root, id ) ) end
 	local function player( color )
 		local given = trim( args[ color == 'B' and 'black' or 'white' ] )
@@ -467,12 +487,20 @@ local function header( root, args )
 	local result = trim( args.result ) or resultText( rec( 'RE' ) )
 	if result then meta[ #meta + 1 ] = result end
 
+	-- the length of the game, in a viewer, but not as the only line
+	if moves and ( title or b or w or #meta > 0 ) then
+		meta[ #meta + 1 ] = moves == 1 and MSG.move or string.format( MSG.moves, moves )
+	end
+
 	local out = {}
 	if title then out[ #out + 1 ] = '<div class="gbv-title">' .. title .. '</div>' end
 	if b or w then
-		out[ #out + 1 ] = '<div class="gbv-players"><span class="gbv-p"><span class="gbv-dot gbv-dot-b"></span>' ..
-			( b or MSG.black ) .. '</span> <span class="gbv-vs">' .. MSG.vs .. '</span> <span class="gbv-p">' ..
-			'<span class="gbv-dot gbv-dot-w"></span>' .. ( w or MSG.white ) .. '</span></div>'
+		-- a grid of two columns, so that the stones line up whatever the length of the names
+		local function row( color, name )
+			return '<span class="gbv-dot gbv-dot-' .. color:lower() .. '" role="img" aria-label="' .. colorName( color ) ..
+				'"></span><b>' .. ( name or colorName( color ) ) .. '</b>'
+		end
+		out[ #out + 1 ] = '<div class="gbv-players">' .. row( 'B', b ) .. row( 'W', w ) .. '</div>'
 	end
 	if #meta > 0 then out[ #out + 1 ] = '<div class="gbv-meta">' .. table.concat( meta, ' · ' ) .. '</div>' end
 	if #out == 0 then return '' end
@@ -514,7 +542,8 @@ end
 -- every state's caption (buttons, status, comment, and the state's marks, drawn over the board), is a
 -- custom collapsible; the buttons of a caption are custom togglers. Returns the stones, the captions,
 -- the numbers flag (an empty collapsible that the # button toggles; the stylesheet reads its state
--- with "~") and the # button.
+-- with "~") and the # button. The captions take no box of their own (display: contents): their bar
+-- of buttons, status and comment are rows of the frame, ordered around the # button.
 local function drawInteractive( g, game, s0, opts )
 	local idp = 'mw-customcollapsible-' .. opts.gid .. '-'
 	local tgp = 'mw-customtoggle-' .. opts.gid .. '-'
@@ -552,34 +581,61 @@ local function drawInteractive( g, game, s0, opts )
 		end
 		return table.concat( t, ' ' )
 	end
-	local function button( label, title, classes )
-		if not classes then return '<span class="gbv-btn gbv-off">' .. label .. '</span>' end
-		return '<span class="gbv-btn ' .. classes .. '" role="button" title="' .. title .. '">' .. label .. '</span>'
+	-- A button: its kind (first, back, prev, next, fwd, last: the stylesheet draws its icon) and its
+	-- togglers, or none when it is off. The title is its name for screen readers.
+	local function button( kind, title, classes )
+		if not classes then return '<span class="gbv-btn gbv-' .. kind .. ' gbv-off"></span>' end
+		return '<span class="gbv-btn gbv-' .. kind .. ' ' .. classes .. '" role="button" title="' .. title .. '"></span>'
 	end
 
-	local total = game.states[ last ].number
-	local jump = opts.jump
-	local navs = {}
+	-- every caption without ⏮ « » ⏭: its buttons ‹ and › (with the move number between them, in a
+	-- plain <b>, which is shorter than a class: there is one per move), and the rest
+	local prevs, nexts, rests, size = {}, {}, {}, 0
+	for _, s in ipairs( stones ) do size = size + #s end
 	for s = 0, last do
 		local st = game.states[ s ]
-		local bar = {}
-		if jump then
-			bar[ #bar + 1 ] = button( '«', string.format( MSG.back, jump ), s > 0 and toggles( math.max( 0, s - jump ), s ) )
+		prevs[ s ] = button( 'prev', MSG.prev, s > 0 and toggles( s - 1, s ) )
+		nexts[ s ] = '<b>' .. st.number .. '</b>' ..
+			button( 'next', MSG.next, s < last and toggles( s, s + 1 ) )
+		rests[ s ] = statusText( g, st ) .. ( opts.comments and commentHtml( st.comment ) or '' ) ..
+			( s == s0 and describe( g, game.stones, s ) or '' ) .. drawMarks( g, st, true, nil, g.font )
+		size = size + #prevs[ s ] + #nexts[ s ] + #rests[ s ] + 100 -- and the caption's own tags
+	end
+
+	-- The buttons ⏮ « of every caption, and » ⏭, with « » for a step of jump moves (if given) and
+	-- ⏮ ⏭ if ends; or nil once they pass room bytes. ⏮ ⏭ list every stone that differs from the
+	-- first or last position, so their size grows with the square of the game's length.
+	local function extraButtons( jump, ends, room )
+		local before, after = {}, {}
+		for s = 0, last do
+			local b, a = '', ''
+			if ends then b = button( 'first', MSG.first, s > 0 and toggles( 0, s ) ) end
+			if jump then
+				b = b .. button( 'back', string.format( MSG.back, jump ), s > 0 and toggles( math.max( 0, s - jump ), s ) )
+				a = button( 'fwd', string.format( MSG.forward, jump ), s < last and toggles( s, math.min( last, s + jump ) ) )
+			end
+			if ends then a = a .. button( 'last', MSG.last, s < last and toggles( s, last ) ) end
+			before[ s ], after[ s ] = b, a
+			room = room - #b - #a
+			if room < 0 then return nil end
 		end
-		bar[ #bar + 1 ] = button( '‹', MSG.prev, s > 0 and toggles( s - 1, s ) )
-		bar[ #bar + 1 ] = '<span class="gbv-pos">' .. string.format( MSG.position, st.number, total ) .. '</span>'
-		bar[ #bar + 1 ] = button( '›', MSG.next, s < last and toggles( s, s + 1 ) )
-		if jump then
-			bar[ #bar + 1 ] = button( '»', string.format( MSG.forward, jump ), s < last and toggles( s, math.min( last, s + jump ) ) )
-		end
-		navs[ #navs + 1 ] = '<div class="gbv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s .. '">' ..
-			table.concat( bar ) .. statusText( g, st ) ..
-			( opts.comments and commentHtml( st.comment ) or '' ) ..
-			( s == s0 and describe( g, game.stones, s ) or '' ) .. drawMarks( g, st, true, nil, g.font ) .. '</div>'
+		return before, after
+	end
+	local step = opts.jump or JUMP
+	local jump = opts.jump ~= false and step >= 2 and step < last and step
+	local room = BUDGET - size
+	local before, after = extraButtons( jump, true, room )
+	if not before and jump then before, after = extraButtons( jump, false, opts.jump and NEVER or room ) end
+
+	local navs = {}
+	for s = 0, last do
+		navs[ #navs + 1 ] = '<div class="gbv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
+			'"><div class="gbv-bar">' .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
+			( after and after[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
 	end
 	local numbersFlag = '<span class="gbv-flag' .. collapsible( opts.numbers ) .. '" id="' .. idp .. 'num"></span>'
 	local numbersButton = '<span class="gbv-btn gbv-numbtn ' .. tgp .. 'num" role="button" title="' .. MSG.numbers ..
-		'" style="top:' .. num( g.h * 100 / g.w ) .. 'cqw">#</span>'
+		'">#</span>'
 	return table.concat( stones ), table.concat( navs ), numbersFlag, numbersButton
 end
 
@@ -694,15 +750,17 @@ local function build( args )
 	else
 		rg = viewRegion( root, cols, rows ) or rg
 	end
-	local g = geometry( cols, rows, rg, flag( args.coords, true ) )
+	local g = geometry( cols, rows, rg, flag( args.coords, false ) )
 
-	local width = trim( args.width )
+	local width, wname = trim( args.width ), 'width'
+	if not width then width, wname = trim( args.size ), 'size' end
 	if width then
+		if width:match( '^%d+$' ) then width = width .. 'px' end
 		if not ( width:match( '^%d+%.?%d*em$' ) or width:match( '^%d+px$' ) or width:match( '^%d+%%$' ) ) then
-			fail( 'width=' .. width .. ': use em, px or %' )
+			fail( wname .. '=' .. width .. ': use em, px or %' )
 		end
 	else
-		width = num( g.w * TILE ) .. 'em'
+		width = num( g.wood * TILE ) .. 'em'
 	end
 	local align = trim( args.align ) or 'none'
 	if not ( { none = true, left = true, right = true, center = true } )[ align ] then
@@ -710,9 +768,16 @@ local function build( args )
 	end
 	local id = trim( args.id )
 	if id and not id:match( '^%w+$' ) then fail( 'id=' .. id .. ': letters and digits only' ) end
+	-- nil: the default step, within the budget; false: no « »; a number: that step, whatever the size
 	local jump = trim( args.jump )
-	jump = ( jump == nil and 0 ) or ( NO[ jump:lower() ] and 0 ) or tonumber( jump )
-	if not jump or jump < 0 or jump ~= math.floor( jump ) then fail( 'jump=' .. args.jump .. ': a number of moves' ) end
+	if jump then
+		if NO[ jump:lower() ] then
+			jump = false
+		else
+			jump = tonumber( jump )
+			if not jump or jump < 0 or jump ~= math.floor( jump ) then fail( 'jump=' .. args.jump .. ': a number of moves, or no' ) end
+		end
+	end
 
 	-- comment boxes keep one height so the page does not jump: only when the record has comments
 	local hasComments = false
@@ -724,7 +789,7 @@ local function build( args )
 		numbers = flag( args.numbers, false ),
 		from = tonumber( trim( args.from ) or '1' ) or 1,
 		comments = hasComments and flag( args.comments, true ),
-		jump = ( jump >= 2 and jump < game.last ) and jump or nil,
+		jump = jump,
 	}
 
 	local layers, below, numbersFlag, numbersButton
@@ -734,14 +799,20 @@ local function build( args )
 		layers, below = drawStatic( g, game, s0, opts )
 	end
 
+	-- the board's classes: coordinates, and the cut sides
+	local boardClass = 'gbv-board' .. ( g.m > 0 and ' gbv-xy' or '' )
+	for _, side in ipairs( { 'l', 'r', 't', 'b' } ) do
+		if g.cut[ side ] then boardClass = boardClass .. ' gbv-cut' .. side end
+	end
 	local caption = trim( args.caption )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '" style="width:', width, '">',
-		flag( args.info, true ) and header( root, args ) or '',
-		'<div class="gbv-frame" style="container-type:inline-size">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '" style="width:', width, ';', g.size, '">',
+		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
+		'<div class="gbv-frame">',
 		numbersFlag or '',
-		'<div class="gbv-board" role="img" aria-label="', string.format( MSG.board, cols, rows ),
-		'" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em;', g.font, '">', drawGrid( g ), layers, '</div>',
+		'<div class="', boardClass, '" style="', g.font, '"><div class="gbv-grid" role="img" aria-label="',
+		string.format( MSG.board, cols, rows ), '" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em">',
+		drawGrid( g ), layers, '</div></div>',
 		interactive and ( numbersButton .. below ) or '',
 		'</div>',
 		interactive and '' or below,

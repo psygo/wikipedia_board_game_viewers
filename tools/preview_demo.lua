@@ -2,8 +2,8 @@
 -- TemplateSandbox's preview parameters runs the page as if Module:GobanViewer held the text sent along,
 -- so the modules run on the wiki's own Scribunto and parser. A preview stands in for one page only, so
 -- Module:SGF is inlined into Module:GobanViewer, and the boards call the module with #invoke instead
--- of the template. The stylesheet is not sent (sh tools/check_css.sh checks it): the preview reports
--- that its page has no content.
+-- of the template. The stylesheet is not sent (sh tools/check_css.sh checks it): the preview uses the
+-- saved Module:GobanViewer/styles.css, or reports that its page has no content if there is none.
 --
 -- Prints the limit report and every error in the page, and writes sandbox/preview/page.html: the
 -- parser's HTML with the prototype's stylesheet and collapsible shim, to open in a browser.
@@ -126,7 +126,7 @@ for e in html:gmatch( '<strong class="error">(.-)</strong>' ) do
 		print( 'error: ' .. e )
 	end
 end
-print( 'stylesheet page missing (expected): ' .. nostyles .. ' times' )
+if nostyles > 0 then print( 'stylesheet page missing (expected before it is saved): ' .. nostyles .. ' times' ) end
 for e in html:gmatch( 'class="scribunto%-error[^"]*">(.-)</span>' ) do
 	errors = errors + 1
 	print( 'script error: ' .. e:gsub( '<[^>]+>', '' ) )

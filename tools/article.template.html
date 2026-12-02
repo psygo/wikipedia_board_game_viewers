@@ -36,13 +36,18 @@ an SGF game record; under each one is the wikitext that produces it.</p>
 <p>The board on the right is the record of game 7 of the 7th Kisei title match (1983), as the SGF file
 gives it: the players, the date and the result in the line above the board come from the record. Step
 through the game with the buttons: <b>‹</b> and <b>›</b> go back and forward one move, and
-<b>#</b> shows the move numbers. The last move has a ring; the line under the buttons says who played
-where, and how many stones each side has captured.</p>
+<b>#</b> shows the move numbers. Once a button has been clicked, the arrow keys <b>←</b> and
+<b>→</b> step as well. The last move has a ring; the line under the buttons says who played where, and
+how many stones each side has captured.</p>
 
-<p>The board has no image and no script of its own. Each stone that comes or goes is an HTML element
-that MediaWiki's own collapsible module shows or hides, and each button is a list of exactly the
-elements that change between two positions. A reader without JavaScript sees the first position and no
-buttons.</p>
+<p>The board has no image, and needs no script of its own. Each stone that comes or goes is an HTML
+element that MediaWiki's own collapsible module shows or hides, and each button is a list of exactly
+the elements that change between two positions. A reader without JavaScript sees the first position and
+no buttons. The arrow keys come from a small optional script, a gadget on a wiki.</p>
+
+<p>Those lists make a long game large, so this one has only <b>‹</b> and <b>›</b>. A shorter record,
+like the problem and the 9×9 game below, also gets <b>«</b> and <b>»</b>, which skip ten moves, and
+<b>⏮</b> and <b>⏭</b>, which go to the first and the last move.</p>
 
 <p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
 handles to make the page narrow: under 640 pixels the board stops floating and takes the width of the
@@ -64,8 +69,8 @@ already used in the figure is listed under the board. The names come from the re
 
 <h2>A diagram with marks</h2>
 <p>The position at the end of a record, with the labels the record puts on its last move (the SGF
-<code>LB</code> property; triangles, squares, circles and crosses work too), and only part of the
-board.</p>
+<code>LB</code> property; triangles, squares, circles and crosses work too), only part of the
+board, and the coordinates (<code>coords=yes</code>; they are off by default).</p>
 
 <!--BOARD:marks-->
 
@@ -79,6 +84,7 @@ of fixed height so that the page does not move while stepping.</p>
 paragraphs.</p>
 </div>
 <script src="collapsible-shim.js"></script>
+<script src="goban-keys.js"></script>
 <script src="theme-toggle.js"></script>
 </body>
 </html>
