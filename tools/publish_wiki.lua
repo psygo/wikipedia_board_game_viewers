@@ -1,0 +1,236 @@
+-- Saves the wiki pages from their files in this repository, instead of copying and pasting them: the
+-- modules and their docs, the stylesheet, the template, the demo page and, with --keys, the arrow keys
+-- as a user script. Without --save it only compares: it needs no login and changes nothing.
+--
+-- Run from the project root:
+--   luajit tools/publish_wiki.lua              compare each page with its file
+--   luajit tools/publish_wiki.lua --save       log in, save the pages that differ, log out
+-- and with either:
+--   --keys    the arrow keys too: User:NAME/GobanViewer.js, and the line in User:NAME/common.js that loads it
+--   --force   save a page even when someone else made its last edit (check that edit first)
+--
+-- The login is a bot password (Special:BotPasswords) with the grants "Edit existing pages" and "Create,
+-- edit, and move pages", plus "Edit your user CSS/JSON/JavaScript" for --keys. Its login name
+-- (NAME@BOTNAME) and password are kept in the macOS Keychain, which asks for the password:
+--   security add-generic-password -s wikipedia_goban -a 'NAME@BOTNAME' -w
+-- or in the variables WIKI_BOT_USER and WIKI_BOT_PASSWORD. The password goes to curl on its standard
+-- input, never on a command line; the session's cookies stay in sandbox/publish/ (ignored by git) and
+-- are deleted after the logout.
+--
+-- --save refuses when the files have changes not committed, or a commit not pushed: the edit summary
+-- names the commit. It stops at the first page it cannot save (an edit conflict, a Lua error...).
+local wiki = require 'tools.wikiapi'
+local read, write = wiki.read, wiki.write
+
+local API = 'https://en.wikipedia.org/w/api.php'
+local WIKI = 'https://en.wikipedia.org'
+local DIR = 'sandbox/publish' -- ignored by git
+local AGENT = 'wikipedia_goban-publish/1.0'
+local SERVICE = 'wikipedia_goban' -- the Keychain item
+
+-- in the order of saving; %s is the user name
+local PAGES = {
+	{ 'Module:SGF', 'lua/Module_SGF.lua' },
+	{ 'Module:SGF/doc', 'lua/Module_SGF__doc.wikitext' },
+	{ 'Module:GobanViewer/styles.css', 'lua/GobanViewer__styles.css' },
+	{ 'Module:GobanViewer', 'lua/Module_GobanViewer.lua' },
+	{ 'Module:GobanViewer/doc', 'lua/Module_GobanViewer__doc.wikitext' },
+	{ 'Template:Goban viewer', 'lua/template/Goban_viewer.wikitext' },
+	{ 'User:%s/Goban viewer demo', 'drafts/Goban_viewer_demo.wikitext' },
+}
+local KEYS = { 'User:%s/GobanViewer.js', 'lua/Gadget-GobanViewer.js' }
+local COMMON = 'User:%s/common.js'
+local LOADER = "mw.loader.load( '/w/index.php?title=%s&action=raw&ctype=text/javascript' );"
+
+local opts = {}
+for _, a in ipairs( arg ) do
+	local name = a:match( '^%-%-(%a+)$' )
+	if name ~= 'save' and name ~= 'keys' and name ~= 'force' then
+		print( 'usage: luajit tools/publish_wiki.lua [--save] [--keys] [--force]' )
+		os.exit( 2 )
+	end
+	opts[ name ] = true
+end
+
+local function shell( cmd )
+	local p = assert( io.popen( cmd ) ); local out = p:read( '*a' ); p:close(); return out
+end
+local function succeeds( cmd )
+	local r = os.execute( cmd ); return r == 0 or r == true
+end
+local function rtrim( s ) return ( s:gsub( '%s+$', '' ) ) end
+
+-- the login: name from the variable or the Keychain item's account; password only when saving
+local function keychain( flag )
+	return shell( 'security find-generic-password -s ' .. SERVICE .. flag .. ' 2>/dev/null' )
+end
+local login = os.getenv( 'WIKI_BOT_USER' ) or keychain( '' ):match( '"acct"<blob>="([^"]+)"' )
+local who = login and ( login:match( '^(.-)@' ) or login )
+if login then assert( not login:find( "'", 1, true ), 'a quote in the login name' ) end
+
+-- the pages, with their state on the wiki
+local list = {}
+local function add( title, file )
+	list[ #list + 1 ] = { title = title:format( who or '' ), file = file, text = read( file ) }
+end
+for _, p in ipairs( PAGES ) do
+	if p[ 1 ]:find( '%s', 1, true ) and not who then
+		list[ #list + 1 ] = { title = p[ 1 ]:format( 'NAME' ), skip = true }
+	else
+		add( p[ 1 ], p[ 2 ] )
+	end
+end
+local common
+if opts.keys then
+	if not who then
+		print( '--keys: set up the login first (see the top of this file)' )
+		os.exit( 2 )
+	end
+	add( KEYS[ 1 ], KEYS[ 2 ] )
+	common = { title = COMMON:format( who ), line = LOADER:format( KEYS[ 1 ]:format( who ) ) }
+end
+
+os.execute( 'mkdir -p ' .. DIR .. '/live' )
+local titles = {}
+for _, p in ipairs( list ) do
+	if not p.skip then titles[ #titles + 1 ] = p.title end
+end
+if common then titles[ #titles + 1 ] = common.title end
+local res, raw = wiki.post( API, {
+	'action=query', 'format=json', 'formatversion=2', 'prop=revisions', 'rvslots=main', 'curtimestamp=1',
+	'rvprop=content|timestamp|user', 'titles=' .. table.concat( titles, '|' ),
+}, { out = DIR .. '/query.json', agent = AGENT, timeout = 60 } )
+if not res or not res.query then
+	print( 'no answer from the wiki: ' .. tostring( raw ) )
+	os.exit( 1 )
+end
+local now = res.curtimestamp
+local live = {}
+for _, page in ipairs( res.query.pages ) do
+	local rev = page.revisions and page.revisions[ 1 ]
+	live[ page.title ] = rev and { text = rev.slots.main.content, timestamp = rev.timestamp, user = rev.user } or false
+end
+
+local todo, theirs = {}, 0
+for _, p in ipairs( list ) do
+	local l = live[ p.title ]
+	if p.skip then
+		print( string.format( '%-34s set up the login first (see the top of this file)', p.title ) )
+	else
+		assert( l ~= nil, 'the wiki did not answer for ' .. p.title )
+		local state
+		if not l then
+			state = 'missing: to create'
+			todo[ #todo + 1 ] = p
+		elseif rtrim( l.text ) == rtrim( p.text ) then
+			state = 'same'
+		else
+			p.timestamp = l.timestamp
+			local copy = DIR .. '/live/' .. p.title:gsub( '[^%w%.%-]', '_' )
+			write( copy, l.text )
+			local lines = tonumber( shell( "diff '" .. copy .. "' '" .. p.file .. "' | grep -c '^[<>]'" ) ) or 0
+			state = string.format( 'differs: %d lines (diff %s %s)', lines, copy, p.file )
+			if l.user ~= who then
+				state = state .. string.format( '\n%34s last edit by %s, %s%s', '', l.user, l.timestamp, who and ': not you' or '' )
+				theirs = theirs + 1
+			end
+			todo[ #todo + 1 ] = p
+		end
+		print( string.format( '%-34s %s', p.title, state ) )
+	end
+end
+if common then
+	local l = live[ common.title ]
+	common.needed = not ( l and l.text:find( KEYS[ 1 ]:format( who ), 1, true ) )
+	common.exists = l and true
+	print( string.format( '%-34s %s', common.title, common.needed and 'no line loading the arrow keys: to add' or 'loads the arrow keys' ) )
+end
+
+local count = #todo + ( common and common.needed and 1 or 0 )
+if count == 0 then
+	print( 'nothing to save' )
+	os.exit( 0 )
+end
+if not opts.save then
+	print( string.format( '%d to save: luajit tools/publish_wiki.lua --save%s', count, opts.keys and ' --keys' or '' ) )
+	os.exit( 0 )
+end
+
+-- saving
+local password = os.getenv( 'WIKI_BOT_PASSWORD' ) or rtrim( keychain( ' -w' ) )
+if not login or password == '' then
+	print( 'not saved: no login (see the top of this file)' )
+	os.exit( 1 )
+end
+local files = {}
+for _, p in ipairs( list ) do
+	if p.file then files[ #files + 1 ] = "'" .. p.file .. "'" end
+end
+if shell( 'git status --porcelain -- ' .. table.concat( files, ' ' ) ) ~= '' then
+	print( 'not saved: commit the changes to these files first (the edit summary names the commit)' )
+	os.exit( 1 )
+end
+if not succeeds( 'git merge-base --is-ancestor HEAD origin/main' ) then
+	print( 'not saved: push the commit first (the edit summary names it)' )
+	os.exit( 1 )
+end
+if theirs > 0 and not opts.force then
+	print( 'not saved: someone else made the last edit of a page above; check it (the diff), then --force' )
+	os.exit( 1 )
+end
+local summary = 'Update from github.com/psygo/wikipedia_goban, commit ' .. rtrim( shell( 'git rev-parse --short HEAD' ) )
+
+local jar = DIR .. '/cookies.txt'
+local answer = DIR .. '/answer.json'
+os.execute( "umask 077; rm -f '" .. jar .. "'; : > '" .. jar .. "'" )
+local function call( params, stdin )
+	local r = wiki.post( API, params, { out = answer, agent = AGENT, cookies = jar, stdin = stdin, timeout = 60 } )
+	if not r then error( 'no answer from the wiki', 0 ) end
+	if r.error then error( r.error.code .. ': ' .. tostring( r.error.info ), 0 ) end
+	return r
+end
+local function token( kind )
+	local t = call( { 'action=query', 'format=json', 'formatversion=2', 'meta=tokens', 'type=' .. kind } ).query.tokens[ kind .. 'token' ]
+	assert( t and t:match( '^%x+%+\\$' ), 'unexpected ' .. kind .. ' token' )
+	return t
+end
+
+local csrf
+local ok, err = pcall( function()
+	local r = call( { 'action=login', 'format=json', 'formatversion=2', 'lgname=' .. login, 'lgtoken=' .. token( 'login' ), 'lgpassword@-' }, password )
+	if r.login.result ~= 'Success' then error( 'login: ' .. tostring( r.login.reason or r.login.result ), 0 ) end
+	local user = r.login.lgusername
+	if user ~= who then error( 'logged in as ' .. user .. ', not ' .. who, 0 ) end
+	csrf = token( 'csrf' )
+	for _, p in ipairs( todo ) do
+		local params = { 'action=edit', 'format=json', 'formatversion=2', 'title=' .. p.title, 'text@' .. p.file,
+			'summary=' .. summary, 'assertuser=' .. user, 'starttimestamp=' .. now, 'token=' .. csrf }
+		if p.timestamp then
+			params[ #params + 1 ] = 'basetimestamp=' .. p.timestamp
+			params[ #params + 1 ] = 'nocreate=1'
+		else
+			params[ #params + 1 ] = 'createonly=1'
+		end
+		local e = call( params ).edit
+		if e.result ~= 'Success' then error( p.title .. ': ' .. tostring( e.result ), 0 ) end
+		print( string.format( '%-34s %s', p.title, e.nochange and 'saved, no change' or
+			string.format( 'saved: %s/w/index.php?diff=%d', WIKI, e.newrevid ) ) )
+	end
+	if common and common.needed then
+		write( DIR .. '/loader.js', ( common.exists and '\n' or '' ) .. common.line .. '\n' )
+		local e = call( { 'action=edit', 'format=json', 'formatversion=2', 'title=' .. common.title,
+			'appendtext@' .. DIR .. '/loader.js', 'summary=Load the arrow keys of Module:GobanViewer',
+			'assertuser=' .. user, 'token=' .. csrf } ).edit
+		print( string.format( '%-34s %s', common.title, 'line added: ' .. WIKI .. '/w/index.php?diff=' .. tostring( e.newrevid ) ) )
+	end
+end )
+if csrf then pcall( call, { 'action=logout', 'format=json', 'token=' .. csrf } ) end
+os.remove( jar )
+os.remove( answer )
+if not ok then
+	print( 'stopped: ' .. tostring( err ) )
+	if tostring( err ):find( 'mycustomjsprotected', 1, true ) then
+		print( 'the bot password needs the grant "Edit your user CSS/JSON/JavaScript" for --keys' )
+	end
+	os.exit( 1 )
+end

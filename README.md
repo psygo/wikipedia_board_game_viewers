@@ -37,6 +37,8 @@ Every parameter is listed in [lua/Module_GobanViewer__doc.wikitext](lua/Module_G
 
 Needs Scribunto and TemplateStyles. One paste-ready file per wiki page; the modules, the stylesheet, the template and the demo page were first saved on en.wiki in December 2026. The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`. The gadget is optional: it only adds the arrow keys.
 
+Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its file, and `--save` saves the ones that differ under your account, with a bot password (set up once; see the top of that file). `--keys` adds the arrow keys as a user script.
+
 <table>
   <thead>
     <tr><th>Page</th><th>File</th><th>Edit by hand?</th></tr>
@@ -91,5 +93,6 @@ Needs Scribunto and TemplateStyles. One paste-ready file per wiki page; the modu
     luajit tools/build_demo.lua   # rebuild prototype/article.html, the demo article, and the copies in lua/ of the stylesheet and the key script
     sh tools/check_css.sh         # check the stylesheet against the en.wiki TemplateStyles sanitizer
     luajit tools/preview_demo.lua # run the demo article on en.wiki's parser, without saving: limits and errors
+    luajit tools/publish_wiki.lua # compare the wiki pages with their files; --save saves them (a bot password)
 
 Tools and tests are Lua (luajit), and the modules stay within Lua 5.1, which Scribunto runs.

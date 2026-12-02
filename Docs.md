@@ -29,6 +29,8 @@ A Go board for Wikipedia as two Lua modules (Scribunto) plus TemplateStyles: `Mo
 + `tools/build_demo.lua`: runs the real module under luajit and writes `prototype/article.html` from `tools/article.template.html`, then copies the stylesheet and the key script to `lua/`. It also writes `drafts/Goban_viewer_demo.wikitext` from `tools/article.template.wikitext`: the same five boards as a wiki page, each a whole `{{Goban viewer}}` call with its record inside `<nowiki>`. Run it after any change to the module, the stylesheet, either template or `data/`.
 + `drafts/Goban_viewer_demo.wikitext`: the demo article, to paste into a user subpage. Generated, never edit.
 + `tools/preview_demo.lua`: previews the demo article on en.wiki without saving anything (see Checks).
++ `tools/publish_wiki.lua`: compares the wiki pages with their files, and saves them (see Publishing).
++ `tools/wikiapi.lua`: what the two wiki tools share: a JSON reader and API calls through curl.
 + `tools/check_css.sh`: sends the stylesheet to the en.wiki sanitizer and lists what it drops (see below).
 + `.github/workflows/pages.yml`: deploys `prototype/` to GitHub Pages on every push to `main`.
 
@@ -115,6 +117,15 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 + In a browser: the demo was clicked through in headless Chromium (Playwright): stepping, every button, the arrow keys, Enter on a focused button, the # button, light and dark themes, a 400px viewport. No console warnings from the shim. A script measured every stone, star point and last-move ring of the five boards, at one and two pixels per px: each on whole pixels from the board's corner and centred on its lines.
 + With the real `jquery.makeCollapsible` (December 2026): the saved demo page on en.wiki was loaded in headless Chromium, its boards replaced with the new output, stylesheet and key script, and `wikipage.content` fired so that core made them. Core made 598 collapsibles and added no [hide] link; stepping, the arrow keys, Enter, the # button and ⏮ « » ⏭ worked, with no errors on the page.
 
+## Publishing
+
++ `luajit tools/publish_wiki.lua` reads every page from en.wiki and compares it with its file (trailing white space aside, which MediaWiki drops on save): same, missing, or how many lines differ, with a copy of the live text in `sandbox/publish/live/` to diff, and who made the last edit. No login, nothing saved.
++ `--save` logs in with a bot password (Special:BotPasswords; grants "Edit existing pages", "Create, edit, and move pages", and "Edit your user CSS/JSON/JavaScript" for `--keys`) and saves the pages that differ, in the order of the README table, then logs out. Edits are made with `basetimestamp` and `starttimestamp`, so an edit made meanwhile is a conflict rather than overwritten; `nocreate` or `createonly` as the comparison found the page.
++ It refuses when the files have uncommitted changes or the commit is not pushed (the edit summary names the commit), and when someone else made the last edit of a page that would change, until that edit has been checked and `--force` given.
++ The password is read from the macOS Keychain (`security add-generic-password -s wikipedia_goban -a 'NAME@BOTNAME' -w`) or from `WIKI_BOT_USER` and `WIKI_BOT_PASSWORD`, and goes to curl on its standard input: it is in no command line and no file. The cookie jar is created private in `sandbox/publish/` and deleted after the logout.
++ `--keys`: saves the key script as `User:NAME/GobanViewer.js` and appends the `mw.loader.load` line to `User:NAME/common.js` if it is not there. A gadget needs an interface administrator; a user script does not.
++ The first comparison caught an edit by someone else: Jonesey95 had created `Module:GobanViewer/doc` as a stub with `{{Module rating|alpha}}` and `{{uncategorized}}`, since every template needs a category. Both doc pages now have the rating and a category in `<includeonly>` (`Category:Goban templates` for the viewer, which reaches the template page through the shared doc; `Category:Go (game) templates` for the parser), and the viewer's doc has `{{Uses TemplateStyles}}`. Checked with the parse API: no errors, and the expected categories on `Module:GobanViewer`, `Template:Goban viewer` and `Module:SGF`.
+
 ## Known limits
 
 + Without the key script, focus is lost after a step: the button used lives in the caption that has just collapsed, so a keyboard user has to Tab again.
@@ -125,5 +136,5 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 ## Next steps
 
-+ Save the new versions of the pages (see the README), and the gadget if an interface administrator agrees.
++ Save the new versions of the pages (`luajit tools/publish_wiki.lua --save`, or by hand from the README), and the gadget if an interface administrator agrees.
 + Variations could be extra captions with their own togglers, at the cost of size.
