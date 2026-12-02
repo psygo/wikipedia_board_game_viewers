@@ -1,0 +1,6 @@
+(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[7]GN[An example 9×9 game]
+C[An illustrative record made for this demo, not a real game. Step through it with the buttons.]
+;B[ee];W[gc];B[cg];W[gg];B[cc];W[ec]C[White approaches the black stone in the upper left.]
+;B[ed];W[fd];B[dc];W[fe];B[eb]C[The white stone has one liberty left.]
+;W[gf];B[fc]C[Black captures it: see the captures counter.]
+;W[gd];B[ff];W[fg];B[ef]C[The end of the example.])
