@@ -1,6 +1,7 @@
 /*
  * Rough stand-in for Vector 2022 article chrome, for the prototype only.
- * Not part of the template. Tokens are Codex values, light and dark.
+ * Not part of the template. Tokens are Codex values, light and dark; the theme is chosen as in
+ * Vector 2022, by a class on <html>: skin-theme-clientpref-os (the system's), -day or -night.
  */
 :root {
 	--color-base: #202122;
@@ -17,7 +18,7 @@
 	color-scheme: light dark;
 }
 @media ( prefers-color-scheme: dark ) {
-	:root:not( [data-theme="light"] ) {
+	:root.skin-theme-clientpref-os {
 		--color-base: #eaecf0;
 		--color-subtle: #a2a9b1;
 		--color-progressive: #6485d1;
@@ -32,7 +33,7 @@
 		color-scheme: dark;
 	}
 }
-:root[data-theme="dark"] {
+:root.skin-theme-clientpref-night {
 		--color-base: #eaecf0;
 		--color-subtle: #a2a9b1;
 		--color-progressive: #6485d1;
@@ -46,7 +47,7 @@
 		--background-color-neutral-subtle: #1b1f23;
 		color-scheme: dark;
 }
-:root[data-theme="light"] {
+:root.skin-theme-clientpref-day {
 	color-scheme: light;
 }
 body {

@@ -1,6 +1,7 @@
 /*
  * Prototype only: light/dark switch. The real template has no JavaScript;
- * on Wikipedia, theme comes from the reader's Vector preference.
+ * on Wikipedia, theme comes from the reader's Vector preference, as a class on <html>, which this sets
+ * the same way: skin-theme-clientpref-os, -day or -night.
  * Cycles: system -> light -> dark -> system.
  */
 ( function () {
@@ -19,11 +20,10 @@
 	button.className = 'theme-toggle';
 
 	function apply() {
-		if ( mode === 'system' ) {
-			root.removeAttribute( 'data-theme' );
-		} else {
-			root.setAttribute( 'data-theme', mode );
-		}
+		var names = { system: 'os', light: 'day', dark: 'night' };
+		Object.keys( names ).forEach( function ( m ) {
+			root.classList.toggle( 'skin-theme-clientpref-' + names[ m ], m === mode );
+		} );
 		button.textContent = 'Theme: ' + mode;
 		button.setAttribute( 'aria-label', 'Colour theme: ' + mode + '. Activate to change.' );
 	}

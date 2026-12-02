@@ -352,17 +352,18 @@ end
 -- Lines, star points and coordinates. A line is given only its tile; the stylesheet draws it through
 -- the middle of its tiles, from end to end of the grid, stopping at the outer intersections where the
 -- board has an edge (the board's classes gbv-cutl, gbv-cutr, gbv-cutt, gbv-cutb mark the cut sides). The
--- lines of the edge (gbv-e) are thicker, and come last, to be drawn over the others.
+-- lines of the edge (gbv-e) are thicker, and come last, to be drawn over the others; gbv-et, gbv-eb,
+-- gbv-el and gbv-er tell which side they are, as they grow outwards.
 local function drawGrid( g )
 	local out, edges = {}, {}
 	for r = g.r0, g.r1 do
 		local line = '" style="top:' .. num( g.y( r ) ) .. 'em"></span>'
-		if r == 0 or r == g.rows - 1 then edges[ #edges + 1 ] = '<span class="gbv-h gbv-e' .. line
+		if r == 0 or r == g.rows - 1 then edges[ #edges + 1 ] = '<span class="gbv-h gbv-e gbv-e' .. ( r == 0 and 't' or 'b' ) .. line
 		else out[ #out + 1 ] = '<span class="gbv-h' .. line end
 	end
 	for c = g.c0, g.c1 do
 		local line = '" style="left:' .. num( g.x( c ) ) .. 'em"></span>'
-		if c == 0 or c == g.cols - 1 then edges[ #edges + 1 ] = '<span class="gbv-v gbv-e' .. line
+		if c == 0 or c == g.cols - 1 then edges[ #edges + 1 ] = '<span class="gbv-v gbv-e gbv-e' .. ( c == 0 and 'l' or 'r' ) .. line
 		else out[ #out + 1 ] = '<span class="gbv-v' .. line end
 	end
 	out[ #out + 1 ] = table.concat( edges )
