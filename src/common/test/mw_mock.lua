@@ -45,6 +45,83 @@ do
 	end
 end
 
+-- mw.text.jsonDecode, as Scribunto's for what the modules read: objects and arrays (1-based) become tables,
+-- null becomes nil; an error on text that is not JSON.
+do
+	local function utf8( n )
+		if n < 0x80 then return string.char( n ) end
+		if n < 0x800 then return string.char( 0xC0 + math.floor( n / 64 ), 0x80 + n % 64 ) end
+		return string.char( 0xE0 + math.floor( n / 4096 ), 0x80 + math.floor( n / 64 ) % 64, 0x80 + n % 64 )
+	end
+	local ESC = { [ '"' ] = '"', [ '\\' ] = '\\', [ '/' ] = '/', b = '\b', f = '\f', n = '\n', r = '\r', t = '\t' }
+	function mw.text.jsonDecode( s )
+		local i = 1
+		local value
+		local function ws() i = s:find( '[^ \t\r\n]', i ) or #s + 1 end
+		local function bad() error( 'Syntax error at ' .. i, 0 ) end
+		local function str()
+			local out = {}
+			i = i + 1
+			while true do
+				local c = s:sub( i, i )
+				if c == '' then bad() end
+				if c == '"' then i = i + 1; return table.concat( out ) end
+				if c == '\\' then
+					local e = s:sub( i + 1, i + 1 )
+					if e == 'u' then
+						local hex = s:sub( i + 2, i + 5 )
+						if not hex:match( '^%x%x%x%x$' ) then bad() end
+						out[ #out + 1 ] = utf8( tonumber( hex, 16 ) ); i = i + 6
+					elseif ESC[ e ] then out[ #out + 1 ] = ESC[ e ]; i = i + 2
+					else bad() end
+				else out[ #out + 1 ] = c; i = i + 1 end
+			end
+		end
+		function value()
+			ws()
+			local c = s:sub( i, i )
+			if c == '{' then
+				local t = {}
+				i = i + 1; ws()
+				if s:sub( i, i ) == '}' then i = i + 1; return t end
+				while true do
+					ws(); if s:sub( i, i ) ~= '"' then bad() end
+					local k = str(); ws()
+					if s:sub( i, i ) ~= ':' then bad() end
+					i = i + 1
+					t[ k ] = value(); ws()
+					c = s:sub( i, i ); i = i + 1
+					if c == '}' then return t end
+					if c ~= ',' then bad() end
+				end
+			elseif c == '[' then
+				local t, n = {}, 0
+				i = i + 1; ws()
+				if s:sub( i, i ) == ']' then i = i + 1; return t end
+				while true do
+					n = n + 1
+					t[ n ] = value(); ws()
+					c = s:sub( i, i ); i = i + 1
+					if c == ']' then return t end
+					if c ~= ',' then bad() end
+				end
+			elseif c == '"' then return str()
+			elseif s:sub( i, i + 3 ) == 'true' then i = i + 4; return true
+			elseif s:sub( i, i + 4 ) == 'false' then i = i + 5; return false
+			elseif s:sub( i, i + 3 ) == 'null' then i = i + 4; return nil
+			else
+				local n = s:match( '^-?%d+%.?%d*[eE]?[-+]?%d*', i )
+				if not n or n == '' then bad() end
+				i = i + #n
+				return tonumber( n ) or bad()
+			end
+		end
+		local v = value(); ws()
+		if i <= #s then bad() end
+		return v
+	end
+end
+
 -- The content of <nowiki> strip markers: mw_mock_nowiki[ '00000001' ] = text.
 mw_mock_nowiki = {}
 

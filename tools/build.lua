@@ -134,6 +134,7 @@ local ORDER = {
 	{ 'janggi', 'Janggi', 'Korean chess: moves in ICCS and FEN, with passes' },
 	{ 'checkers', 'Checkers', 'English draughts: PDN and FEN' },
 	{ 'backgammon', 'Backgammon', 'turns with the dice, and positions' },
+	{ 'mahjong', 'Mahjong', 'riichi rounds from Tenhou logs' },
 }
 local items = {}
 for _, g in ipairs( ORDER ) do

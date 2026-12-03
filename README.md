@@ -2,7 +2,7 @@
 
 > See it live on [psygo.github.io/wikipedia_board_game_viewers](https://psygo.github.io/wikipedia_board_game_viewers/)
 
-Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Seven games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers and backgammon. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and optional gadgets add the arrow keys and, for every game but Go, a slide of the pieces when they move. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
+Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Eight games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers, backgammon and riichi mahjong. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and optional gadgets add the arrow keys and, for every game but Go, a slide of the pieces (or tiles) when they move. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
 
 <table>
   <thead>
@@ -16,6 +16,7 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
     <tr><td>Janggi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/janggi/article.html">janggi</a></td><td>yes (<code>Module:JanggiViewer</code>)</td></tr>
     <tr><td>Checkers</td><td>PDN, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/checkers/article.html">checkers</a></td><td>yes</td></tr>
     <tr><td>Backgammon</td><td>turns with dice, positions</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/backgammon/article.html">backgammon</a></td><td>yes (<code>Module:BackgammonViewer</code>)</td></tr>
+    <tr><td>Mahjong (riichi)</td><td>Tenhou JSON logs, one round</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/mahjong/article.html">mahjong</a></td><td>yes (<code>Module:MahjongViewer</code>)</td></tr>
   </tbody>
 </table>
 
@@ -68,7 +69,7 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
     |align=right
     }}
 
-Every parameter is listed in [src/go/wiki/Module_GobanViewer\_\_doc.wikitext](src/go/wiki/Module_GobanViewer__doc.wikitext). The other games take `pgn=`/`fen=` (chess), `usi=`/`sfen=` (shogi), `iccs=`/`fen=` (xiangqi), `moves=`/`fen=` (janggi), `pdn=`/`fen=` (checkers) and `moves=`/`position=` (backgammon); each module's parameters are listed in the header of its file in `src/<game>/lua/`.
+Every parameter is listed in [src/go/wiki/Module_GobanViewer\_\_doc.wikitext](src/go/wiki/Module_GobanViewer__doc.wikitext). The other games take `pgn=`/`fen=` (chess), `usi=`/`sfen=` (shogi), `iccs=`/`fen=` (xiangqi), `moves=`/`fen=` (janggi), `pdn=`/`fen=` (checkers), `moves=`/`position=` (backgammon) and `log=`/`round=` (mahjong); each module's parameters are listed in the header of its file in `src/<game>/lua/`.
 
 ## Try the demos
 
@@ -80,7 +81,7 @@ Every parameter is listed in [src/go/wiki/Module_GobanViewer\_\_doc.wikitext](sr
 
 Needs Scribunto and TemplateStyles. One paste-ready file per wiki page; the modules, the stylesheet, the template and the demo page were first saved on en.wiki in December 2026. The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`. The gadget is optional: it only adds the arrow keys.
 
-The same goes for the other six games, whose pages (module, stylesheet, documentation, template and a demo under the user's pages, with `Module:BoardCommon` for the six built on it) are in the list at the top of `tools/publish_wiki.lua`; the files are in `src/<game>/` and are listed in [docs/index.md](docs/index.md). The table below is the Go set.
+The same goes for the other seven games, whose pages (module, stylesheet, documentation, template and a demo under the user's pages, with `Module:BoardCommon` for the seven built on it) are in the list at the top of `tools/publish_wiki.lua`; the files are in `src/<game>/` and are listed in [docs/index.md](docs/index.md). The table below is the Go set.
 
 Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its file, and `--save` saves the ones that differ under your account, with a bot password (set up once; see the top of that file). `--keys` adds the arrow keys as a user script.
 

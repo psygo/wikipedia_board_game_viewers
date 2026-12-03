@@ -1,0 +1,17 @@
+{{Module rating|alpha}}
+{{Lua|Module:BoardCommon}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css|Module:MahjongViewer/styles.css}}
+A table of [[Japanese mahjong|riichi mahjong]] drawn from a game log in the JSON of Tenhou's replays (<code>tenhou.net/6</code>): a viewer that steps through the draws, discards and calls of one round, with every hand face up, or a fixed picture of one moment. Plain HTML and TemplateStyles: the stylesheet draws the tiles, with no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first step and no buttons. Each step is checked against the hands as it is read; the scores, the points and the yaku of the result are shown as the log gives them.
+
+Used through {{tl|Mahjong viewer}}, or directly with <code><nowiki>{{#invoke:MahjongViewer|main|…}}</nowiki></code>. Inside a template call, the log goes between <code><nowiki><nowiki></nowiki></code> and <code><nowiki></nowiki></nowiki></code>, because it holds <code><nowiki>}}</nowiki></code> and <code><nowiki>[[</nowiki></code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+{{Mahjong viewer
+|log=<nowiki>{"name":["A","B","C","D"],"log":[[[0,0,0],[25000,25000,25000,25000],[41],[27],…]]}</nowiki>
+|round=1
+|align=right
+}}
+</syntaxhighlight>
+
+The parameters are listed in the header of [[Module:MahjongViewer]]; the main ones are <code>log</code>, <code>page</code>, <code>round</code>, <code>move</code>, <code>controls</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>animation</code>, <code>info</code>, <code>title</code>, <code>player1</code> to <code>player4</code>, <code>caption</code> and <code>id</code>.

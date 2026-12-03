@@ -1,5 +1,5 @@
 /*
- * Arrow keys for the board viewers of src/ (chess, shogi, xiangqi, checkers). Optional: the viewer works without it (clicks, and Tab, Enter and
+ * Arrow keys for the board viewers of src/ built on Module:BoardCommon (every game but Go). Optional: the viewer works without it (clicks, and Tab, Enter and
  * Space on the buttons). On a wiki it is a gadget (MediaWiki:Gadget-BoardKeys.js) or a user script;
  * see README.md.
  *

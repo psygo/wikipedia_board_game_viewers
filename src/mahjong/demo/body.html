@@ -1,0 +1,36 @@
+<!--BOARD:example-->
+
+<p>This mock article is used to judge how a mahjong table written as a Lua module looks inside an article. Every
+board on the page is the real output of <code>Module:MahjongViewer</code>, made from a game log; under each one is
+the wikitext that produces it.</p>
+
+<p>The table on the right is one round of riichi (Japanese) mahjong, an example made for this page. The log is in
+the JSON of Tenhou's replays (<code>tenhou.net/6</code>), which most mahjong sites and tools can export. The four
+players are in rows, each with the wind of their seat (the dealer's in red), their score, their hand, the sets
+they called at the right, and their discards below. Every hand is face up, as in a replay. Step through the round
+with the buttons: <b>‹</b> and <b>›</b> go back and forward one step (a draw, a discard or a call), <b>«</b> and
+<b>»</b> ten, and <b>⏮</b> and <b>⏭</b> go to the deal and the end. Once a button has been clicked, the arrow keys
+<b>←</b> and <b>→</b> step as well. The tile of the step has a yellow ring, and the line under the buttons says
+what happened and how many tiles are left to draw.</p>
+
+<p>The tile just drawn waits at the right of the hand. A tile discarded as soon as it was drawn is a little darker
+in the discards, a riichi discard lies on its side, and so does the tile taken in a call, on the side of the
+player it came from. The box under the table gives the result at the last step: the winner, the points and the
+yaku as the log has them, and the change of each score.</p>
+
+<p>Each step is checked as it is read: a tile discarded or called is in the hand, a call takes the tile just
+discarded by the player it names, and no tile appears more than four times. The scores and the points come from
+the log and are not computed.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's handles to make
+the page narrow: under 960 pixels the board stops floating and takes the width of the column, and the tiles shrink
+with it.</p>
+
+<h2>One moment</h2>
+<p>The same round at one step (<code>move=58</code>), without buttons (<code>controls=no</code>) or the lines
+above the table (<code>info=no</code>).</p>
+
+<!--BOARD:riichi-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

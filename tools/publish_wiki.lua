@@ -73,6 +73,11 @@ local PAGES = {
 	{ 'Module:BackgammonViewer/doc', 'src/backgammon/wiki/Module_BackgammonViewer__doc.wikitext' },
 	{ 'Template:Backgammon viewer', 'src/backgammon/wiki/Backgammon_viewer.wikitext' },
 	{ 'User:%s/Backgammon viewer demo', 'src/backgammon/wiki/Backgammon_viewer_demo.wikitext' },
+	{ 'Module:MahjongViewer/styles.css', 'src/mahjong/css/mahjong.css' },
+	{ 'Module:MahjongViewer', 'src/mahjong/lua/Module_MahjongViewer.lua' },
+	{ 'Module:MahjongViewer/doc', 'src/mahjong/wiki/Module_MahjongViewer__doc.wikitext' },
+	{ 'Template:Mahjong viewer', 'src/mahjong/wiki/Mahjong_viewer.wikitext' },
+	{ 'User:%s/Mahjong viewer demo', 'src/mahjong/wiki/Mahjong_viewer_demo.wikitext' },
 }
 -- the optional scripts, as user scripts loaded from common.js: the arrow keys of the Go viewer and of the
 -- others, and the animation of the pieces of the others

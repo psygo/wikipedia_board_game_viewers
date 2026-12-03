@@ -1,0 +1,360 @@
+/*
+ * Stylesheet for Module:MahjongViewer, with Module:BoardCommon/styles.css. On a wiki it is
+ * Module:MahjongViewer/styles.css (TemplateStyles). Every selector starts with .mj. Inside the table, 1em is the
+ * width of a tile (a whole number of pixels, set by the module: see src/go/css/goban.css), and a tile is 1.4em
+ * high. The table is green felt; the tiles are ivory with their yellow back along the bottom edge, and their
+ * faces are drawn here: the characters (man) and the honours as text, the circles (pin) and the bamboo (sou)
+ * as layers of gradients. No image and no SVG.
+ */
+.mj-board {
+	padding: 0.5em;
+	padding: round( down, 0.5em, 1px );
+	border-radius: 0.25rem;
+	background-color: #1f6a4a;
+	background-image:
+		radial-gradient( ellipse 70% 60% at 50% 45%, rgba( 255, 255, 255, 0.08 ), rgba( 255, 255, 255, 0 ) ),
+		linear-gradient( #22704f, #1b5f42 );
+	font-family: sans-serif;
+	line-height: 1;
+	user-select: none;
+}
+
+/* a tile: upright, 1em by 1.4em, its back showing below its face */
+.mj-t {
+	position: absolute;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 1em;
+	height: 1.4em;
+	border: 1px solid #b5aa8e;
+	border-radius: 0.12em;
+	background-color: #fbf8ef;
+	box-shadow: 0 0.07em 0 #d9a032;
+	color: #1b1b1b;
+	text-align: center;
+	font-family: 'Noto Serif CJK JP', 'Noto Serif CJK SC', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', serif;
+}
+/* a hand: one element per hand and step, its tiles placed in it from its left */
+.mj-hd {
+	position: absolute;
+	z-index: 1;
+}
+.mj-hd .mj-t {
+	top: 0;
+}
+.mj-t i {
+	display: block;
+	font-style: normal;
+	font-weight: bold;
+}
+/* the characters: the number above, 萬 in red below */
+.mj-m1 i, .mj-m2 i, .mj-m3 i, .mj-m4 i, .mj-m5 i, .mj-m6 i, .mj-m7 i, .mj-m8 i, .mj-m9 i {
+	margin-top: 0.12em;
+	font-size: 0.5em;
+	line-height: 1.15;
+}
+.mj-m1 i::after, .mj-m2 i::after, .mj-m3 i::after, .mj-m4 i::after, .mj-m5 i::after, .mj-m6 i::after, .mj-m7 i::after, .mj-m8 i::after, .mj-m9 i::after {
+	content: "萬";
+	display: block;
+	color: #c8161d;
+}
+.mj-m5.mj-0 i {
+	color: #c8161d;
+}
+/* the winds in black, the green and red dragons in their colours, the white dragon an empty frame */
+.mj-z1 i, .mj-z2 i, .mj-z3 i, .mj-z4 i, .mj-z6 i, .mj-z7 i {
+	margin-top: 0.28em;
+	font-size: 0.72em;
+}
+.mj-z6 i {
+	color: #127a43;
+}
+.mj-z7 i {
+	color: #c8161d;
+}
+.mj-z5 i {
+	visibility: hidden;
+}
+.mj-z5 {
+	background-image: linear-gradient( #fbf8ef, #fbf8ef );
+	background-position: 50% 50%;
+	background-size: 0.5em 0.9em;
+	background-repeat: no-repeat;
+	background-color: #1d4f9c;
+	background-clip: padding-box;
+}
+
+/* the circles (pin) and the bamboo (sou): circles of three colours, sticks with a joint; the red fives all red */
+.mj-p1 {
+	background:
+		radial-gradient( circle closest-side, #c8161d 16%, transparent 20%, transparent 30%, #127a43 34%, #127a43 50%, transparent 54%, transparent 64%, #1d4f9c 68%, #1d4f9c 88%, transparent 93% ) 50% 50% / 0.8em 0.8em no-repeat,
+		#fbf8ef;
+}
+.mj-p2 {
+	background:
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 50% 8% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 50% 92% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p3 {
+	background:
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 10% 6% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 50% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 90% 94% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p4 {
+	background:
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 15% 12% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 85% 12% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 15% 88% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 85% 88% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p5 {
+	background:
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 10% 6% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 90% 6% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 50% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 10% 94% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 90% 94% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p5.mj-0 {
+	background:
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 10% 6% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 90% 6% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 50% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 10% 94% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 90% 94% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p6 {
+	background:
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 15% 4% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 85% 4% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 15% 52% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 85% 52% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 15% 96% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 85% 96% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p7 {
+	background:
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 6% 0% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 50% 15% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 94% 30% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 15% 64% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 85% 64% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 15% 100% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 85% 100% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p8 {
+	background:
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 15% 0% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 85% 0% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 15% 33% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 85% 33% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 15% 67% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 85% 67% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 15% 100% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 85% 100% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-p9 {
+	background:
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 3% 4% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 50% 4% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #1d4f9c 30%, transparent 34%, transparent 52%, #1d4f9c 56%, #1d4f9c 88%, transparent 93% ) 97% 4% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 3% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 50% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #c8161d 30%, transparent 34%, transparent 52%, #c8161d 56%, #c8161d 88%, transparent 93% ) 97% 50% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 3% 96% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 50% 96% / 0.27em 0.27em no-repeat,
+		radial-gradient( circle closest-side, #127a43 30%, transparent 34%, transparent 52%, #127a43 56%, #127a43 88%, transparent 93% ) 97% 96% / 0.27em 0.27em no-repeat,
+		#fbf8ef;
+}
+.mj-s1 {
+	background:
+		radial-gradient( circle closest-side, #c8161d 80%, transparent 90% ) 50% 6% / 0.24em 0.24em no-repeat,
+		linear-gradient( #127a43 30%, #9bd3aa 30%, #9bd3aa 36%, #127a43 36%, #127a43 64%, #9bd3aa 64%, #9bd3aa 70%, #127a43 70% ) 50% 75% / 0.2em 0.8em no-repeat,
+		#fbf8ef;
+}
+.mj-s2 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s3 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 22% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 78% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s4 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 25% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 75% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 25% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 75% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s5 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 12% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 88% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 50% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 12% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 88% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s5.mj-0 {
+	background:
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 12% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 88% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 50% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 12% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 88% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s6 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 10% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 90% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 10% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 90% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s7 {
+	background:
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 0% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 10% 56% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 56% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 90% 56% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 10% 100% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 50% 100% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 90% 100% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s8 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 4% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 35% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 65% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 96% 4% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 4% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 35% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 65% 96% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 96% 96% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+.mj-s9 {
+	background:
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 8% 0% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 0% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 92% 0% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 8% 50% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 50% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 92% 50% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 8% 100% / 0.12em 0.36em no-repeat,
+		linear-gradient( #c8161d 40%, #f0a9a9 40%, #f0a9a9 52%, #c8161d 52% ) 50% 100% / 0.12em 0.36em no-repeat,
+		linear-gradient( #127a43 40%, #9bd3aa 40%, #9bd3aa 52%, #127a43 52% ) 92% 100% / 0.12em 0.36em no-repeat,
+		#fbf8ef;
+}
+
+/* face down: the back, the closed kan's outer tiles and the dora indicators not yet shown */
+.mj-t.mj-x {
+	border-color: #a8761c;
+	background: #d9a032;
+	box-shadow: 0 0.07em 0 #fbf8ef;
+}
+/* a tile discarded as soon as it was drawn: a little darker */
+.mj-t.mj-g {
+	background-color: #e8e1cc;
+}
+/* on its side (a riichi discard, a tile called): turned a quarter to the left; its back is then on its left */
+.mj-y {
+	transform: rotate( -90deg );
+}
+.mj-t.mj-y {
+	box-shadow: -0.07em 0 0 #d9a032;
+}
+/* the tile of the step: a ring around it */
+.mj-h {
+	position: absolute;
+	z-index: 2;
+	box-sizing: border-box;
+	width: 1em;
+	height: 1.4em;
+	border-radius: 0.12em;
+	box-shadow: 0 0 0 0.09em #ffd21f;
+}
+
+/* the column of the seats: the seat's wind (the dealer's in red), the score, the riichi stick */
+.mj-wd {
+	position: absolute;
+	z-index: 1;
+	box-sizing: border-box;
+	width: 1.4em;
+	height: 1.4em;
+	padding-top: 0.25em;
+	border-radius: 0.2em;
+	background: rgba( 0, 0, 0, 0.28 );
+	color: #fff;
+	text-align: center;
+}
+.mj-wd i {
+	font-style: normal;
+	font-weight: bold;
+	font-size: 0.8em;
+}
+.mj-dl {
+	background: #c8161d;
+}
+.mj-sc, .mj-lb {
+	position: absolute;
+	z-index: 1;
+	color: #fff;
+	white-space: nowrap;
+}
+.mj-sc i, .mj-lb i {
+	display: block;
+	font-style: normal;
+	font-size: 0.45em;
+	font-variant-numeric: tabular-nums;
+}
+.mj-lb {
+	display: flex;
+	align-items: center;
+	height: 1.4em;
+	color: rgba( 255, 255, 255, 0.85 );
+}
+.mj-rs {
+	position: absolute;
+	z-index: 1;
+	width: 2em;
+	height: 0.16em;
+	border-radius: 0.08em;
+	background: radial-gradient( circle closest-side, #c8161d 70%, transparent 85% ) 50% 50% / 0.16em 0.16em no-repeat, #fbf8ef;
+}
+
+/* the seats in the lines above the table */
+.mj-hw {
+	justify-self: end;
+	box-sizing: border-box;
+	min-width: 1.4em;
+	padding: 0.1em 0.2em;
+	border-radius: 0.2em;
+	background: #3d3d3d;
+	color: #fff;
+	font-size: 0.85em;
+	text-align: center;
+}
+.mj-hw.mj-dl {
+	background: #c8161d;
+}
