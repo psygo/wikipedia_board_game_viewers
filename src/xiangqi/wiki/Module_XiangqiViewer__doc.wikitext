@@ -1,0 +1,16 @@
+{{Module rating|alpha}}
+{{Lua|Module:BoardCommon}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css|Module:XiangqiViewer/styles.css}}
+A a xiangqi (Chinese chess) board drawn from a game as a list of ICCS moves, with an optional FEN: a viewer that steps through the moves, or a fixed diagram. Plain HTML and TemplateStyles: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. Moves are checked by the way each piece moves (palace, elephant eye, horse leg, cannon screen, river). Check and the flying general are not checked.
+
+Used through {{tl|Xiangqi viewer}}, or directly with <code><nowiki>{{#invoke:XiangqiViewer|main|…}}</nowiki></code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+{{Xiangqi viewer
+|iccs=h2e2 h9g7 h0g2 b9c7
+|align=right
+}}
+</syntaxhighlight>
+
+The parameters are listed in the header of [[Module:XiangqiViewer]]; the main ones are <code>iccs</code>, <code>page</code>, <code>fen</code> (or <code>sfen</code>), <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.

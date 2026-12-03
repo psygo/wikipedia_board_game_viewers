@@ -22,7 +22,7 @@ The [[Immortal Game]] (London, 1851).
 <!--BOARD:immortal-->
 
 == Wikitext ==
-Each board is one call of {{tl|Chess viewer}}.
+Each board is one call of {{tl|Chess game viewer}}.
 
 <!--CALL:opera-->
 <!--CALL:diagram-->

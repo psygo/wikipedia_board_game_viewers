@@ -9,7 +9,7 @@ return {
 	title = 'Chess games',
 	module = 'src/chess/lua/Module_ChessViewer.lua',
 	prefix = 'bv',
-	template = 'Chess viewer',
+	template = 'Chess game viewer',
 	record = 'pgn',
 	cut = function( v ) return v:match( '^(.-%]%s*)%d' ):gsub( '%s+$', '' ) .. '\n1. e4 e5 2. Nf3 …' end,
 	body = 'src/chess/demo/body.html',

@@ -1,0 +1,20 @@
+{{Module rating|alpha}}
+{{Lua|Module:BoardCommon}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css|Module:ChessViewer/styles.css}}
+A a chess board drawn from a game in [[Portable Game Notation|PGN]] or a position in [[Forsyth–Edwards Notation|FEN]]: a viewer that steps through the moves, or a fixed diagram. Plain HTML and TemplateStyles: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. Moves are checked with the full rules (castling, en passant, promotion, pins), so a record that shows is a game that could be played.
+
+Used through {{tl|Chess game viewer}}, or directly with <code><nowiki>{{#invoke:ChessViewer|main|…}}</nowiki></code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+{{Chess game viewer
+|pgn=[Event "…"]
+[White "…"]
+[Black "…"]
+
+1. e4 e5 2. Nf3 Nc6 …
+|align=right
+}}
+</syntaxhighlight>
+
+The parameters are listed in the header of [[Module:ChessViewer]]; the main ones are <code>pgn</code>, <code>page</code>, <code>fen</code> (or <code>sfen</code>), <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.

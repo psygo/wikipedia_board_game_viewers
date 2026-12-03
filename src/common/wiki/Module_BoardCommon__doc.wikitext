@@ -1,0 +1,3 @@
+{{Module rating|alpha}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css}}
+The part that [[Module:ChessViewer]], [[Module:ShogiViewer]], [[Module:XiangqiViewer]] and [[Module:CheckersViewer]] share: the arguments, the title and players above the board, the buttons and the stepping through positions with MediaWiki's collapsible elements, and the box around the board. It is not meant to be called from an article.
