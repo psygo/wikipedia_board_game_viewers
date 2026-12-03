@@ -8,9 +8,11 @@
  * elements): a piece that moves is one element hidden and another, of the same kind, shown. When a click
  * hides some pieces and shows others, this pairs each shown piece with the nearest hidden one of the same
  * kind (the same classes and the same character) on the same board and slides it from there to its own
- * square. It works in both directions, forward and back, and with a hit checker going to the bar. A
- * promotion (a different character) or a piece that appears for no move is not paired: it just changes.
- * A captured piece stays under the one that takes it and fades out as that one arrives (taken back, it fades in).
+ * square. It works in both directions, forward and back, and with a hit checker going to the bar. A piece
+ * left without a partner of its kind is then paired with the nearest of its side (its colour class, or shogi's
+ * sv-g): so a promotion slides too, and changes as it goes. A shogi piece dropped comes from its place in the
+ * hand column, and goes back to it when the drop is undone. A captured piece stays under the one that takes it
+ * and fades out as that one arrives (taken back, it fades in).
  * A click that changes many pieces (⏮ ⏭) is not animated. Nothing is animated
  * for readers who prefer reduced motion.
  *
@@ -23,6 +25,7 @@
 	var STONE = '.gbv-b, .gbv-w'; // the Go viewer's: they do not slide, but they can make a sound
 	var DURATION = 300; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
+	var EASE = 'cubic-bezier( 0.645, 0.045, 0.355, 1 )'; // ease-in-out cubic, as Lishogi's pieces move
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
 		return;
@@ -41,17 +44,25 @@
 	}
 	// what a piece is: its classes (without the collapsible ones) and its character
 	function kindOf( el ) {
-		return el.className.replace( /\bmw-[\w-]+/g, '' ).replace( /\s+/g, ' ' ) + '|' + el.textContent;
+		return el.className.replace( /\bmw-[\w-]+/g, '' ).replace( /\s+/g, ' ' ).trim() + '|' + el.textContent;
 	}
-	// where it is, in px from the corner of the grid (the modules place pieces with left and top in em)
+	// whose it is: the class of its colour (shogi: sv-g, the second player's, or none), and what sort of piece
+	var SIDE = /\b(?:cv|dv|gv)-[wb]\b|\bxv-[rb]\b|\bjv-(?:cho|han)\b|\bsv-g\b/;
+	function sideOf( el ) {
+		var m = SIDE.exec( el.className );
+		return el.className.split( ' ' )[ 0 ] + ( m ? m[ 0 ] : '' );
+	}
+	// where it is, in px from the corner of the grid: the modules place pieces with left and top in em, and their
+	// margins centre them in their cell (shogi: by the size of the piece) or stack them (backgammon: by the level)
 	function placeOf( el ) {
-		var size = parseFloat( window.getComputedStyle( el ).fontSize );
+		var cs = window.getComputedStyle( el ); // computed, so known for a hidden piece too
+		var size = parseFloat( cs.fontSize );
 		var x = parseFloat( el.style.left );
 		var y = parseFloat( el.style.top );
 		if ( isNaN( x ) || isNaN( y ) || isNaN( size ) ) {
 			return null;
 		}
-		return { x: x * size, y: y * size };
+		return { x: x * size + ( parseFloat( cs.marginLeft ) || 0 ), y: y * size + ( parseFloat( cs.marginTop ) || 0 ) };
 	}
 
 	function slide( el, dx, dy, duration ) {
@@ -64,7 +75,7 @@
 		el.style.willChange = 'translate';
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
-			{ duration: duration, easing: 'cubic-bezier( 0.645, 0.045, 0.355, 1 )' }
+			{ duration: duration, easing: EASE }
 		);
 		a.onfinish = done;
 		a.oncancel = done;
@@ -178,39 +189,45 @@
 			}
 		} );
 		sound( shown, hidden );
-		if ( ( reduce && reduce.matches ) || !shown.length || shown.length > MAX || matches( shown[ 0 ], STONE ) ) {
+		var first = shown[ 0 ] || hidden[ 0 ];
+		if ( ( reduce && reduce.matches ) || !first || shown.length > MAX || hidden.length > MAX + 1 || matches( first, STONE ) ) {
 			return;
 		}
-		var pairs = [];
-		shown.forEach( function ( s ) {
-			var to = placeOf( s );
-			var grid = closest( s, '.bv-grid' );
-			if ( !to || !grid ) {
-				return;
-			}
-			var kind = kindOf( s );
-			hidden.forEach( function ( h ) {
-				var from = placeOf( h );
-				if ( from && closest( h, '.bv-grid' ) === grid && kindOf( h ) === kind ) {
-					var dx = from.x - to.x;
-					var dy = from.y - to.y;
-					pairs.push( { s: s, h: h, dx: dx, dy: dy, d: dx * dx + dy * dy } );
-				}
-			} );
-		} );
-		pairs.sort( function ( a, b ) {
-			return a.d - b.d;
-		} );
 		var usedShown = [];
 		var usedHidden = [];
 		var movers = [];
-		pairs.forEach( function ( p ) {
+		// the pairs of a shown and a hidden piece that are alike (same: kindOf or sideOf), nearest first
+		function pairsBy( same ) {
+			var pairs = [];
+			shown.forEach( function ( s ) {
+				var to = placeOf( s );
+				var grid = closest( s, '.bv-grid' );
+				if ( !to || !grid || usedShown.indexOf( s ) >= 0 ) {
+					return;
+				}
+				var key = same( s );
+				hidden.forEach( function ( h ) {
+					var from = placeOf( h );
+					if ( from && usedHidden.indexOf( h ) < 0 && closest( h, '.bv-grid' ) === grid && same( h ) === key ) {
+						var dx = from.x - to.x;
+						var dy = from.y - to.y;
+						// a piece of the same side on the very square is not the one that moved
+						if ( same === sideOf && h.style.left === s.style.left && h.style.top === s.style.top ) {
+							return;
+						}
+						pairs.push( { s: s, h: h, dx: dx, dy: dy, d: dx * dx + dy * dy } );
+					}
+				} );
+			} );
+			return pairs.sort( function ( a, b ) {
+				return a.d - b.d;
+			} );
+		}
+		pairsBy( kindOf ).concat( pairsBy( sideOf ) ).forEach( function ( p ) {
 			if ( usedShown.indexOf( p.s ) < 0 && usedHidden.indexOf( p.h ) < 0 ) {
 				usedShown.push( p.s );
 				usedHidden.push( p.h );
-				var box = closest( p.s, '.bv' );
-				var ms = box ? parseInt( box.getAttribute( 'data-anim' ), 10 ) : NaN;
-				ms = isNaN( ms ) ? DURATION : ms;
+				var ms = msOf( p.s );
 				if ( p.d > 0 && ms > 0 ) {
 					slide( p.s, p.dx, p.dy, ms );
 					movers.push( { s: p.s, h: p.h, ms: ms, to: placeOf( p.s ), from: placeOf( p.h ) } );
@@ -222,15 +239,62 @@
 		movers.forEach( function ( m ) {
 			shown.forEach( function ( s ) {
 				if ( usedShown.indexOf( s ) < 0 && closest( s, '.bv-grid' ) === closest( m.s, '.bv-grid' ) && near( placeOf( s ), m.from ) ) {
+					usedShown.push( s );
 					fade( s, 0, 1, 0, m.ms * 0.5 );
 				}
 			} );
 			hidden.forEach( function ( h ) {
 				if ( usedHidden.indexOf( h ) < 0 && closest( h, '.bv-grid' ) === closest( m.s, '.bv-grid' ) && near( placeOf( h ), m.to ) ) {
+					usedHidden.push( h );
 					ghost( h, m.ms );
 				}
 			} );
 		} );
+		// shogi: a piece dropped comes from its place in the hand column, and an undone drop goes back to it
+		shown.forEach( function ( s ) {
+			var from = usedShown.indexOf( s ) < 0 && handPiece( s ), ms = msOf( s ), a, b;
+			if ( from && ms ) {
+				a = from.getBoundingClientRect();
+				b = s.getBoundingClientRect();
+				slide( s, a.left - b.left, a.top - b.top, ms );
+			}
+		} );
+		hidden.forEach( function ( h ) {
+			var to = usedHidden.indexOf( h ) < 0 && handPiece( h ), ms = msOf( h ), copy, a, b;
+			if ( to && ms ) {
+				copy = ghost( h, ms );
+				a = copy.getBoundingClientRect();
+				b = to.getBoundingClientRect();
+				copy.style.zIndex = '3';
+				copy.animate( [ { translate: '0px 0px' }, { translate: ( b.left - a.left ) + 'px ' + ( b.top - a.top ) + 'px' } ], { duration: ms, easing: EASE, fill: 'forwards' } );
+			}
+		} );
+	}
+	// the slide time of the piece's viewer, in ms
+	function msOf( el ) {
+		var box = closest( el, '.bv' ), ms = box ? parseInt( box.getAttribute( 'data-anim' ), 10 ) : NaN;
+		return isNaN( ms ) ? DURATION : ms;
+	}
+	// a shogi piece's place in the hand column shown (the viewer draws a place for every kind, faded when there is
+	// none), or null
+	function handPiece( el ) {
+		var grid = matches( el, '.sv-p' ) && closest( el, '.bv-grid' ), cols, i, j, places, kind;
+		if ( !grid ) {
+			return null;
+		}
+		cols = grid.querySelectorAll( '.sv-hw' );
+		kind = kindOf( el );
+		for ( i = 0; i < cols.length; i++ ) {
+			if ( !cols[ i ].classList.contains( 'mw-collapsed' ) ) {
+				places = cols[ i ].querySelectorAll( '.sv-hs > .sv-p' );
+				for ( j = 0; j < places.length; j++ ) {
+					if ( kindOf( places[ j ] ) === kind ) {
+						return places[ j ];
+					}
+				}
+			}
+		}
+		return null;
 	}
 	function near( a, b ) {
 		return a && b && Math.abs( a.x - b.x ) < 1 && Math.abs( a.y - b.y ) < 1;
@@ -254,6 +318,7 @@
 		};
 		a.onfinish = remove;
 		a.oncancel = remove;
+		return copy;
 	}
 
 	new MutationObserver( collect ).observe( document.body, {
