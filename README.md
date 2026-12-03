@@ -130,6 +130,11 @@ Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its 
       <td><a href="src/go/wiki/Goban_viewer_demo.wikitext"><code>src/go/wiki/Goban_viewer_demo.wikitext</code></a></td>
       <td>no: the demo article, made by <code>tools/build.lua</code></td>
     </tr>
+    <tr>
+      <td>a user subpage, e.g. <code>User:Fanaro009/Ko fight</code></td>
+      <td><a href="src/go/wiki/Ko_fight.wikitext"><code>src/go/wiki/Ko_fight.wikitext</code></a></td>
+      <td>no: a copy of the article <a href="https://en.wikipedia.org/wiki/Ko_fight">Ko fight</a> whose diagram is a Goban viewer</td>
+    </tr>
   </tbody>
 </table>
 
