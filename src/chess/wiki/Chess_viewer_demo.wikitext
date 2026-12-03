@@ -14,6 +14,7 @@
 10. Nxb5! cxb5 11. Bxb5+ Nbd7 12. O-O-O Rd8 13. Rxd7 Rxd7 14. Rd1 Qe6
 15. Bxd7+ Nxd7 16. Qb8+!! {A queen sacrifice.} Nxb8 17. Rd8# {Checkmate.} 1-0</nowiki>
 |align=right
+|sound=yes
 }}
 This page tries out '''[[Module:ChessViewer]]''', a [[chess]] board drawn from a game in [[Portable Game Notation|PGN]]. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -91,6 +92,7 @@ Each board is one call of {{tl|Chess game viewer}}.
 [Result "1-0"]
 1. e4 e5 2. Nf3 …
 |align=right
+|sound=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

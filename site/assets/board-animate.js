@@ -20,7 +20,8 @@
  */
 ( function () {
 	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
-	var DURATION = 500; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
+	var STONE = '.gbv-b, .gbv-w'; // the Go viewer's: they do not slide, but they can make a sound
+	var DURATION = 200; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
@@ -66,6 +67,68 @@
 		a.oncancel = done;
 	}
 
+
+	// The sound, for the viewers that have sound=yes (their data-sound): a short tap made with the Web Audio API, no
+	// file to load; a lower, longer one when a piece is taken. Off unless the viewer asks for it.
+	var audio = null;
+	function tap( when, low, strong ) {
+		var Ctx = window.AudioContext || window.webkitAudioContext;
+		if ( !Ctx ) {
+			return;
+		}
+		audio = audio || new Ctx();
+		if ( audio.state === 'suspended' && audio.resume ) {
+			audio.resume();
+		}
+		var t = audio.currentTime + when / 1000;
+		var len = Math.floor( audio.sampleRate * ( strong ? 0.09 : 0.05 ) );
+		var buf = audio.createBuffer( 1, len, audio.sampleRate );
+		var data = buf.getChannelData( 0 );
+		for ( var i = 0; i < len; i++ ) {
+			data[ i ] = ( Math.random() * 2 - 1 ) * Math.pow( 1 - i / len, 3 );
+		}
+		var noise = audio.createBufferSource();
+		noise.buffer = buf;
+		var band = audio.createBiquadFilter();
+		band.type = 'bandpass';
+		band.frequency.value = low;
+		band.Q.value = 1.2;
+		var gain = audio.createGain();
+		gain.gain.value = strong ? 0.9 : 0.6;
+		noise.connect( band );
+		band.connect( gain );
+		gain.connect( audio.destination );
+		noise.start( t );
+		var knock = audio.createOscillator();
+		var level = audio.createGain();
+		knock.frequency.setValueAtTime( low / 4, t );
+		knock.frequency.exponentialRampToValueAtTime( low / 8, t + 0.06 );
+		level.gain.setValueAtTime( strong ? 0.5 : 0.3, t );
+		level.gain.exponentialRampToValueAtTime( 0.001, t + ( strong ? 0.12 : 0.07 ) );
+		knock.connect( level );
+		level.connect( audio.destination );
+		knock.start( t );
+		knock.stop( t + 0.14 );
+	}
+	// shown and hidden are the pieces of one click: a move shows one and hides one, a capture hides another
+	// (Go: a stone shown, with or without the stones it takes); the click on ⏮ ⏭ (many pieces) is silent
+	function sound( shown, hidden ) {
+		var all = shown.concat( hidden );
+		if ( !all.length || all.length > 2 * MAX ) {
+			return;
+		}
+		var box = closest( all[ 0 ], '.bv, .gbv' );
+		if ( !box || box.getAttribute( 'data-sound' ) !== 'yes' ) {
+			return;
+		}
+		var go = matches( all[ 0 ], STONE );
+		var ms = parseInt( box.getAttribute( 'data-anim' ), 10 );
+		ms = isNaN( ms ) ? DURATION : ms;
+		var late = go || ( reduce && reduce.matches ) ? 0 : ms * 0.7;
+		var taken = go ? all.length > 1 : shown.length !== hidden.length;
+		tap( late, taken ? 700 : 1400, taken );
+	}
+
 	// The collapsible module toggles the elements of a button in separate listeners, and the browser runs the
 	// observer between them: so the records are gathered, and handled once the click is over.
 	var pending = [];
@@ -73,7 +136,7 @@
 
 	function collect( records ) {
 		records.forEach( function ( r ) {
-			if ( r.target.nodeType === 1 && matches( r.target, PIECE ) ) {
+			if ( r.target.nodeType === 1 && ( matches( r.target, PIECE ) || matches( r.target, STONE ) ) ) {
 				pending.push( { el: r.target, was: ( r.oldValue || '' ).split( /\s+/ ).indexOf( 'mw-collapsed' ) >= 0 } );
 			}
 		} );
@@ -95,9 +158,6 @@
 	}
 
 	function changed( batch ) {
-		if ( reduce && reduce.matches ) {
-			return;
-		}
 		var shown = [];
 		var hidden = [];
 		var seen = [];
@@ -114,7 +174,8 @@
 				hidden.push( el );
 			}
 		} );
-		if ( !shown.length || shown.length > MAX ) {
+		sound( shown, hidden );
+		if ( ( reduce && reduce.matches ) || !shown.length || shown.length > MAX || matches( shown[ 0 ], STONE ) ) {
 			return;
 		}
 		var pairs = [];

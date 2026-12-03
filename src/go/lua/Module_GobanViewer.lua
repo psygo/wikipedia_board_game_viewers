@@ -32,6 +32,7 @@
 --   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 2.1em per
 --             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
+--   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
 --             move) and « » cost bytes on every move, ⏮ ⏭ more as the game goes on: a board gets
 --             both when it stays within 200,000 bytes, else only « », else neither (see Docs.md).
@@ -807,7 +808,7 @@ local function build( args )
 	end
 	local caption = trim( args.caption )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '" style="width:', width, ';', g.size, '">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', ' style="width:', width, ';', g.size, '">',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',
 		numbersFlag or '',

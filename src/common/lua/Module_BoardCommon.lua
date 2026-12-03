@@ -401,12 +401,13 @@ end
 --   o.head     the title and players (C.header); o.label the board's description for screen readers
 --   o.w, o.h   the size of the board's grid, in tiles; o.grid its HTML (squares, lines, pieces)
 --   o.anim     the slide time in ms (C.animation), as the viewer's data-anim, or nil
+--   o.sound    true: the viewer's data-sound="yes" (sound=yes of the viewer; the script makes the sound)
 --   o.boardClass   more classes of the board (the game's, for its coordinates)
 --   o.navs     the captions when stepping, o.below a fixed board's caption; o.caption wikitext
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', '" style="width:', o.width, ';',
-		C.tileStyle( o.wood ), '"', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', '>',
+		C.tileStyle( o.wood ), '"', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',

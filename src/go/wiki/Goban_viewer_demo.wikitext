@@ -94,6 +94,7 @@ C[An illustrative record made for this demo, not a real game. Step through it wi
 ;W[lk];B[kh]C[Black captures it: see the captures counter.]
 ;W[li];B[kk];W[kl];B[jk]C[The end of the example.])</nowiki>
 |width=48em
+|sound=yes
 }}
 
 == Wikitext ==
@@ -149,5 +150,6 @@ PC[Fukudaya, Kioicho, Tokyo] …)
 {{Goban viewer
 |sgf=(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[7]GN[An example 19×19 game] …)
 |width=48em
+|sound=yes
 }}
 </syntaxhighlight>

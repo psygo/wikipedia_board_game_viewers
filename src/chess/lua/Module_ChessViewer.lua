@@ -25,7 +25,8 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.2em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
---   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 200 ms.
+--   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   comments  yes/no: the record's comments under the board, default yes.
 --   info      yes/no: the lines above the board, default yes.
@@ -553,7 +554,7 @@ local function build( args )
 	end
 	local width = C.width( args ) or ( num( 8 * TILE ) .. 'em' )
 	return C.viewer( {
-		game = 'cv', anim = C.animation( args ), width = width, align = C.align( args ), wood = 8 + 2 * PAD,
+		game = 'cv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = width, align = C.align( args ), wood = 8 + 2 * PAD,
 		head = C.flag( args.info, true ) and header( tags, args, interactive and plies or nil ) or '',
 		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),

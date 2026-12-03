@@ -32,7 +32,8 @@
 --   hands     pieces (default): the pieces in hand drawn in two columns beside the board, White's at the top left and Black's at the
 --             bottom right (the other way round with flip=yes): a place for each kind, faded when there is none and with a count when
 --             there are several; text: written under the board; no: not shown.
---   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 200 ms.
+--   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
 --   title, black, white, date, result   wikitext for the lines above the board (a USI record has none).
@@ -455,7 +456,7 @@ local function build( args )
 	end
 	local extra = ( coords and MARGIN or 0 ) + ( showPieces and 2 * ( HANDW - PAD ) or 0 )
 	return C.viewer( {
-		game = 'sv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
+		game = 'sv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
 		boardClass = ( coords or showPieces ) and ( ( coords and 'sv-xy' or '' ) .. ( coords and showPieces and ' ' or '' ) .. ( showPieces and 'sv-hh' or '' ) ) or nil,
 		head = head, label = MSG.board, w = 9, h = 9, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),

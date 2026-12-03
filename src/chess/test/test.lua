@@ -214,6 +214,8 @@ do
 	has( 'animation: ms', anim( '150ms' ), 'data-anim="150"' )
 	has( 'animation: seconds', anim( '0.4s' ), 'data-anim="400"' )
 	has( 'animation: no', anim( 'no' ), 'data-anim="0"' )
+	hasNot( 'sound: off by default', build( { pgn = '1. e4 e5' } ), 'data-sound' )
+	has( 'sound=yes', build( { pgn = '1. e4 e5', sound = 'yes' } ), 'data-sound="yes"' )
 	hasNot( 'animation: not given', build( { pgn = OPERA } ), 'data-anim' )
 	local html, err = p._build( { pgn = OPERA, animation = 'fast' } )
 	check( 'animation: not a time', html == nil and err and err:find( 'animation=fast', 1, true ), tostring( err ) )

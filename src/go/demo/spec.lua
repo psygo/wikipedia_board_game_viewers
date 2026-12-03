@@ -48,8 +48,9 @@ return {
 			width = '32em',
 			caption = 'The lower left corner after move 31, where the record marks two points, A and 1.',
 		} },
-		large = { 'sgf', 'width', {
+		large = { 'sgf', 'width', 'sound', {
 			sgf = sgf( 'example_19x19' ),
+			sound = 'yes',
 			width = '48em',
 		} },
 	},
