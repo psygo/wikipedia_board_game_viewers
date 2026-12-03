@@ -297,169 +297,23 @@ html.client-nojs .bv-bar {
 	z-index: 0; /* a stacking context: the lines, the highlights and the pieces are ordered inside it */
 }
 
-/* The pills of captured pieces beside the buttons need room (bv-wN: N rem, set by the module from the widest pill). On a
-   board narrower than that they move, both, to a row below the buttons. */
-.bv-bar.bv-wx::after {
+/* The pills of captured pieces beside the buttons need room (the module works out how much: data-need, in rem). On a
+   viewer narrower than that, bv-lo (set by the module, and by the resizing script when the width changes) moves both
+   pills to a row below the buttons. */
+.bv-lo .bv-bar {
+	flex-wrap: wrap;
+}
+.bv-lo .bv-bar::after {
 	content: '';
 	flex: 0 0 calc( 100cqw - 4px );
 	order: 1;
 	height: 0;
 }
-.bv-bar.bv-wx {
-	flex-wrap: wrap;
-}
-.bv-wx .bv-cpl {
+.bv-lo .bv-cpl {
 	order: 2;
 }
-.bv-wx .bv-cpr {
+.bv-lo .bv-cpr {
 	order: 3;
-}
-
-@container ( max-width: 20rem ) {
-	.bv-bar.bv-w20 { flex-wrap: wrap; }
-	.bv-bar.bv-w20::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w20 .bv-cpl { order: 2; }
-	.bv-w20 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 22rem ) {
-	.bv-bar.bv-w22 { flex-wrap: wrap; }
-	.bv-bar.bv-w22::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w22 .bv-cpl { order: 2; }
-	.bv-w22 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 24rem ) {
-	.bv-bar.bv-w24 { flex-wrap: wrap; }
-	.bv-bar.bv-w24::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w24 .bv-cpl { order: 2; }
-	.bv-w24 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 26rem ) {
-	.bv-bar.bv-w26 { flex-wrap: wrap; }
-	.bv-bar.bv-w26::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w26 .bv-cpl { order: 2; }
-	.bv-w26 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 28rem ) {
-	.bv-bar.bv-w28 { flex-wrap: wrap; }
-	.bv-bar.bv-w28::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w28 .bv-cpl { order: 2; }
-	.bv-w28 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 30rem ) {
-	.bv-bar.bv-w30 { flex-wrap: wrap; }
-	.bv-bar.bv-w30::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w30 .bv-cpl { order: 2; }
-	.bv-w30 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 32rem ) {
-	.bv-bar.bv-w32 { flex-wrap: wrap; }
-	.bv-bar.bv-w32::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w32 .bv-cpl { order: 2; }
-	.bv-w32 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 34rem ) {
-	.bv-bar.bv-w34 { flex-wrap: wrap; }
-	.bv-bar.bv-w34::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w34 .bv-cpl { order: 2; }
-	.bv-w34 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 36rem ) {
-	.bv-bar.bv-w36 { flex-wrap: wrap; }
-	.bv-bar.bv-w36::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w36 .bv-cpl { order: 2; }
-	.bv-w36 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 38rem ) {
-	.bv-bar.bv-w38 { flex-wrap: wrap; }
-	.bv-bar.bv-w38::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w38 .bv-cpl { order: 2; }
-	.bv-w38 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 40rem ) {
-	.bv-bar.bv-w40 { flex-wrap: wrap; }
-	.bv-bar.bv-w40::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w40 .bv-cpl { order: 2; }
-	.bv-w40 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 42rem ) {
-	.bv-bar.bv-w42 { flex-wrap: wrap; }
-	.bv-bar.bv-w42::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w42 .bv-cpl { order: 2; }
-	.bv-w42 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 44rem ) {
-	.bv-bar.bv-w44 { flex-wrap: wrap; }
-	.bv-bar.bv-w44::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w44 .bv-cpl { order: 2; }
-	.bv-w44 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 46rem ) {
-	.bv-bar.bv-w46 { flex-wrap: wrap; }
-	.bv-bar.bv-w46::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w46 .bv-cpl { order: 2; }
-	.bv-w46 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 48rem ) {
-	.bv-bar.bv-w48 { flex-wrap: wrap; }
-	.bv-bar.bv-w48::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w48 .bv-cpl { order: 2; }
-	.bv-w48 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 50rem ) {
-	.bv-bar.bv-w50 { flex-wrap: wrap; }
-	.bv-bar.bv-w50::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w50 .bv-cpl { order: 2; }
-	.bv-w50 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 52rem ) {
-	.bv-bar.bv-w52 { flex-wrap: wrap; }
-	.bv-bar.bv-w52::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w52 .bv-cpl { order: 2; }
-	.bv-w52 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 54rem ) {
-	.bv-bar.bv-w54 { flex-wrap: wrap; }
-	.bv-bar.bv-w54::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w54 .bv-cpl { order: 2; }
-	.bv-w54 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 56rem ) {
-	.bv-bar.bv-w56 { flex-wrap: wrap; }
-	.bv-bar.bv-w56::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w56 .bv-cpl { order: 2; }
-	.bv-w56 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 58rem ) {
-	.bv-bar.bv-w58 { flex-wrap: wrap; }
-	.bv-bar.bv-w58::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w58 .bv-cpl { order: 2; }
-	.bv-w58 .bv-cpr { order: 3; }
-}
-
-@container ( max-width: 60rem ) {
-	.bv-bar.bv-w60 { flex-wrap: wrap; }
-	.bv-bar.bv-w60::after { content: ''; flex: 0 0 calc( 100cqw - 4px ); order: 1; height: 0; }
-	.bv-w60 .bv-cpl { order: 2; }
-	.bv-w60 .bv-cpr { order: 3; }
 }
 
 /* ---------------------------------------------------------------- the captured pieces, left and right of the buttons:

@@ -324,9 +324,9 @@ function C.stepper( o )
 	if not before and jump then before, after = extraButtons( jump, false, o.jump and NEVER or room ) end
 
 	-- Room: the buttons (2 rem each, and the counter) and the pills of the widest position, with the loop arrow's place
-	-- on either side. Narrower than that, the stylesheet moves the pills to a row below the buttons (@container, by the
-	-- class bv-wN, N the width in rem, rounded up to an even number between 20 and 60; above, always below).
-	local wclass = ''
+	-- on either side. On a viewer narrower than that, both pills go to a row below the buttons: the class bv-lo of
+	-- the viewer (C.viewer sets it when the width is known, the optional resizing script when it changes).
+	local need
 	if o.flank then
 		local widest = 0
 		for s = 0, last do
@@ -336,18 +336,16 @@ function C.stepper( o )
 		end
 		if widest > 0 then
 			local nb = 2 + ( before and 4 or 0 )
-			local need = nb * 2.25 + 2 + 2 * widest + 4.5 + 1
-			local n = math.max( 20, 2 * math.ceil( need / 2 ) )
-			wclass = n > 60 and ' bv-wx' or ( ' bv-w' .. n )
+			need = nb * 2.25 + 2 + 2 * widest + 4.5 + 1
 		end
 	end
 	local navs = {}
 	for s = 0, last do
 		navs[ #navs + 1 ] = '<div class="bv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
-			'"><div class="bv-bar' .. wclass .. '">' .. ( flanksL[ s ] or '' ) .. '<div class="bv-bc">' .. ( before and before[ s ] or '' ) ..
+			'"><div class="bv-bar">' .. ( flanksL[ s ] or '' ) .. '<div class="bv-bc">' .. ( before and before[ s ] or '' ) ..
 			prevs[ s ] .. nexts[ s ] .. ( after and after[ s ] or '' ) .. '</div>' .. ( flanksR[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
 	end
-	return table.concat( pieces ), table.concat( navs )
+	return table.concat( pieces ), table.concat( navs ), need
 end
 
 -- The captured pieces, for o.flank: census( board, owner ) counts the pieces of a board by owner and kind (owner( piece )
@@ -467,10 +465,20 @@ end
 --   o.sound    true: the viewer's data-sound="yes" (sound=yes of the viewer; the script makes the sound)
 --   o.boardClass   more classes of the board (the game's, for its coordinates)
 --   o.navs     the captions when stepping, o.below a fixed board's caption; o.caption wikitext
+-- Is a viewer of this width (em, px or %) narrower than `need` rem? An em is taken as 0.85 rem (the viewer's text is 90% of the
+-- page's); a percentage is not known.
+function C.narrow( width, need )
+	if not need then return false end
+	local v = tonumber( width:match( '^([%d.]+)em$' ) or '' )
+	if v then return v * 0.85 < need end
+	v = tonumber( width:match( '^([%d.]+)px$' ) or '' )
+	return v and v / 16 < need or false
+end
+
 function C.viewer( o )
 	return table.concat( {
-		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', '" style="width:', o.width, ';',
-		C.tileStyle( o.wood ), '"', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', '>',
+		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '',
+		'" style="width:', o.width, ';', C.tileStyle( o.wood ), '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',

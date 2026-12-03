@@ -94,7 +94,7 @@ for _, game in ipairs( games ) do
 		-- a floated board takes its wikitext along, at its width (in the panel's smaller type)
 		local style = ''
 		if args.align == 'right' then
-			local em = tonumber( res:match( 'class="[^"]*%-right" style="width:([%d.]+)em;' ) )
+			local em = tonumber( res:match( 'class="[^"]*%-right[^"]*" style="width:([%d.]+)em;' ) )
 			style = string.format( ' style="float:right;clear:right;width:%.2fem;margin-left:1.4em"', em * 0.9 / 0.85 )
 		end
 		return res .. '\n<details class="wikitext"' .. style .. '><summary>Wikitext</summary><pre>' .. html( wikitext( board ) ) .. '</pre></details>'

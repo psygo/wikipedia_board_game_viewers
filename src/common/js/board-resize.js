@@ -70,6 +70,14 @@
 		}
 		return 'left';
 	}
+	// a viewer too narrow for the pills of captured pieces beside its buttons has them below (the class bv-lo; data-need is
+	// the room they take, in rem, as the module works it out)
+	function roomy( box ) {
+		var need = parseFloat( box.getAttribute( 'data-need' ) ), rem = parseFloat( getComputedStyle( document.documentElement ).fontSize ) || 16;
+		if ( need ) {
+			box.classList.toggle( 'bv-lo', box.getBoundingClientRect().width < need * rem );
+		}
+	}
 	function mark( el, edge ) {
 		if ( !el ) {
 			return;
@@ -95,6 +103,7 @@
 				drag.moved = true;
 			}
 			drag.box.style.width = w + 'px';
+			roomy( drag.box );
 			return;
 		}
 		var hit = boardOf( e ), edge = hit && edgeAt( hit.board, e );
@@ -162,6 +171,7 @@
 			own = hit.box.getAttribute( 'data-width' );
 			if ( own !== null ) {
 				hit.box.style.width = own;
+				roomy( hit.box );
 			}
 			e.preventDefault();
 		}

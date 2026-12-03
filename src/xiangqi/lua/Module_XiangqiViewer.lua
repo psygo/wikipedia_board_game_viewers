@@ -317,9 +317,9 @@ local function build( args )
 		end
 	end
 
-	local navs, below, layers
+	local navs, below, layers, need
 	if interactive then
-		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ), flank = flank } )
+		layers, navs, need = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ), flank = flank } )
 	else
 		layers, below = C.fixed( items, s0 ), ''
 	end
@@ -335,7 +335,7 @@ local function build( args )
 		}, meta, interactive and last or nil )
 	end
 	return C.viewer( {
-		game = 'xv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ),
+		need = need, game = 'xv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ),
 		wood = 9 + 2 * PAD + ( coords and MARGIN or 0 ), boardClass = coords and 'xv-xy' or nil,
 		head = head, label = MSG.board, w = 9, h = 10, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
