@@ -14,4 +14,4 @@ Used through {{tl|Mahjong viewer}}, or directly with <code><nowiki>{{#invoke:Mah
 }}
 </syntaxhighlight>
 
-The parameters are listed in the header of [[Module:MahjongViewer]]; the main ones are <code>log</code>, <code>page</code>, <code>round</code>, <code>move</code>, <code>controls</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>animation</code>, <code>info</code>, <code>title</code>, <code>player1</code> to <code>player4</code>, <code>caption</code> and <code>id</code>.
+The parameters are listed in the header of [[Module:MahjongViewer]]; the main ones are <code>log</code>, <code>page</code>, <code>round</code>, <code>move</code>, <code>controls</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>animation</code>, <code>play</code> (<code>no</code> leaves out the data for free play, see [[User:Fanaro009/MahjongPlay.js]]), <code>info</code>, <code>title</code>, <code>player1</code> to <code>player4</code>, <code>caption</code> and <code>id</code>.

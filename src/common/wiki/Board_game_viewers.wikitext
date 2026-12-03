@@ -26,6 +26,8 @@ Chess, shogi, xiangqi, janggi, checkers, backgammon and mahjong share [[Module:B
 Each board below is the live output of the viewer, made by the call above it. Use the buttons to step through the game.
 
 === Go ===
+''More: the [[User:Fanaro009/Goban viewer demo|demo page]] and the [[Module:GobanViewer/doc|documentation]]. The Go diagram of a whole article: [[User:Fanaro009/Ko fight]].''
+
 A 19×19 game, written as SGF.
 <syntaxhighlight lang="wikitext">
 {{Goban viewer
@@ -41,6 +43,8 @@ A 19×19 game, written as SGF.
 }}
 
 === Chess ===
+''More: the [[User:Fanaro009/Chess game viewer demo|demo page]] and the [[Module:ChessViewer/doc|documentation]].''
+
 The Ruy Lopez, Exchange Variation, written as PGN, shown at its last move: the pieces each side has taken are at the left (White's) and the right (Black's) of the buttons.
 <syntaxhighlight lang="wikitext">
 {{Chess game viewer
@@ -56,6 +60,8 @@ The Ruy Lopez, Exchange Variation, written as PGN, shown at its last move: the p
 }}
 
 === Shogi ===
+''More: the [[User:Fanaro009/Shogi viewer demo|demo page]] and the [[Module:ShogiViewer/doc|documentation]].''
+
 A bishop exchange, written as USI: the captured bishops go to the hands.
 <syntaxhighlight lang="wikitext">
 {{Shogi viewer
@@ -69,6 +75,8 @@ A bishop exchange, written as USI: the captured bishops go to the hands.
 }}
 
 === Xiangqi ===
+''More: the [[User:Fanaro009/Xiangqi viewer demo|demo page]] and the [[Module:XiangqiViewer/doc|documentation]].''
+
 A central cannon opening, with the moves in ICCS.
 <syntaxhighlight lang="wikitext">
 {{Xiangqi viewer
@@ -82,6 +90,8 @@ A central cannon opening, with the moves in ICCS.
 }}
 
 === Janggi ===
+''More: the [[User:Fanaro009/Janggi viewer demo|demo page]] and the [[Module:JanggiViewer/doc|documentation]].''
+
 An opening, with the same coordinates as xiangqi.
 <syntaxhighlight lang="wikitext">
 {{Janggi viewer
@@ -95,6 +105,8 @@ An opening, with the same coordinates as xiangqi.
 }}
 
 === Checkers ===
+''More: the [[User:Fanaro009/Checkers viewer demo|demo page]] and the [[Module:CheckersViewer/doc|documentation]].''
+
 English draughts, written as PDN.
 <syntaxhighlight lang="wikitext">
 {{Checkers viewer
@@ -108,6 +120,8 @@ English draughts, written as PDN.
 }}
 
 === Backgammon ===
+''More: the [[User:Fanaro009/Backgammon viewer demo|demo page]] and the [[Module:BackgammonViewer/doc|documentation]].''
+
 Two turns, a checker at a time: the dice and then the moves.
 <syntaxhighlight lang="wikitext">
 {{Backgammon viewer
@@ -121,6 +135,8 @@ Two turns, a checker at a time: the dice and then the moves.
 }}
 
 === Mahjong ===
+''More: the [[User:Fanaro009/Mahjong viewer demo|demo page]] and the [[Module:MahjongViewer/doc|documentation]].''
+
 The start of a riichi round, from a log in the JSON of Tenhou's replays: a few draws and discards, and a pon.
 <syntaxhighlight lang="wikitext">
 {{Mahjong viewer
@@ -138,7 +154,8 @@ Without any script a viewer shows its first position and steps with the buttons.
 * the arrow keys: [[User:Fanaro009/GobanViewer.js]] for Go (the same script as its play), [[User:Fanaro009/BoardKeys.js]] for the others. Once a button has been clicked, ← and → step, and Shift with them moves ten.
 * resizing: [[User:Fanaro009/BoardResize.js]], for every game. Drag the left, right or bottom edge of a board to make the viewer bigger or smaller; a double click on an edge gives it its own size back.
 * the animation: [[User:Fanaro009/BoardAnimate.js]], for every game but Go. A piece that moves slides to its new square, forward and back (in mahjong, a tile to the hand, the discards or a called set); nothing moves for readers who prefer reduced motion.
-* play, in every game but mahjong: [[User:Fanaro009/GobanViewer.js]] for Go (click a point: captures, no suicide, ko, a button to pass; a faint stone shows where the next one goes), and [[User:Fanaro009/BoardDrag.js]] for chess, shogi, xiangqi, janggi, checkers and backgammon. Press a piece of the side to move (in checkers Black, at the top, moves first): the squares it can go to are marked, and only those can be chosen, by clicking one or by dropping the piece on it (the cursor is a pointer over what can be pressed, a grabbing hand while a piece is held). The turns alternate, a promotion asks what the piece becomes, shogi pieces in hand are dropped from the columns at the sides of the board, and in backgammon a button rolls the dice, then each checker moves by one die. Once a move has left the record, a loop arrow (↻) at the right end of the row of buttons goes back to it, as do the viewer's buttons, an arrow key or Escape. <code>play=no</code> turns it off for a viewer.
+* play: [[User:Fanaro009/GobanViewer.js]] for Go (click a point: captures, no suicide, ko, a button to pass; a faint stone shows where the next one goes), and [[User:Fanaro009/BoardDrag.js]] for chess, shogi, xiangqi, janggi, checkers and backgammon. Press a piece of the side to move (in checkers Black, at the top, moves first): the squares it can go to are marked, and only those can be chosen, by clicking one or by dropping the piece on it (the cursor is a pointer over what can be pressed, a grabbing hand while a piece is held). The turns alternate, a promotion asks what the piece becomes, shogi pieces in hand are dropped from the columns at the sides of the board, and in backgammon a button rolls the dice, then each checker moves by one die. Once a move has left the record, a loop arrow (↻) at the right end of the row of buttons goes back to it, as do the viewer's buttons, an arrow key or Escape. <code>play=no</code> turns it off for a viewer.
+* free play in mahjong: [[User:Fanaro009/MahjongPlay.js]]. Click a tile (it lifts) and click it again to discard it; buttons under the table let the next player draw (from the tiles that are not on the table, shuffled), call pon, chi or kan on the discard, or declare ron or tsumo when the hand is complete. Riichi and closed kans are not offered and nothing is scored. The loop arrow goes back to the record.
 
 == Notes ==
 * A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.

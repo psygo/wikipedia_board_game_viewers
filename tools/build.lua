@@ -81,6 +81,9 @@ for _, game in ipairs( games ) do
 		put( 'TITLE', spec.title )
 		put( 'STYLESHEET', basename( spec.css ) )
 		put( 'BODY', read( spec.body ) )
+		local tags = {}
+		for _, f in ipairs( spec.scripts or {} ) do tags[ #tags + 1 ] = '<script src="' .. basename( f ) .. '"></script>' end
+		put( 'SCRIPTS', table.concat( tags, '\n' ) )
 	else
 		source = read( spec.article )
 	end

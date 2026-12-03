@@ -319,7 +319,7 @@ function C.stepper( o )
 	end
 	local step = o.jump or JUMP
 	local jump = o.jump ~= false and step >= 2 and step < last and step
-	local room = BUDGET - size
+	local room = ( o.budget or BUDGET ) - size -- a game whose every position carries data for the play (mahjong) asks for more
 	local before, after = extraButtons( jump, true, room )
 	if not before and jump then before, after = extraButtons( jump, false, o.jump and NEVER or room ) end
 

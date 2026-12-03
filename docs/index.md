@@ -44,6 +44,9 @@ is listed on this page.
     <tr><td><a href="../src/go/demo/article.template.html"><code>src/go/demo/article.template.html</code></a></td><td>The mock article of the demo, with a placeholder for each board.</td></tr>
     <tr><td><a href="../src/go/demo/article.template.wikitext"><code>src/go/demo/article.template.wikitext</code></a></td><td>The text of the demo as a wiki page, with a placeholder for each board.</td></tr>
     <tr><td><a href="../src/go/demo/spec.lua"><code>src/go/demo/spec.lua</code></a></td><td>The boards of the demo article (the arguments of each call), for tools/build.lua.</td></tr>
+    <tr><td><a href="../src/mahjong/js/mahjong-play.js"><code>src/mahjong/js/mahjong-play.js</code></a></td><td>Optional gadget: free play of mahjong from any step of a round (discard, draw from the tiles not on the table, pon, chi, kan, ron, tsumo). Its rules are tested in node.</td></tr>
+    <tr><td><a href="../src/mahjong/test/test_play.js"><code>src/mahjong/test/test_play.js</code></a></td><td>Tests of mahjong-play.js in node: winning hands, calls, the wall, every step of the example round. Run: node src/mahjong/test/test_play.js</td></tr>
+    <tr><td><a href="../src/mahjong/test/dump_pos.lua"><code>src/mahjong/test/dump_pos.lua</code></a></td><td>Prints the data of every step of the example round, for test_play.js.</td></tr>
     <tr><td><a href="../src/go/js/goban-keys.js"><code>src/go/js/goban-keys.js</code></a></td><td>Optional gadget: the arrow keys step through the moves, and the reader can play from the board (captures, no suicide, ko, pass).</td></tr>
     <tr><td><a href="../src/go/lua/Module_GobanViewer.lua"><code>src/go/lua/Module_GobanViewer.lua</code></a></td><td>Module:GobanViewer: the module (one entry point, main). Its header lists every parameter.</td></tr>
     <tr><td><a href="../src/go/lua/Module_SGF.lua"><code>src/go/lua/Module_SGF.lua</code></a></td><td>Module:SGF: the SGF parser, for any module to require.</td></tr>

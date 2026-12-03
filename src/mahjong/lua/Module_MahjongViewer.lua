@@ -41,6 +41,8 @@
 --   player1, player2, player3, player4   wikitext names of the players, in the log's order; default: the log's.
 --   date, result   wikitext for the line of facts above the table.
 --   caption   wikitext under the table.
+--   play      yes/no: what the optional script mahjong-play.js needs to let the reader play on from any step (the hands, melds
+--             and discards of every step as data, and a table with room for the discards to come). Default yes.
 --   id        letters and digits, to tell apart two boards made from identical calls on one page.
 
 local C = require( 'Module:BoardCommon' )
@@ -530,6 +532,8 @@ local function build( args )
 			longest = math.max( longest, #pl.pond )
 		end
 	end
+	local play = C.flag( args.play, true ) and interactive
+	if play then longest = math.max( longest, 2 * ROW ) end -- room for the discards of a game played on from here
 	local rows = math.ceil( longest / ROW )
 	local W = LW + math.max( widest, ROW + SIDE - 1 + MGAP )
 	local BH = TH + 0.25 + rows * TH + 0.8 -- a player's block: the hand, the discards, room for an added kan
@@ -631,6 +635,43 @@ local function build( args )
 		return '<span class="' .. cls .. attr( classes, id ) .. at( k ) .. '>' .. inner .. '</span>'
 	end
 	local items = C.itemsFromBoards( boards, last, squares, drawTile )
+	-- for the optional script mahjong-play.js: every step as data, numbers only (it is repeated for every step, and quotes
+	-- cost six bytes each once escaped): [ dealer, who draws next (-1: someone discards), tiles left, riichi sticks, dora
+	-- shown, 1 if the round is over, who discarded the tile that can be called (-1: none), that tile, [ the dora
+	-- indicators ], [ the sizes of the table, in tiles: LW W TH SIDE GAP MGAP ROW BH TOP ],
+	-- then for each player [ hand, tile drawn (0: none), the melds as kind (1 pon, 2 chi, 3 kan, 4 closed kan, 5 added
+	-- kan) width offset then for each tile its place, the tile and how (0 upright, 1 on its side, 2 on its side above,
+	-- 3 face down), the discards as tile + 100 if on its side + 200 if it was the tile drawn, score, 1 if riichi ] ]
+	if play then
+		local over = type( round[ 5 + 12 ] ) == 'table'
+		local KIND = { pon = 1, chi = 2, kan = 3, ankan = 4, kakan = 5 }
+		local HOW = { [ '' ] = 0, y = 1, k = 2, x = 3 }
+		local payloads = {}
+		for s = 0, last do
+			local st = states[ s ]
+			local snap, row = st.snap, {}
+			local f, ld = st.focus, nil
+			if f and f.pond and snap.players[ f.p ].pond[ f.pond ] then ld = { f.p, snap.players[ f.p ].pond[ f.pond ][ 1 ] } end
+			local n = -1
+			if ld then n = ( ld[ 1 ] + 1 ) % 4 elseif s == 0 then n = info.dealer end
+			row = { info.dealer, n, snap.left, snap.sticks, snap.dora, ( over and s == last ) and 1 or 0, ld and ld[ 1 ] or -1, ld and ld[ 2 ] or 0,
+				round[ 3 ], { LW, W, TH, SIDE, GAP, MGAP, ROW, BH, TOP } }
+			for p = 0, 3 do
+				local pl, melds, pond = snap.players[ p ], {}, {}
+				for _, m in ipairs( pl.melds ) do
+					melds[ #melds + 1 ] = { KIND[ m.kind ], m.width, m.offset }
+					local mm = melds[ #melds ]
+					for _, pc in ipairs( m.places ) do
+						mm[ #mm + 1 ] = pc[ 1 ]; mm[ #mm + 1 ] = pc[ 2 ]; mm[ #mm + 1 ] = HOW[ pc[ 3 ] ]
+					end
+				end
+				for i, d in ipairs( pl.pond ) do pond[ i ] = d[ 1 ] + ( d[ 2 ] == 'y' and 100 or 0 ) + ( d[ 3 ] == 'g' and 200 or 0 ) end
+				row[ #row + 1 ] = { pl.hand, pl.drawn or 0, melds, pond, pl.score, pl.riichi and 1 or 0 }
+			end
+			payloads[ s ] = mw.text.jsonEncode( row )
+		end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+	end
 	for s = 1, last do
 		local f = focusOf[ s ]
 		if f then
@@ -675,7 +716,7 @@ local function build( args )
 
 	local navs, below, layers
 	if interactive then
-		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ) } )
+		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ), budget = play and 380000 or nil } )
 	else
 		layers, below = C.fixed( items, s0 ), ''
 	end

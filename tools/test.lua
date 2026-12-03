@@ -22,6 +22,8 @@ if os.execute( 'command -v node > /dev/null 2>&1' ) == 0 or os.execute( 'command
 	print( '== play (node)' )
 	local rn = os.execute( 'node tools/test_play.js' )
 	if not ( rn == 0 or rn == true ) then failed[ #failed + 1 ] = 'play' end
+	local rm = os.execute( 'node src/mahjong/test/test_play.js' )
+	if not ( rm == 0 or rm == true ) then failed[ #failed + 1 ] = 'mahjong play' end
 end
 print( '== docs' )
 local r = os.execute( 'luajit tools/check_docs.lua' )

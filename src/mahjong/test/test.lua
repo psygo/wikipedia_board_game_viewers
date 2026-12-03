@@ -182,7 +182,10 @@ do
 	has( "the log's title", html, '<div class="bv-title">An example round</div>' )
 	has( 'the status', html, '>The deal</span><span>70 tiles left</span>' )
 	eq( 'one caption per step', countOf( html, 'class="bv-nav' ), 64 )
-	check( 'within the budget', #html < 200000, #html )
+	check( 'within the budget (with the data for the play)', #html < 380000, #html )
+	check( 'play=no stays small', #build( { log = EXAMPLE, play = 'no' } ) < 200000 )
+	has( 'the data of every step', html, 'class="bv-pos' )
+	eq( 'a position for every step', countOf( html, 'class="bv-pos' ), 64 )
 	-- a name from the log is text, a name given is wikitext
 	local evil = EXAMPLE:gsub( '"Aki"', '"<script>x</script>"' ):gsub( '"An example round"', '"[[Link]]"' )
 	local out = build( { log = evil } )

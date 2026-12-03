@@ -88,6 +88,7 @@ local KEYS = {
 	{ 'User:%s/BoardAnimate.js', 'src/common/js/board-animate.js' },
 	{ 'User:%s/BoardResize.js', 'src/common/js/board-resize.js' },
 	{ 'User:%s/BoardDrag.js', 'src/common/js/board-drag.js' },
+	{ 'User:%s/MahjongPlay.js', 'src/mahjong/js/mahjong-play.js' },
 }
 local COMMON = 'User:%s/common.js'
 local LOADER = "mw.loader.load( '/w/index.php?title=%s&action=raw&ctype=text/javascript' );"

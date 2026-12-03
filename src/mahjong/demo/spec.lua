@@ -15,7 +15,8 @@ return {
 	body = 'src/mahjong/demo/body.html',
 	css = 'src/mahjong/css/mahjong.css',
 	wikitext = { template = 'src/mahjong/demo/article.template.wikitext', out = 'src/mahjong/wiki/Mahjong_viewer_demo.wikitext' },
-	files = { 'src/common/css/board-common.css', 'src/mahjong/css/mahjong.css' },
+	files = { 'src/common/css/board-common.css', 'src/mahjong/css/mahjong.css', 'src/mahjong/js/mahjong-play.js' },
+	scripts = { 'src/mahjong/js/mahjong-play.js' },
 
 	boards = {
 		example = { 'log', 'align', {

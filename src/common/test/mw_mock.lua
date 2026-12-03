@@ -45,6 +45,27 @@ do
 	end
 end
 
+-- mw.text.jsonEncode, as Scribunto's for what the modules write: a table with keys 1..n is an array (an empty one too),
+-- any other an object (keys sorted); strings, numbers and booleans.
+do
+	local function enc( v )
+		local t = type( v )
+		if t == 'string' then return '"' .. v:gsub( '[%c"\\]', function( c ) return string.format( '\\u%04x', c:byte() ) end ) .. '"' end
+		if t == 'number' or t == 'boolean' then return tostring( v ) end
+		local n, keys = 0, {}
+		for k in pairs( v ) do n = n + 1; keys[ #keys + 1 ] = k end
+		local out = {}
+		if n == #v then
+			for i = 1, n do out[ i ] = enc( v[ i ] ) end
+			return '[' .. table.concat( out, ',' ) .. ']'
+		end
+		table.sort( keys, function( a, b ) return tostring( a ) < tostring( b ) end )
+		for _, k in ipairs( keys ) do out[ #out + 1 ] = enc( tostring( k ) ) .. ':' .. enc( v[ k ] ) end
+		return '{' .. table.concat( out, ',' ) .. '}'
+	end
+	function mw.text.jsonEncode( v ) return enc( v ) end
+end
+
 -- mw.text.jsonDecode, as Scribunto's for what the modules read: objects and arrays (1-based) become tables,
 -- null becomes nil; an error on text that is not JSON.
 do
