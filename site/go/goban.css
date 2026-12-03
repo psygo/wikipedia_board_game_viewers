@@ -411,6 +411,7 @@
 	height: calc( 2 * round( 0.18em - 0.5px, 1px ) + 1px );
 	margin: calc( round( down, 0.5em, 1px ) - round( 0.18em - 0.5px, 1px ) );
 	border: 1px solid;
+	border-width: round( up, 0.045em, 1px );
 	border-radius: 50%;
 	color: #161616;
 }
