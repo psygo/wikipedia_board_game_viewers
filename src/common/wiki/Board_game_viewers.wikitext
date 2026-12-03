@@ -2,23 +2,117 @@ Board game viewers for Wikipedia: Lua modules (Scribunto) and TemplateStyles tha
 
 == The viewers ==
 {| class="wikitable"
-! Game !! Record !! Module !! Documentation !! Template !! Demo
+! Game !! Record !! Pages
 |-
-| Go || SGF || [[Module:GobanViewer]] (with [[Module:SGF]]) || [[Module:GobanViewer/doc]] || {{tl|Goban viewer}} || [[User:Fanaro009/Goban viewer demo]]
+| Go || SGF || [[Module:GobanViewer|module]] · [[Module:SGF|SGF parser]] · [[Module:GobanViewer/doc|doc]] · {{tl|Goban viewer}} · [[User:Fanaro009/Goban viewer demo|demo]]
 |-
-| Chess || PGN, FEN || [[Module:ChessViewer]] || [[Module:ChessViewer/doc]] || {{tl|Chess game viewer}} || [[User:Fanaro009/Chess game viewer demo]]
+| Chess || PGN, FEN || [[Module:ChessViewer|module]] · [[Module:ChessViewer/doc|doc]] · {{tl|Chess game viewer}} · [[User:Fanaro009/Chess game viewer demo|demo]]
 |-
-| Shogi || USI, SFEN || [[Module:ShogiViewer]] || [[Module:ShogiViewer/doc]] || {{tl|Shogi viewer}} || [[User:Fanaro009/Shogi viewer demo]]
+| Shogi || USI, SFEN || [[Module:ShogiViewer|module]] · [[Module:ShogiViewer/doc|doc]] · {{tl|Shogi viewer}} · [[User:Fanaro009/Shogi viewer demo|demo]]
 |-
-| Xiangqi || ICCS moves, FEN || [[Module:XiangqiViewer]] || [[Module:XiangqiViewer/doc]] || {{tl|Xiangqi viewer}} || [[User:Fanaro009/Xiangqi viewer demo]]
+| Xiangqi || ICCS moves, FEN || [[Module:XiangqiViewer|module]] · [[Module:XiangqiViewer/doc|doc]] · {{tl|Xiangqi viewer}} · [[User:Fanaro009/Xiangqi viewer demo|demo]]
 |-
-| Janggi || ICCS moves, FEN || [[Module:JanggiViewer]] || [[Module:JanggiViewer/doc]] || {{tl|Janggi viewer}} || [[User:Fanaro009/Janggi viewer demo]]
+| Janggi || ICCS moves, FEN || [[Module:JanggiViewer|module]] · [[Module:JanggiViewer/doc|doc]] · {{tl|Janggi viewer}} · [[User:Fanaro009/Janggi viewer demo|demo]]
 |-
-| Checkers || PDN, FEN || [[Module:CheckersViewer]] || [[Module:CheckersViewer/doc]] || {{tl|Checkers viewer}} || [[User:Fanaro009/Checkers viewer demo]]
+| Checkers || PDN, FEN || [[Module:CheckersViewer|module]] · [[Module:CheckersViewer/doc|doc]] · {{tl|Checkers viewer}} · [[User:Fanaro009/Checkers viewer demo|demo]]
 |-
-| Backgammon || turns with dice, positions || [[Module:BackgammonViewer]] || [[Module:BackgammonViewer/doc]] || {{tl|Backgammon viewer}} || [[User:Fanaro009/Backgammon viewer demo]]
+| Backgammon || turns with dice, positions || [[Module:BackgammonViewer|module]] · [[Module:BackgammonViewer/doc|doc]] · {{tl|Backgammon viewer}} · [[User:Fanaro009/Backgammon viewer demo|demo]]
 |}
 Chess, shogi, xiangqi, janggi, checkers and backgammon share [[Module:BoardCommon]] ([[Module:BoardCommon/doc|documentation]], stylesheet [[Module:BoardCommon/styles.css]]): the arguments, the title and players above the board, the buttons and the stepping, and the box around the board. Go has its own copy of the same ideas. ({{tl|Chess viewer}} belongs to another module; the template for [[Module:ChessViewer]] is {{tl|Chess game viewer}}.)
+
+== One example of each ==
+Each board below is the live output of the viewer, made by the call above it. Use the buttons to step through the game.
+
+=== Go ===
+A 9×9 game, written as SGF.
+<syntaxhighlight lang="wikitext">
+{{Goban viewer
+|sgf=<nowiki>(;GM[1]SZ[9]KM[5.5]PB[Black]PW[White];B[ee];W[ce];B[ec];W[gc];B[cg];W[gg])</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Goban viewer
+|sgf=<nowiki>(;GM[1]SZ[9]KM[5.5]PB[Black]PW[White];B[ee];W[ce];B[ec];W[gc];B[cg];W[gg])</nowiki>
+|width=26em
+}}
+
+=== Chess ===
+The Ruy Lopez, written as PGN.
+<syntaxhighlight lang="wikitext">
+{{Chess game viewer
+|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Chess game viewer
+|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
+|width=26em
+}}
+
+=== Shogi ===
+A bishop exchange, written as USI: the captured bishops go to the hands.
+<syntaxhighlight lang="wikitext">
+{{Shogi viewer
+|usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Shogi viewer
+|usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
+|width=26em
+}}
+
+=== Xiangqi ===
+A central cannon opening, with the moves in ICCS.
+<syntaxhighlight lang="wikitext">
+{{Xiangqi viewer
+|iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Xiangqi viewer
+|iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
+|width=26em
+}}
+
+=== Janggi ===
+An opening, with the same coordinates as xiangqi.
+<syntaxhighlight lang="wikitext">
+{{Janggi viewer
+|moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Janggi viewer
+|moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
+|width=26em
+}}
+
+=== Checkers ===
+English draughts, written as PDN.
+<syntaxhighlight lang="wikitext">
+{{Checkers viewer
+|pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Checkers viewer
+|pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
+|width=26em
+}}
+
+=== Backgammon ===
+Two turns, a checker at a time: the dice and then the moves.
+<syntaxhighlight lang="wikitext">
+{{Backgammon viewer
+|moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
+|width=26em
+}}
+</syntaxhighlight>
+{{Backgammon viewer
+|moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
+|width=26em
+}}
 
 == Optional scripts ==
 Without any script a viewer shows its first position and steps with the buttons. Two scripts add to it; each is a gadget or a user script (<code>mw.loader.load</code> from <code>common.js</code>):
