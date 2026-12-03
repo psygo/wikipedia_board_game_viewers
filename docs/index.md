@@ -192,6 +192,7 @@ is listed on this page.
     <tr><td><a href="../src/common/css/board-common.css"><code>src/common/css/board-common.css</code></a></td><td>Module:BoardCommon/styles.css: the buttons, the rows under the board, the header, the dots.</td></tr>
     <tr><td><a href="../src/common/demo/article.shell.html"><code>src/common/demo/article.shell.html</code></a></td><td>The page around each demo article. Generated pages are made from it.</td></tr>
     <tr><td><a href="../src/common/demo/index.shell.html"><code>src/common/demo/index.shell.html</code></a></td><td>The front page of the demo site, a list of links to each game.</td></tr>
+    <tr><td><a href="../src/common/js/board-animate.js"><code>src/common/js/board-animate.js</code></a></td><td>Optional gadget: the pieces of the six games slide to their new squares, forward and back.</td></tr>
     <tr><td><a href="../src/common/js/board-keys.js"><code>src/common/js/board-keys.js</code></a></td><td>Optional gadget: the arrow keys for the six games built on Module:BoardCommon.</td></tr>
     <tr><td><a href="../src/common/js/collapsible-shim.js"><code>src/common/js/collapsible-shim.js</code></a></td><td>Demo only: stands in for MediaWiki's collapsible module.</td></tr>
     <tr><td><a href="../src/common/js/theme-toggle.js"><code>src/common/js/theme-toggle.js</code></a></td><td>Demo only: the light / dark switch.</td></tr>
@@ -199,6 +200,7 @@ is listed on this page.
     <tr><td><a href="../src/common/lua/Module_BoardCommon.lua"><code>src/common/lua/Module_BoardCommon.lua</code></a></td><td>Module:BoardCommon: what chess, shogi, xiangqi, janggi, checkers and backgammon share: arguments, header, stepping, box.</td></tr>
     <tr><td><a href="../src/common/test/harness.lua"><code>src/common/test/harness.lua</code></a></td><td>Test helpers, and a simulator of the collapsible elements (click a button, see what is shown).</td></tr>
     <tr><td><a href="../src/common/test/mw_mock.lua"><code>src/common/test/mw_mock.lua</code></a></td><td>A small mock of the mw library, for running modules under luajit.</td></tr>
+    <tr><td><a href="../src/common/wiki/Board_game_viewers.wikitext"><code>src/common/wiki/Board_game_viewers.wikitext</code></a></td><td>User:Fanaro009/Board game viewers: the page that documents all the viewers: modules, docs, templates, demos and scripts.</td></tr>
     <tr><td><a href="../src/common/wiki/Module_BoardCommon__doc.wikitext"><code>src/common/wiki/Module_BoardCommon__doc.wikitext</code></a></td><td>Module:BoardCommon/doc.</td></tr>
   </tbody>
 </table>

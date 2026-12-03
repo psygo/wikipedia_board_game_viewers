@@ -1,0 +1,30 @@
+Board game viewers for Wikipedia: Lua modules (Scribunto) and TemplateStyles that draw a game record as a board that steps through the game, or as a fixed diagram. No image, no SVG and no JavaScript of their own: the buttons are MediaWiki's collapsible elements. Source and design notes: [https://github.com/psygo/wikipedia_goban github.com/psygo/wikipedia_goban].
+
+== The viewers ==
+{| class="wikitable"
+! Game !! Record !! Module !! Documentation !! Template !! Demo
+|-
+| Go || SGF || [[Module:GobanViewer]] (with [[Module:SGF]]) || [[Module:GobanViewer/doc]] || {{tl|Goban viewer}} || [[User:Fanaro009/Goban viewer demo]]
+|-
+| Chess || PGN, FEN || [[Module:ChessViewer]] || [[Module:ChessViewer/doc]] || {{tl|Chess game viewer}} || [[User:Fanaro009/Chess game viewer demo]]
+|-
+| Shogi || USI, SFEN || [[Module:ShogiViewer]] || [[Module:ShogiViewer/doc]] || {{tl|Shogi viewer}} || [[User:Fanaro009/Shogi viewer demo]]
+|-
+| Xiangqi || ICCS moves, FEN || [[Module:XiangqiViewer]] || [[Module:XiangqiViewer/doc]] || {{tl|Xiangqi viewer}} || [[User:Fanaro009/Xiangqi viewer demo]]
+|-
+| Janggi || ICCS moves, FEN || [[Module:JanggiViewer]] || [[Module:JanggiViewer/doc]] || {{tl|Janggi viewer}} || [[User:Fanaro009/Janggi viewer demo]]
+|-
+| Checkers || PDN, FEN || [[Module:CheckersViewer]] || [[Module:CheckersViewer/doc]] || {{tl|Checkers viewer}} || [[User:Fanaro009/Checkers viewer demo]]
+|-
+| Backgammon || turns with dice, positions || [[Module:BackgammonViewer]] || [[Module:BackgammonViewer/doc]] || {{tl|Backgammon viewer}} || [[User:Fanaro009/Backgammon viewer demo]]
+|}
+Chess, shogi, xiangqi, janggi, checkers and backgammon share [[Module:BoardCommon]] ([[Module:BoardCommon/doc|documentation]], stylesheet [[Module:BoardCommon/styles.css]]): the arguments, the title and players above the board, the buttons and the stepping, and the box around the board. Go has its own copy of the same ideas. ({{tl|Chess viewer}} belongs to another module; the template for [[Module:ChessViewer]] is {{tl|Chess game viewer}}.)
+
+== Optional scripts ==
+Without any script a viewer shows its first position and steps with the buttons. Two scripts add to it; each is a gadget or a user script (<code>mw.loader.load</code> from <code>common.js</code>):
+* the arrow keys: [[User:Fanaro009/GobanViewer.js]] for Go, [[User:Fanaro009/BoardKeys.js]] for the others. Once a button has been clicked, ← and → step, and Shift with them moves ten.
+* the animation: [[User:Fanaro009/BoardAnimate.js]], for every game but Go. A piece that moves slides to its new square, forward and back; nothing moves for readers who prefer reduced motion.
+
+== Notes ==
+* A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.
+* Every viewer's size is set by <code>width</code>, and it floats with <code>align</code>; under 960&nbsp;px wide it takes the column.

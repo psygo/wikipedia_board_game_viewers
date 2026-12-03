@@ -6,7 +6,7 @@
 --   luajit tools/publish_wiki.lua              compare each page with its file
 --   luajit tools/publish_wiki.lua --save       log in, save the pages that differ, log out
 -- and with either:
---   --keys    the arrow keys too: User:NAME/GobanViewer.js, and the line in User:NAME/common.js that loads it
+--   --keys    the optional scripts too (arrow keys, piece animation): User:NAME/*.js, and the lines in User:NAME/common.js that load them
 --   --force   save a page even when someone else made its last edit (check that edit first)
 --
 -- The login is a bot password (Special:BotPasswords) with the grants "Edit existing pages" and "Create,
@@ -42,6 +42,7 @@ local PAGES = {
 	{ 'Module:BoardCommon/styles.css', 'src/common/css/board-common.css' },
 	{ 'Module:BoardCommon', 'src/common/lua/Module_BoardCommon.lua' },
 	{ 'Module:BoardCommon/doc', 'src/common/wiki/Module_BoardCommon__doc.wikitext' },
+	{ 'User:%s/Board game viewers', 'src/common/wiki/Board_game_viewers.wikitext' },
 	{ 'Module:ChessViewer/styles.css', 'src/chess/css/chess.css' },
 	{ 'Module:ChessViewer', 'src/chess/lua/Module_ChessViewer.lua' },
 	{ 'Module:ChessViewer/doc', 'src/chess/wiki/Module_ChessViewer__doc.wikitext' },
@@ -73,7 +74,13 @@ local PAGES = {
 	{ 'Template:Backgammon viewer', 'src/backgammon/wiki/Backgammon_viewer.wikitext' },
 	{ 'User:%s/Backgammon viewer demo', 'src/backgammon/wiki/Backgammon_viewer_demo.wikitext' },
 }
-local KEYS = { 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' }
+-- the optional scripts, as user scripts loaded from common.js: the arrow keys of the Go viewer and of the
+-- others, and the animation of the pieces of the others
+local KEYS = {
+	{ 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' },
+	{ 'User:%s/BoardKeys.js', 'src/common/js/board-keys.js' },
+	{ 'User:%s/BoardAnimate.js', 'src/common/js/board-animate.js' },
+}
 local COMMON = 'User:%s/common.js'
 local LOADER = "mw.loader.load( '/w/index.php?title=%s&action=raw&ctype=text/javascript' );"
 
@@ -121,8 +128,8 @@ if opts.keys then
 		print( '--keys: set up the login first (see the top of this file)' )
 		os.exit( 2 )
 	end
-	add( KEYS[ 1 ], KEYS[ 2 ] )
-	common = { title = COMMON:format( who ), line = LOADER:format( KEYS[ 1 ]:format( who ) ) }
+	for _, k in ipairs( KEYS ) do add( k[ 1 ], k[ 2 ] ) end
+	common = { title = COMMON:format( who ) }
 end
 
 os.execute( 'mkdir -p ' .. DIR .. '/live' )
@@ -176,9 +183,15 @@ for _, p in ipairs( list ) do
 end
 if common then
 	local l = live[ common.title ]
-	common.needed = not ( l and l.text:find( KEYS[ 1 ]:format( who ), 1, true ) )
+	common.missing = {}
+	for _, k in ipairs( KEYS ) do
+		if not ( l and l.text:find( k[ 1 ]:format( who ), 1, true ) ) then
+			common.missing[ #common.missing + 1 ] = LOADER:format( k[ 1 ]:format( who ) )
+		end
+	end
+	common.needed = #common.missing > 0
 	common.exists = l and true
-	print( string.format( '%-34s %s', common.title, common.needed and 'no line loading the arrow keys: to add' or 'loads the arrow keys' ) )
+	print( string.format( '%-34s %s', common.title, common.needed and ( #common.missing .. ' scripts not loaded: to add' ) or 'loads the scripts' ) )
 end
 
 local count = #todo + ( common and common.needed and 1 or 0 )
@@ -253,9 +266,9 @@ local ok, err = pcall( function()
 			string.format( 'saved: %s/w/index.php?diff=%d', WIKI, e.newrevid ) ) )
 	end
 	if common and common.needed then
-		write( DIR .. '/loader.js', ( common.exists and '\n' or '' ) .. common.line .. '\n' )
+		write( DIR .. '/loader.js', ( common.exists and '\n' or '' ) .. table.concat( common.missing, '\n' ) .. '\n' )
 		local e = call( { 'action=edit', 'format=json', 'formatversion=2', 'title=' .. common.title,
-			'appendtext@' .. DIR .. '/loader.js', 'summary=Load the arrow keys of Module:GobanViewer',
+			'appendtext@' .. DIR .. '/loader.js', 'summary=Load the optional scripts of the board game viewers',
 			'assertuser=' .. user, 'token=' .. csrf } ).edit
 		print( string.format( '%-34s %s', common.title, 'line added: ' .. WIKI .. '/w/index.php?diff=' .. tostring( e.newrevid ) ) )
 	end

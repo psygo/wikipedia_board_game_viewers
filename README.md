@@ -2,7 +2,7 @@
 
 > See it live on [psygo.github.io/wikipedia_goban](https://psygo.github.io/wikipedia_goban/)
 
-Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Seven games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers and backgammon. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
+Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Seven games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers and backgammon. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and optional gadgets add the arrow keys and, for every game but Go, a slide of the pieces when they move. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
 
 <table>
   <thead>
