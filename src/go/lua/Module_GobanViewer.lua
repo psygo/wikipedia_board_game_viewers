@@ -320,10 +320,11 @@ local function geometry( cols, rows, rg, coords )
 	g.wood = g.w + ( g.cut.l and CUT or PAD ) + ( g.cut.r and CUT or PAD )
 	-- One tile, as the custom property --t of the viewer, which is a size container: so many cqw that
 	-- the wood fills the viewer's width, rounded down to whole pixels, so that every line, star point
-	-- and stone falls on the same pixels. The board and the marks drawn from the captions take it as
+	-- and stone falls on the same pixels, and an odd number of them, so that the middle of a line is the
+	-- middle of its tile and the grid is centred in the wood (with an even tile it is half a pixel off). The board and the marks drawn from the captions take it as
 	-- their font size. Inline, because TemplateStyles rejects container-type, cqw, custom properties
 	-- and var() in font-size (the wikitext sanitizer, which checks style attributes, allows them).
-	g.size = 'container-type:inline-size;--t:round(down,' .. num( math.floor( 1e6 / g.wood ) / 1e4 ) .. 'cqw,1px)'
+	g.size = 'container-type:inline-size;--t:calc(2*round(down,(' .. num( math.floor( 1e6 / g.wood ) / 1e4 ) .. 'cqw - 1px)/2,1px) + 1px)'
 	g.font = 'font-size:var(--t)'
 	function g.x( c ) return g.m + c - g.c0 end
 	function g.y( r ) return r - g.r0 end
