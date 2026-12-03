@@ -52,8 +52,6 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-backgammon-dark.png">
       <img alt="A backgammon game: an opening with a hit and a double" src="docs/screenshot-backgammon-light.png" width="200">
     </picture></td>
-  </tr>
-  <tr>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-mahjong-dark.png">
       <img alt="A riichi mahjong round at step 40: the four hands face up, the discards in front of each, the dora indicator at the top" src="docs/screenshot-mahjong-light.png" width="200">
