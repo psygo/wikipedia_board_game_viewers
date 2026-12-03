@@ -204,7 +204,7 @@ local function replay( start, moves )
 	local st = start
 	for _, m in ipairs( moves ) do
 		local nxt, a, b = applyMove( st, m )
-		if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, esc( m ), a ) ) end
+		if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, m, a ) ) end
 		local ply = #states
 		local mark = st.turn == 'c' and '.' or '…'
 		states[ #states + 1 ] = { pos = nxt, from = a, to = b, text = ( math.floor( ply / 2 ) + 1 ) .. mark .. ' ' .. ( a and esc( m ) or MSG.pass ) }

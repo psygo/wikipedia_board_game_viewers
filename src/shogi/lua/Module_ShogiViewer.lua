@@ -259,7 +259,7 @@ local function replay( start, moves )
 	local st = start
 	for _, m in ipairs( moves ) do
 		local nxt, a, b, captured = applyMove( st, m )
-		if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, esc( m ), a ) ) end
+		if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, m, a ) ) end
 		states[ #states + 1 ] = { pos = nxt, from = a, to = b, captured = captured,
 			text = #states + 1 .. '. ' .. ( st.turn == 'b' and SENTE or GOTE ) .. ' ' .. esc( m ) }
 		st = nxt

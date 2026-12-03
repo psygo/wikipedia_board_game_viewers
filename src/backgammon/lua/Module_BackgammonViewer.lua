@@ -78,20 +78,20 @@ local function parsePosition( text )
 		for w in part:gmatch( '%S+' ) do words[ #words + 1 ] = w end
 		if #words > 0 then
 			local side = words[ 1 ]:lower():match( '^([wb])' )
-			if not side or not words[ 1 ]:lower():match( '^[wb]%a*$' ) then return nil, 'position: "' .. esc( words[ 1 ] ):sub( 1, 20 ) .. '" is not a side (W or B)' end
+			if not side or not words[ 1 ]:lower():match( '^[wb]%a*$' ) then return nil, 'position: "' .. words[ 1 ]:sub( 1, 20 ) .. '" is not a side (W or B)' end
 			if seen[ side ] then return nil, 'position: ' .. side:upper() .. ' twice' end
 			seen[ side ] = true
 			local total = 0
 			for k = 2, #words do
 				local where, n = words[ k ]:lower():match( '^(%w+):(%d+)$' )
 				n = tonumber( n )
-				if not where or n > 15 then return nil, 'position: "' .. esc( words[ k ] ):sub( 1, 20 ) .. '" is not point:count' end
+				if not where or n > 15 then return nil, 'position: "' .. words[ k ]:sub( 1, 20 ) .. '" is not point:count' end
 				total = total + n
 				if where == 'bar' then st.bar[ side ] = st.bar[ side ] + n
 				elseif where == 'off' then st.off[ side ] = st.off[ side ] + n
 				else
 					local p = tonumber( where )
-					if not p or p < 1 or p > 24 then return nil, 'position: "' .. esc( words[ k ] ):sub( 1, 20 ) .. '" is not a point' end
+					if not p or p < 1 or p > 24 then return nil, 'position: "' .. words[ k ]:sub( 1, 20 ) .. '" is not a point' end
 					local a = absolute( side, p )
 					local v = side == 'w' and n or -n
 					if st.pts[ a ] ~= 0 and ( st.pts[ a ] > 0 ) ~= ( v > 0 ) then return nil, 'position: both sides on one point' end
@@ -206,7 +206,7 @@ local function parseTurns( text )
 			if cube then
 				events[ #events + 1 ] = cube
 			elseif #events > 0 then
-				return nil, nil, 'unexpected "' .. esc( word ):sub( 1, 20 ) .. '" after the cube ' .. where
+				return nil, nil, 'unexpected "' .. word:sub( 1, 20 ) .. '" after the cube ' .. where
 			else
 				moves[ #moves + 1 ] = word
 			end
@@ -217,7 +217,7 @@ local function parseTurns( text )
 	local moves0, pending, err = words( lead, 'before the first turn' )
 	if err then return nil, err end
 	if #marks == 0 and #moves0 > 0 then return nil, 'no turn like "31: 8/5 6/5" found' end
-	if #moves0 > 0 then return nil, 'unexpected "' .. esc( moves0[ 1 ]:sub( 1, 30 ) ) .. '" before the first turn' end
+	if #moves0 > 0 then return nil, 'unexpected "' .. moves0[ 1 ]:sub( 1, 30 ) .. '" before the first turn' end
 	for i, m in ipairs( marks ) do
 		local body = text:sub( m.e + 1, marks[ i + 1 ] and marks[ i + 1 ].s - 1 or #text )
 		local moves, events, err2 = words( body, 'in turn ' .. i )
@@ -236,10 +236,10 @@ local function parseTurns( text )
 				for part in ( w .. '/' ):gmatch( '([^/]*)/' ) do
 					local lower = part:lower()
 					local v = lower == 'bar' and 25 or ( lower == 'off' and 0 ) or ( part:match( '^%d+$' ) and tonumber( part ) )
-					if not v then return nil, 'turn ' .. #turns + 1 .. ': "' .. esc( word ):sub( 1, 20 ) .. '" is not a move like 8/5' end
+					if not v then return nil, 'turn ' .. #turns + 1 .. ': "' .. word:sub( 1, 20 ) .. '" is not a move like 8/5' end
 					pts[ #pts + 1 ] = v
 				end
-				if #pts < 2 then return nil, 'turn ' .. #turns + 1 .. ': "' .. esc( word ):sub( 1, 20 ) .. '" is not a move like 8/5' end
+				if #pts < 2 then return nil, 'turn ' .. #turns + 1 .. ': "' .. word:sub( 1, 20 ) .. '" is not a move like 8/5' end
 				for _ = 1, count do
 					for k = 1, #pts - 1 do
 						turn.steps[ #turn.steps + 1 ] = { pts[ k ], pts[ k + 1 ], k == #pts - 1 and hit or nil }
@@ -310,7 +310,7 @@ local function replay( start, turns, first )
 			local m = #t.steps
 			for j, s in ipairs( t.steps ) do
 				local nxt, rest, hit = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
-				if not nxt then fail( string.format( 'turn %d (%s): %s', i, esc( t.text:sub( 1, 40 ) ), rest ) ) end
+				if not nxt then fail( string.format( 'turn %d (%s): %s', i, t.text:sub( 1, 40 ), rest ) ) end
 				st, dice = nxt, rest
 				local touched = {}
 				for _, p in ipairs( { s[ 1 ], s[ 2 ] } ) do
@@ -363,7 +363,7 @@ local function build( args )
 		local okValue = v and ( { [ 1 ] = true, [ 2 ] = true, [ 4 ] = true, [ 8 ] = true, [ 16 ] = true, [ 32 ] = true, [ 64 ] = true } )[ v ]
 		who = who or ''
 		local owner = who:match( '^w' ) and 'w' or ( who:match( '^b' ) and 'b' ) or nil
-		if not okValue or ( who ~= '' and not owner ) then fail( 'cube=' .. esc( cubeArg ):sub( 1, 20 ) .. ': 1, 2, 4 ... 64, then white or black if the cube is on a side' ) end
+		if not okValue or ( who ~= '' and not owner ) then fail( 'cube=' .. cubeArg:sub( 1, 20 ) .. ': 1, 2, 4 ... 64, then white or black if the cube is on a side' ) end
 		start.cube = { value = v, owner = owner }
 	end
 	local first = ( trim( args.turn ) or 'white' ):lower():match( '^b' ) and 'b' or 'w'

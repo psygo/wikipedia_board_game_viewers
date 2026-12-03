@@ -367,7 +367,7 @@ local function replay( start, tokens )
 			s.comment = s.comment and ( s.comment .. '\n' .. t.comment ) or t.comment
 		else
 			local m, why = readSAN( st, t.move )
-			if not m then fail( string.format( 'move %d (%s): %s', #states + 1, esc( t.move ), why ) ) end
+			if not m then fail( string.format( 'move %d (%s): %s', #states + 1, t.move, why ) ) end
 			local nxt = make( st, m )
 			local suffix = ''
 			if inCheck( nxt, nxt.turn ) then suffix = #legalMoves( nxt ) == 0 and '#' or '+' end

@@ -209,7 +209,7 @@ local function replay( start, tokens )
 			s.comment = s.comment and ( s.comment .. '\n' .. t.comment ) or t.comment
 		else
 			local nxt, at, from = applyMove( st, t.move )
-			if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, esc( t.move ), at ) ) end
+			if not nxt then fail( string.format( 'move %d (%s): %s', #states + 1, t.move, at ) ) end
 			local ply = #states
 			local number = math.floor( ply / 2 ) + 1
 			local mark = st.turn == 'b' and '.' or '\226\128\166'
