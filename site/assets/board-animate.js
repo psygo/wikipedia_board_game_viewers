@@ -19,7 +19,7 @@
  */
 ( function () {
 	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
-	var DURATION = 220; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
+	var DURATION = 500; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
