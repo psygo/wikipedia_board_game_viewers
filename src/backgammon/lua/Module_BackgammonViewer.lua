@@ -35,7 +35,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 2.4em per point.
 --   align     none (default), left, right or center.
 --   jump      how many checker moves « and » skip, default 10; no: no « ».
---   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 220 ms.
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
 --   info      yes/no: the lines above the board, default yes.
 --   title, white, black, date, result   wikitext for the lines above the board (a list of turns has none).
 --   caption   wikitext under the board.

@@ -193,6 +193,7 @@ is listed on this page.
     <tr><td><a href="../src/common/demo/article.shell.html"><code>src/common/demo/article.shell.html</code></a></td><td>The page around each demo article. Generated pages are made from it.</td></tr>
     <tr><td><a href="../src/common/demo/index.shell.html"><code>src/common/demo/index.shell.html</code></a></td><td>The front page of the demo site, a list of links to each game.</td></tr>
     <tr><td><a href="../src/common/js/board-animate.js"><code>src/common/js/board-animate.js</code></a></td><td>Optional gadget: the pieces of the six games slide to their new squares, forward and back.</td></tr>
+    <tr><td><a href="../src/common/js/board-drag.js"><code>src/common/js/board-drag.js</code></a></td><td>Optional gadget: pick up the pieces of the six games and drop them elsewhere, a sandbox with no rules.</td></tr>
     <tr><td><a href="../src/common/js/board-keys.js"><code>src/common/js/board-keys.js</code></a></td><td>Optional gadget: the arrow keys for the six games built on Module:BoardCommon.</td></tr>
     <tr><td><a href="../src/common/js/collapsible-shim.js"><code>src/common/js/collapsible-shim.js</code></a></td><td>Demo only: stands in for MediaWiki's collapsible module.</td></tr>
     <tr><td><a href="../src/common/js/theme-toggle.js"><code>src/common/js/theme-toggle.js</code></a></td><td>Demo only: the light / dark switch.</td></tr>

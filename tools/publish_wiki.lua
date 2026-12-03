@@ -80,6 +80,7 @@ local KEYS = {
 	{ 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' },
 	{ 'User:%s/BoardKeys.js', 'src/common/js/board-keys.js' },
 	{ 'User:%s/BoardAnimate.js', 'src/common/js/board-animate.js' },
+	{ 'User:%s/BoardDrag.js', 'src/common/js/board-drag.js' },
 }
 local COMMON = 'User:%s/common.js'
 local LOADER = "mw.loader.load( '/w/index.php?title=%s&action=raw&ctype=text/javascript' );"
