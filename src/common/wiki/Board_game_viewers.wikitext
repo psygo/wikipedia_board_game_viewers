@@ -24,16 +24,16 @@ Chess, shogi, xiangqi, janggi, checkers and backgammon share [[Module:BoardCommo
 Each board below is the live output of the viewer, made by the call above it. Use the buttons to step through the game.
 
 === Go ===
-A 9×9 game, written as SGF.
+A 19×19 game, written as SGF.
 <syntaxhighlight lang="wikitext">
 {{Goban viewer
-|sgf=<nowiki>(;GM[1]SZ[9]KM[5.5]PB[Black]PW[White];B[ee];W[ce];B[ec];W[gc];B[cg];W[gg])</nowiki>
-|width=26em
+|sgf=<nowiki>(;GM[1]SZ[19]KM[5.5]PB[Black]PW[White];B[pd];W[dp];B[pp];W[dd];B[qf];W[nc];B[jj];W[jd])</nowiki>
+|width=48em
 }}
 </syntaxhighlight>
 {{Goban viewer
-|sgf=<nowiki>(;GM[1]SZ[9]KM[5.5]PB[Black]PW[White];B[ee];W[ce];B[ec];W[gc];B[cg];W[gg])</nowiki>
-|width=26em
+|sgf=<nowiki>(;GM[1]SZ[19]KM[5.5]PB[Black]PW[White];B[pd];W[dp];B[pp];W[dd];B[qf];W[nc];B[jj];W[jd])</nowiki>
+|width=48em
 }}
 
 === Chess ===
@@ -54,12 +54,12 @@ A bishop exchange, written as USI: the captured bishops go to the hands.
 <syntaxhighlight lang="wikitext">
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
-|width=26em
+|width=40em
 }}
 </syntaxhighlight>
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
-|width=26em
+|width=40em
 }}
 
 === Xiangqi ===

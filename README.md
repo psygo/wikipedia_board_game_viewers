@@ -19,38 +19,37 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
   </tbody>
 </table>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img alt="A 19×19 Go board in the reader's theme: the 7th Kisei title, game 7, at move 60 of 268, with previous, next and move-number buttons under it" src="docs/screenshot-light.png" width="350">
-</picture>
-
 <table>
   <tr>
     <td align="center"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img alt="A 19×19 Go board in the reader's theme: the 7th Kisei title, game 7, at move 60 of 268, with previous, next and move-number buttons under it" src="docs/screenshot-light.png" width="200">
+</picture></td>
+    <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-chess-dark.png">
-      <img alt="A chess game: the Opera Box game at move 12" src="docs/screenshot-chess-light.png" width="240">
+      <img alt="A chess game: the Opera Box game at move 12" src="docs/screenshot-chess-light.png" width="200">
     </picture></td>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-shogi-dark.png">
-      <img alt="A shogi game: the bishop exchange" src="docs/screenshot-shogi-light.png" width="240">
+      <img alt="A shogi game: the bishop exchange" src="docs/screenshot-shogi-light.png" width="200">
     </picture></td>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-xiangqi-dark.png">
-      <img alt="A xiangqi game: a central cannon opening" src="docs/screenshot-xiangqi-light.png" width="240">
+      <img alt="A xiangqi game: a central cannon opening" src="docs/screenshot-xiangqi-light.png" width="200">
     </picture></td>
   </tr>
   <tr>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-janggi-dark.png">
-      <img alt="A janggi game" src="docs/screenshot-janggi-light.png" width="240">
+      <img alt="A janggi game" src="docs/screenshot-janggi-light.png" width="200">
     </picture></td>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-checkers-dark.png">
-      <img alt="A checkers game" src="docs/screenshot-checkers-light.png" width="240">
+      <img alt="A checkers game" src="docs/screenshot-checkers-light.png" width="200">
     </picture></td>
     <td align="center"><picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-backgammon-dark.png">
-      <img alt="A backgammon game: an opening with a hit and a double" src="docs/screenshot-backgammon-light.png" width="240">
+      <img alt="A backgammon game: an opening with a hit and a double" src="docs/screenshot-backgammon-light.png" width="200">
     </picture></td>
   </tr>
 </table>
