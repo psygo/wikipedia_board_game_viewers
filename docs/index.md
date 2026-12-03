@@ -2,7 +2,7 @@
 
 Every file of the project, by game. The design notes are in [Docs.md](../Docs.md) (how the viewers work and why),
 the overview, the wiki pages and the commands are in [README.md](../README.md), and the working rules of the
-repository are in [CLAUDE.md](../CLAUDE.md). The demos are at [psygo.github.io/wikipedia_board_game_viewers](https://psygo.github.io/wikipedia_board_game_viewers/).
+repository are in [CLAUDE.md](../CLAUDE.md). The demos are at [psygo.github.io/wikipedia_board_game_viewers](https://psygo.github.io/wikipedia_board_game_viewers/). The security and efficiency audits (every 20 commits) are in [docs/audits/](audits/), one file per audit.
 
 Files described as generated are written by `luajit tools/build.lua` from the others: change their sources and
 rebuild, never edit them. `luajit tools/check_docs.lua` checks that every file of `src/`, `tools/` and `.github/`
