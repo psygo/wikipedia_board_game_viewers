@@ -21,7 +21,7 @@
 ( function () {
 	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
 	var STONE = '.gbv-b, .gbv-w'; // the Go viewer's: they do not slide, but they can make a sound
-	var DURATION = 200; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
+	var DURATION = 300; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
@@ -61,7 +61,7 @@
 		};
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
-			{ duration: duration, easing: 'cubic-bezier( 0.4, 0, 0.2, 1 )' }
+			{ duration: duration, easing: 'cubic-bezier( 0.645, 0.045, 0.355, 1 )' }
 		);
 		a.onfinish = done;
 		a.oncancel = done;

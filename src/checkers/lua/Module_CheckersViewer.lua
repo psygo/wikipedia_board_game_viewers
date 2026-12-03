@@ -27,7 +27,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.2em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
---   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 200 ms.
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   comments  yes/no: the record's comments under the board, default yes.

@@ -32,7 +32,7 @@
 --   hands     pieces (default): the pieces in hand drawn in two columns beside the board, White's at the top left and Black's at the
 --             bottom right (the other way round with flip=yes): a place for each kind, faded when there is none and with a count when
 --             there are several; text: written under the board; no: not shown.
---   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 200 ms.
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
