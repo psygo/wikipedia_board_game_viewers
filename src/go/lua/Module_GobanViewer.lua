@@ -38,6 +38,8 @@
 --             both when it stays within 200,000 bytes, else only « », else neither (see Docs.md).
 --             A number given here keeps « » whatever their size.
 --   comments  yes/no: the record's comments (C) under the board, default yes.
+--   play      play=no leaves out what the optional script goban-keys.js needs to let the reader play on from the board
+--             (the size of the board and who plays next).
 --   info      yes/no: the players line above the board, default yes.
 --   title, black, white, date, result   wikitext that replaces what the record says (GN or EV+RO,
 --             PB+BR, PW+WR, DT, RE): e.g. black=[[Honinbo Shusaku]].
@@ -546,6 +548,24 @@ end
 -- the numbers flag (an empty collapsible that the # button toggles; the stylesheet reads its state
 -- with "~") and the # button. The captions take no box of their own (display: contents): their bar
 -- of buttons, status and comment are rows of the frame, ordered around the # button.
+-- Who plays after state s, for the script that lets the reader play: the one the record names (PL), else the other
+-- of the last move, else White after a handicap (Black's stones and no White's), else Black. A caption says it
+-- (data-pl) only where the ring of its last move does not: the script takes the other of the ring's colour.
+local function nextPlayer( game, s )
+	for k = s, 0, -1 do
+		local st = game.states[ k ]
+		if st.toPlay then return st.toPlay end
+		if st.move then return other( st.move.color ) end
+	end
+	local b, w = false, false
+	for _, stone in ipairs( game.stones ) do
+		if stone.born == 0 then
+			if stone.color == 'B' then b = true else w = true end
+		end
+	end
+	return ( b and not w ) and 'W' or 'B'
+end
+
 local function drawInteractive( g, game, s0, opts )
 	local idp = 'mw-customcollapsible-' .. opts.gid .. '-'
 	local tgp = 'mw-customtoggle-' .. opts.gid .. '-'
@@ -631,8 +651,16 @@ local function drawInteractive( g, game, s0, opts )
 
 	local navs = {}
 	for s = 0, last do
-		navs[ #navs + 1 ] = '<div class="gbv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
-			'"><div class="gbv-bar">' .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
+		-- who plays next, where the ring of the last move does not say it (the other of its colour)
+		local pl, st, ring = opts.play and nextPlayer( game, s ), game.states[ s ], nil
+		if st.move and not st.move.pass and g.inside( st.move.c, st.move.r ) then
+			ring = st.move.color
+			for _, k in ipairs( st.marks ) do
+				if k.c == st.move.c and k.r == st.move.r then ring = nil end
+			end
+		end
+		navs[ #navs + 1 ] = '<div class="gbv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s .. '"' ..
+			( pl and ( not ring or pl ~= other( ring ) ) and ( ' data-pl="' .. pl .. '"' ) or '' ) .. '><div class="gbv-bar">' .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
 			( after and after[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
 	end
 	local numbersFlag = '<span class="gbv-flag' .. collapsible( opts.numbers ) .. '" id="' .. idp .. 'num"></span>'
@@ -792,6 +820,7 @@ local function build( args )
 		from = tonumber( trim( args.from ) or '1' ) or 1,
 		comments = hasComments and flag( args.comments, true ),
 		jump = jump,
+		play = flag( args.play, true ),
 	}
 
 	local layers, below, numbersFlag, numbersButton
@@ -813,7 +842,11 @@ local function build( args )
 		'<div class="gbv-frame">',
 		numbersFlag or '',
 		'<div class="', boardClass, '" style="', g.font, '"><div class="gbv-grid" role="img" aria-label="',
-		string.format( MSG.board, cols, rows ), '" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em">',
+		string.format( MSG.board, cols, rows ), '" style="width:', num( g.w ), 'em;height:', num( g.h ), 'em"',
+		-- for the script that lets the reader play: the size of the board, the first point drawn (a part of the
+		-- board can be shown), the coordinates' margin; and on a fixed board who plays next (else on each caption)
+		opts.play and ( ' data-go="' .. cols .. ' ' .. rows .. ' ' .. g.c0 .. ' ' .. g.r0 .. ' ' .. g.m .. '"' ..
+			( interactive and '' or ( ' data-pl="' .. nextPlayer( game, s0 ) .. '"' ) ) ) or '', '>',
 		drawGrid( g ), layers, '</div></div>',
 		interactive and ( numbersButton .. below ) or '',
 		'</div>',

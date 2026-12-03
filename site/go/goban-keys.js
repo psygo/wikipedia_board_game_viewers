@@ -1,7 +1,7 @@
 /*
- * Arrow keys for Module:GobanViewer. Optional: the viewer works without it (clicks, and Tab, Enter and
- * Space on the buttons). On a wiki it is a gadget (MediaWiki:Gadget-GobanViewer.js) or a user script;
- * see README.md.
+ * Arrow keys for Module:GobanViewer, and play from its board. Optional: the viewer works without it (clicks,
+ * and Tab, Enter and Space on the buttons). On a wiki it is a gadget (MediaWiki:Gadget-GobanViewer.js) or a user
+ * script; see README.md. The play is described at the second part of the file.
  *
  * Once a button of a viewer has been clicked, or has the focus, the left and right arrow keys step
  * back and forth: they click the ‹ or › of the caption shown. With Shift they move ten moves: they
@@ -21,6 +21,9 @@
  * ES5, as gadgets are by default.
  */
 ( function () {
+	if ( typeof document === 'undefined' ) {
+		return; // in node, for the tests of the rules below
+	}
 	var KINDS = [ 'first', 'back', 'prev', 'next', 'fwd', 'last' ];
 	var JUMP = 10; // moves for Shift and an arrow, where there is no « or »
 
@@ -109,6 +112,267 @@
 				break;
 			}
 			one.click();
+		}
+	}, true );
+}() );
+
+/*
+ * Play: click a point of the board to play there, from the position shown, with the rules of Go: the stones
+ * left without a liberty are taken, a move that would leave its own stones without one is not allowed
+ * (suicide), nor one that takes back a single stone at once (ko). The turns alternate, a button passes, a faint
+ * stone under the pointer shows where the next one would go, and a button of the viewer, an arrow key or Escape
+ * goes back to the record.
+ *
+ * What it reads from the page, written by Module:GobanViewer: on the grid, data-go="cols rows c0 r0 m" (the
+ * size of the board, the first column and row drawn, a part of the board being possibly shown, and the margin of
+ * the coordinates, at the left); the stones shown, from their left and top (in tiles); who plays next, from the
+ * caption shown: its data-pl, else the other colour of its ring of the last move (on a fixed board, the grid's
+ * data-pl). The stones played are drawn in a layer over the grid, with the viewer's own classes (gbv-b, gbv-w,
+ * gbv-lmb, gbv-lmw), while those of the record are hidden.
+ */
+( function () {
+	// the rules, on a board of cols x rows points (index r * cols + c), each 'B', 'W' or nothing
+	var GO = {
+		neighbours: function ( cols, rows, i ) {
+			var c = i % cols, r = ( i - c ) / cols, out = [];
+			if ( c > 0 ) {
+				out.push( i - 1 );
+			}
+			if ( c < cols - 1 ) {
+				out.push( i + 1 );
+			}
+			if ( r > 0 ) {
+				out.push( i - cols );
+			}
+			if ( r < rows - 1 ) {
+				out.push( i + cols );
+			}
+			return out;
+		},
+		// the stones of the group at i, and its liberties
+		group: function ( b, cols, rows, i ) {
+			var color = b[ i ], stones = [ i ], seen = {}, libs = {}, n = 0, k, j, nb;
+			seen[ i ] = true;
+			for ( k = 0; k < stones.length; k++ ) {
+				nb = GO.neighbours( cols, rows, stones[ k ] );
+				for ( j = 0; j < nb.length; j++ ) {
+					if ( !b[ nb[ j ] ] ) {
+						if ( !libs[ nb[ j ] ] ) {
+							libs[ nb[ j ] ] = true;
+							n++;
+						}
+					} else if ( b[ nb[ j ] ] === color && !seen[ nb[ j ] ] ) {
+						seen[ nb[ j ] ] = true;
+						stones.push( nb[ j ] );
+					}
+				}
+			}
+			return { stones: stones, libs: n };
+		},
+		// a stone of `color` at i: { b, taken (the points taken), ko (the point that cannot be taken back at
+		// once, or -1) }, or null when the move is not allowed
+		play: function ( b, cols, rows, color, i, ko ) {
+			if ( b[ i ] || i === ko ) {
+				return null;
+			}
+			var nb = b.slice(), taken = [], near = GO.neighbours( cols, rows, i ), j, g, mine;
+			nb[ i ] = color;
+			for ( j = 0; j < near.length; j++ ) {
+				if ( nb[ near[ j ] ] && nb[ near[ j ] ] !== color ) {
+					g = GO.group( nb, cols, rows, near[ j ] );
+					if ( !g.libs ) {
+						g.stones.forEach( function ( q ) {
+							nb[ q ] = undefined;
+							taken.push( q );
+						} );
+					}
+				}
+			}
+			mine = GO.group( nb, cols, rows, i );
+			if ( !mine.libs ) {
+				return null;
+			}
+			return { b: nb, taken: taken, ko: taken.length === 1 && mine.stones.length === 1 && mine.libs === 1 ? taken[ 0 ] : -1 };
+		}
+	};
+	if ( typeof module !== 'undefined' && module.exports ) {
+		module.exports = GO;
+	}
+	if ( typeof document === 'undefined' ) {
+		return;
+	}
+
+	var css = document.createElement( 'style' );
+	css.textContent =
+		'.gpl-on .gbv-grid>.gbv-b,.gpl-on .gbv-grid>.gbv-w,.gpl-on .gbv-nav>.gbv-lmb,.gpl-on .gbv-nav>.gbv-lmw,.gpl-on .gbv-nav>.gbv-k{visibility:hidden}' +
+		'.gpl-layer{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}' +
+		'.gbv-grid[data-go]{cursor:pointer}' +
+		'.gpl-ghost{opacity:.45;pointer-events:none}' +
+		'.gpl-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
+		'.gpl-msg button{margin-left:.6em;font:inherit;cursor:pointer}';
+	document.head.appendChild( css );
+
+	var active = [];
+	function name( color ) {
+		return color === 'B' ? 'Black' : 'White';
+	}
+	function el( tag, cls, parent ) {
+		var e = document.createElement( tag );
+		e.className = cls;
+		if ( parent ) {
+			parent.appendChild( e );
+		}
+		return e;
+	}
+	function boardOf( grid ) {
+		if ( grid.__gpl !== undefined ) {
+			return grid.__gpl;
+		}
+		var d = ( grid.getAttribute( 'data-go' ) || '' ).split( ' ' ).map( Number );
+		grid.__gpl = d.length === 5 ? {
+			grid: grid, box: grid.closest( '.gbv' ), frame: grid.closest( '.gbv-frame' ), cols: d[ 0 ], rows: d[ 1 ], c0: d[ 2 ], r0: d[ 3 ], m: d[ 4 ],
+			w: parseFloat( grid.style.width ), h: parseFloat( grid.style.height ), layer: null, ghost: null
+		} : null;
+		return grid.__gpl;
+	}
+	// the position shown by the record, and who plays next
+	function read( S ) {
+		var b = [], nav = S.frame.querySelector( '.gbv-nav:not(.mw-collapsed)' ), turn;
+		Array.prototype.forEach.call( S.grid.querySelectorAll( ':scope > .gbv-b:not(.mw-collapsed), :scope > .gbv-w:not(.mw-collapsed)' ), function ( s ) {
+			var c = parseFloat( s.style.left ) - S.m + S.c0, r = parseFloat( s.style.top ) + S.r0;
+			b[ r * S.cols + c ] = s.classList.contains( 'gbv-b' ) ? 'B' : 'W';
+		} );
+		turn = nav ? nav.getAttribute( 'data-pl' ) || ( nav.querySelector( ':scope > .gbv-lmb' ) ? 'W' : ( nav.querySelector( ':scope > .gbv-lmw' ) ? 'B' : 'B' ) ) :
+			S.grid.getAttribute( 'data-pl' ) || 'B';
+		return { b: b, turn: turn, ko: -1, caps: { B: 0, W: 0 }, last: -1, passes: 0 };
+	}
+	// the point under the pointer, or -1
+	function pointAt( S, e ) {
+		var r = S.grid.getBoundingClientRect(), sz = parseFloat( window.getComputedStyle( S.grid ).fontSize ),
+			x = Math.floor( ( e.clientX - r.left ) / sz ), y = Math.floor( ( e.clientY - r.top ) / sz );
+		if ( x < S.m || x >= S.w || y < 0 || y >= S.h - S.m ) {
+			return -1;
+		}
+		return ( y + S.r0 ) * S.cols + x - S.m + S.c0;
+	}
+	function place( S, node, i ) {
+		var c = i % S.cols, r = ( i - c ) / S.cols;
+		node.style.left = c - S.c0 + S.m + 'em';
+		node.style.top = r - S.r0 + 'em';
+		return node;
+	}
+	function draw( S ) {
+		var st = S.st, i, b;
+		S.layer.textContent = '';
+		for ( i = 0; i < S.cols * S.rows; i++ ) {
+			if ( st.b[ i ] ) {
+				place( S, el( 'span', 'gbv-' + st.b[ i ].toLowerCase(), S.layer ), i );
+			}
+		}
+		if ( st.last >= 0 ) {
+			place( S, el( 'span', 'gbv-lm' + st.b[ st.last ].toLowerCase(), S.layer ), st.last );
+		}
+		S.msg.textContent = name( st.turn ) + ' to play · captures: Black ' + st.caps.B + ', White ' + st.caps.W +
+			( st.passes ? ' · ' + name( st.turn === 'B' ? 'W' : 'B' ) + ' passed' : '' );
+		b = el( 'button', '', S.msg );
+		b.type = 'button';
+		b.textContent = 'Pass';
+		b.onclick = function () {
+			S.st.turn = S.st.turn === 'B' ? 'W' : 'B';
+			S.st.ko = S.st.last = -1;
+			S.st.passes++;
+			draw( S );
+		};
+		b = el( 'button', '', S.msg );
+		b.type = 'button';
+		b.textContent = 'Back to the record';
+		b.onclick = function () {
+			reset( S );
+		};
+	}
+	function start( S ) {
+		S.st = read( S );
+		S.layer = el( 'span', 'gpl-layer', S.grid );
+		S.msg = el( 'div', 'gpl-msg', S.frame );
+		S.msg.setAttribute( 'aria-live', 'polite' );
+		S.box.classList.add( 'gpl-on' );
+		active.push( S );
+	}
+	function reset( S ) {
+		if ( !S.layer ) {
+			return;
+		}
+		S.layer.parentNode.removeChild( S.layer );
+		S.msg.parentNode.removeChild( S.msg );
+		S.layer = S.msg = S.st = null;
+		S.box.classList.remove( 'gpl-on' );
+		active.splice( active.indexOf( S ), 1 );
+	}
+	function resetAll() {
+		active.slice().forEach( reset );
+	}
+	function ghost( S, i ) {
+		var st = S.st || read( S ), ok = i >= 0 && GO.play( st.b, S.cols, S.rows, st.turn, i, st.ko );
+		if ( !ok ) {
+			if ( S.ghost ) {
+				S.ghost.style.display = 'none';
+			}
+			return;
+		}
+		if ( !S.ghost ) {
+			// in a box of its own: not a stone of the grid, which the record's are (read, and hidden in play)
+			S.ghost = el( 'span', '', el( 'span', 'gpl-layer', S.grid ) );
+		}
+		S.ghost.className = 'gbv-' + st.turn.toLowerCase() + ' gpl-ghost';
+		S.ghost.style.display = '';
+		place( S, S.ghost, i );
+	}
+
+	document.addEventListener( 'pointerdown', function ( e ) {
+		var grid = e.button > 0 ? null : e.target.closest && e.target.closest( '.gbv-grid[data-go]' ), S = grid && boardOf( grid ), i, st, res;
+		if ( !S ) {
+			return;
+		}
+		i = pointAt( S, e );
+		st = S.st || read( S );
+		res = i >= 0 && GO.play( st.b, S.cols, S.rows, st.turn, i, st.ko );
+		if ( !res ) {
+			return;
+		}
+		e.preventDefault();
+		if ( !S.layer ) {
+			start( S );
+		}
+		st = S.st;
+		st.caps[ st.turn ] += res.taken.length;
+		st.b = res.b;
+		st.ko = res.ko;
+		st.last = i;
+		st.passes = 0;
+		st.turn = st.turn === 'B' ? 'W' : 'B';
+		draw( S );
+		ghost( S, -1 );
+	} );
+	var hovered = null;
+	document.addEventListener( 'pointermove', function ( e ) {
+		var grid = e.target.closest && e.target.closest( '.gbv-grid[data-go]' ), S = grid && boardOf( grid );
+		if ( hovered && hovered !== S ) {
+			ghost( hovered, -1 );
+		}
+		hovered = S;
+		if ( S && e.pointerType !== 'touch' ) {
+			ghost( S, pointAt( S, e ) );
+		}
+	} );
+	// a button of a viewer, the arrow keys or Escape: back to the record (before the viewer shows another position)
+	document.addEventListener( 'click', function ( e ) {
+		if ( active.length && e.target.closest && e.target.closest( '.gbv [class*="mw-customtoggle-"]' ) ) {
+			resetAll();
+		}
+	}, true );
+	document.addEventListener( 'keydown', function ( e ) {
+		if ( active.length && ( e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End' ) ) {
+			resetAll();
 		}
 	}, true );
 }() );

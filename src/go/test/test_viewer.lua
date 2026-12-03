@@ -258,7 +258,7 @@ local function simulate( out )
 		end
 		for t in ( attrs:match( 'class="([^"]*)"' ) or '' ):gmatch( 'mw%-customtoggle%-(%S+)' ) do sim.toggled[ t ] = true end
 	end
-	for nid, bar in out:gmatch( 'class="gbv%-nav[^"]*" id="mw%-customcollapsible%-([%w%-]+)">(.-)<div class="gbv%-status">' ) do
+	for nid, bar in out:gmatch( 'class="gbv%-nav[^"]*" id="mw%-customcollapsible%-([%w%-]+)"[^>]*>(.-)<div class="gbv%-status">' ) do
 		local buttons = {}
 		for cls, title in bar:gmatch( '<span class="gbv%-btn ([^"]*)" role="button" title="([^"]*)"' ) do
 			local ids = {}
@@ -326,7 +326,9 @@ check( 'starts at move 0', verify( 'start', sim, game, 'k', 0 ) )
 has( 'numbers start hidden', html, 'class="gbv-flag mw-collapsible mw-collapsed" id="mw-customcollapsible-k-num"' )
 has( 'previous is off at the start', html, '<span class="gbv-btn gbv-prev gbv-off"></span>' )
 has( 'the move number, between the arrows', html, '<span class="gbv-btn gbv-prev gbv-off"></span><b>0</b><span class="gbv-btn gbv-next ' )
-has( 'the buttons are in a bar', html, 'id="mw-customcollapsible-k-n0"><div class="gbv-bar">' )
+has( 'the buttons are in a bar', html, 'id="mw-customcollapsible-k-n0" data-pl="B"><div class="gbv-bar">' )
+has( 'play: the size of the board on the grid', html, 'data-go="19 19 0 0 0"' )
+has( 'play: after a move the ring says who plays: no data-pl', html, 'id="mw-customcollapsible-k-n1"><div class="gbv-bar">' )
 has( 'status after a move', html, '<span>Black R16</span>' )
 
 local s, allOk = 0, true

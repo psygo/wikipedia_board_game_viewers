@@ -1,4 +1,4 @@
-// Tests of the rules of src/common/js/board-drag.js (the play of the readers), in node:
+// Tests of the rules of src/common/js/board-drag.js and src/go/js/goban-keys.js (the play of the readers), in node:
 //   node tools/test_play.js
 // perft counts the positions reachable in n moves; the numbers are those published for each game.
 var G = require( '../src/common/js/board-drag.js' );
@@ -117,6 +117,36 @@ counts( 'dv', 'start', 'B:W21,22,23,24,25,26,27,28,29,30,31,32:B1,2,3,4,5,6,7,8,
 	// a roll with no move passes the turn
 	var stuck = eng.roll( pos( 'w', { 13: 1, 7: -2, 8: -2, 2: -2 }, '0,0', '14,9' ), 6, 5 );
 	eq( 'gv no move: the turn passes', stuck.turn, 'b' );
+}() );
+
+// Go (src/go/js/goban-keys.js, the play of the Go viewer): taking, suicide, ko
+(function () {
+	var GO = require( '../src/go/js/goban-keys.js' ), cols = 5, rows = 5, b = [], r;
+	function at( c, rr ) {
+		return rr * cols + c;
+	}
+	b[ at( 1, 0 ) ] = 'W';
+	b[ at( 0, 0 ) ] = 'B';
+	b[ at( 2, 0 ) ] = 'B';
+	r = GO.play( b, cols, rows, 'B', at( 1, 1 ), -1 );
+	eq( 'go a stone without liberty is taken', r.taken.join(), String( at( 1, 0 ) ) );
+	b = [];
+	b[ at( 1, 0 ) ] = 'W';
+	b[ at( 0, 1 ) ] = 'W';
+	eq( 'go suicide is not allowed', GO.play( b, cols, rows, 'B', at( 0, 0 ), -1 ), null );
+	eq( 'go nor on a stone', GO.play( b, cols, rows, 'B', at( 1, 0 ), -1 ), null );
+	b = [];
+	b[ at( 1, 0 ) ] = 'B';
+	b[ at( 0, 1 ) ] = 'B';
+	b[ at( 1, 2 ) ] = 'B';
+	b[ at( 2, 1 ) ] = 'B';
+	b[ at( 2, 0 ) ] = 'W';
+	b[ at( 3, 1 ) ] = 'W';
+	b[ at( 2, 2 ) ] = 'W';
+	r = GO.play( b, cols, rows, 'W', at( 1, 1 ), -1 );
+	eq( 'go a ko: the point', r.ko, at( 2, 1 ) );
+	eq( 'go a ko: not taken back at once', GO.play( r.b, cols, rows, 'B', at( 2, 1 ), r.ko ), null );
+	eq( 'go a ko: elsewhere first, then it can', GO.play( r.b, cols, rows, 'B', at( 2, 1 ), -1 ) !== null, true );
 }() );
 
 console.log( checks + ' checks' );
