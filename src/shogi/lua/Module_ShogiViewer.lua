@@ -29,6 +29,8 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.1em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
+--   hands     text (default): the pieces in hand written under the board; pieces: drawn, White's at the top left and Black's at the bottom right (at the top left
+--             and the bottom right the other way round with flip=yes), with a count for each kind that is there more than once; no: not shown.
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
@@ -375,6 +377,48 @@ local function build( args )
 		end
 	end
 
+	-- the pieces in hand drawn at the corners of the board, one item for each stretch of positions with the same hands
+	local handMode = trim( args.hands ) and trim( args.hands ):lower() or 'text'
+	if handMode ~= 'text' and handMode ~= 'pieces' and handMode ~= 'no' then fail( 'hands=' .. handMode .. ': text, pieces or no' ) end
+	local showPieces = handMode == 'pieces'
+	if showPieces then
+		local function signature( hand )
+			local out = {}
+			for _, side in ipairs( { 'b', 'w' } ) do
+				for k in ( 'RBGSNLP' ):gmatch( '.' ) do out[ #out + 1 ] = ( hand[ side ][ k ] or 0 ) end
+			end
+			return table.concat( out, ',' )
+		end
+		local function tray( hand, side, where )
+			local out = {}
+			for k in ( 'RBGSNLP' ):gmatch( '.' ) do
+				local n = hand[ side ][ k ] or 0
+				if n > 0 then
+					out[ #out + 1 ] = ( drawPiece( 0, side == 'b' and k or k:lower(), '', nil ):gsub( ' style="[^"]*"', '', 1 ) ) ..
+						( n > 1 and ( '<b class="sv-hn">' .. n .. '</b>' ) or '' )
+				end
+			end
+			if #out == 0 then return '' end
+			return '<span class="sv-hd ' .. where .. '">' .. table.concat( out ) .. '</span>'
+		end
+		local runStart = 0
+		for s = 0, last do
+			local sig, nextSig = signature( states[ s ].pos.hand ), s < last and signature( states[ s + 1 ].pos.hand ) or nil
+			if sig ~= nextSig then
+				local from, hand = runStart, states[ s ].pos.hand
+				local topSide, bottomSide = 'w', 'b'
+				if flip then topSide, bottomSide = 'b', 'w' end
+				local html = tray( hand, topSide, coords and 'sv-hdt sv-hdc' or 'sv-hdt' ) .. tray( hand, bottomSide, 'sv-hdb' )
+				if html ~= '' then
+					items[ #items + 1 ] = { born = from, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
+						return '<span class="sv-hw' .. attr( classes, id ) .. '>' .. html .. '</span>'
+					end }
+				end
+				runStart = s + 1
+			end
+		end
+	end
+
 	local function rest( s )
 		local st = states[ s ]
 		local left = st.text or ( st.pos.turn == 'b' and MSG.blackToMove or MSG.whiteToMove )
@@ -382,6 +426,7 @@ local function build( args )
 			SENTE .. ' ' .. handText( st.pos.hand.b ) .. '</span></div>'
 		if flip then hands = '<div class="sv-hands"><span>' .. SENTE .. ' ' .. handText( st.pos.hand.b ) .. '</span><span>' ..
 			GOTE .. ' ' .. handText( st.pos.hand.w ) .. '</span></div>' end
+		if handMode ~= 'text' then hands = '' end
 		return C.status( left, nil ) .. hands .. ( s == s0 and C.screenReader( describe( st.pos ) ) or '' )
 	end
 
@@ -408,7 +453,7 @@ local function build( args )
 	local extra = coords and MARGIN or 0
 	return C.viewer( {
 		game = 'sv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
-		boardClass = coords and 'sv-xy' or nil,
+		boardClass = ( coords or showPieces ) and ( ( coords and 'sv-xy' or '' ) .. ( coords and showPieces and ' ' or '' ) .. ( showPieces and 'sv-hh' or '' ) ) or nil,
 		head = head, label = MSG.board, w = 9, h = 9, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )

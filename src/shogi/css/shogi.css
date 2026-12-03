@@ -32,6 +32,54 @@
 	padding-right: 1.3em;
 	padding-right: round( down, 1.3em, 1px );
 }
+/* with hands=pieces: room above and below the board for the pieces in hand (White's at the top left, Black's at the
+   bottom right), which are drawn like the others, in a row */
+.sv-hh {
+	padding-top: 1.6em;
+	padding-top: round( down, 1.6em, 1px );
+	padding-bottom: 1.6em;
+	padding-bottom: round( down, 1.6em, 1px );
+}
+.sv-hh.sv-xy {
+	padding-top: 2.5em;
+	padding-top: round( down, 2.5em, 1px );
+}
+.sv-hw {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+.sv-hd {
+	position: absolute;
+	display: flex;
+	align-items: flex-end;
+	height: 1em;
+}
+.sv-hdt {
+	left: 0;
+	top: -1.2em;
+}
+.sv-hdc {
+	top: -2.3em;
+}
+.sv-hdb {
+	right: 0;
+	top: 9.2em;
+}
+.sv-hd .sv-p {
+	position: relative;
+	flex: none;
+}
+.sv-hn {
+	margin: 0 0.1em 0.05em -0.05em;
+	font-size: 0.5em;
+	font-weight: bold;
+	line-height: 1;
+	color: #1a1208;
+}
 /* the frame, a shadow so that it takes no room */
 .sv-board .bv-grid {
 	box-shadow: 0 0 0 2px #1a1208;
@@ -101,7 +149,7 @@
 }
 /* the sizes of Lishogi's set, measured on its board (a square is 1): the king, the rook and the bishop (z1) are
    the biggest, then the gold and the silver (z3), the knight and the lance (z5), the pawn (z7) the smallest;
-   the kanji is 0.8 of the width of the piece, a bit more on the big ones */
+   the kanji as wide as in Lishogi's, but a tenth smaller, the strokes of the font being heavier */
 .sv-z1 {
 	width: 0.84em;
 	height: 0.96em;
@@ -123,16 +171,16 @@
 	margin: 0.095em 0.16em;
 }
 .sv-p.sv-z1 i {
-	font-size: 0.66em;
-}
-.sv-p.sv-z3 i {
 	font-size: 0.58em;
 }
+.sv-p.sv-z3 i {
+	font-size: 0.51em;
+}
 .sv-p.sv-z5 i {
-	font-size: 0.54em;
+	font-size: 0.47em;
 }
 .sv-p.sv-z7 i {
-	font-size: 0.54em;
+	font-size: 0.46em;
 }
 .sv-p i {
 	position: relative;

@@ -17,11 +17,12 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/shogi/css/shogi.css' },
 
 	boards = {
-		exchange = { 'usi', 'title', 'black', 'white', 'align', {
+		exchange = { 'usi', 'title', 'black', 'white', 'hands', 'align', {
 			usi = usi( 'bishop_exchange' ),
 			title = 'The bishop exchange',
 			black = 'Black (sente)',
 			white = 'White (gote)',
+			hands = 'pieces',
 			align = 'right',
 		} },
 		problem = { 'sfen', 'moves', 'width', 'title', 'caption', {

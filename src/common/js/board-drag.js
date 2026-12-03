@@ -883,7 +883,7 @@
 
 	/* -------------------------------------------------------------------------------------------- page */
 	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p';
-	var MARKS = PIECE + ', .cv-h, .sv-h, .xv-h, .jv-h, .dv-h, .cv-k';
+	var MARKS = PIECE + ', .cv-h, .sv-h, .xv-h, .jv-h, .dv-h, .cv-k, .sv-hw';
 	var css = document.createElement( 'style' );
 	css.textContent =
 		'.bd-on .bv-grid :is(' + MARKS + '){visibility:hidden}' +

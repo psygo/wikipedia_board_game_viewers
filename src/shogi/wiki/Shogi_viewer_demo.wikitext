@@ -4,11 +4,12 @@
 |title=The bishop exchange
 |black=Black (sente)
 |white=White (gote)
+|hands=pieces
 |align=right
 }}
 This page tries out '''[[Module:ShogiViewer]]''', a [[shogi]] board drawn from a game in the USI notation that shogi programs use. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
-The board on the right is an opening line made for this page: the bishop exchange. The squares are named as in USI: the file from 9 to 1 as seen by Black, then the rank <code>a</code> to <code>i</code> from the top, so <code>7g7f</code> is the first move of the pawn on 7g, <code>8h2b+</code> a capture with promotion and <code>B*3b</code> a drop. Step through the game with the buttons: '''‹''' and '''›''' go back and forward one move, '''«''' and '''»''' ten, '''⏮''' and '''⏭''' to the first and the last position. With the optional gadget, the arrow keys step as well once a button has been clicked. Under the buttons are the pieces in hand: White's (☖) at the left, Black's (☗) at the right.
+The board on the right is an opening line made for this page: the bishop exchange. The squares are named as in USI: the file from 9 to 1 as seen by Black, then the rank <code>a</code> to <code>i</code> from the top, so <code>7g7f</code> is the first move of the pawn on 7g, <code>8h2b+</code> a capture with promotion and <code>B*3b</code> a drop. Step through the game with the buttons: '''‹''' and '''›''' go back and forward one move, '''«''' and '''»''' ten, '''⏮''' and '''⏭''' to the first and the last position. With the optional gadget, the arrow keys step as well once a button has been clicked. The pieces in hand are drawn at the corners of the board with <code>hands=pieces</code>: White's at the top left, Black's at the bottom right, with a count when there are several of a kind (without the parameter they are written under the buttons: White's (☖) at the left, Black's (☗) at the right).
 
 Each move is checked as it is read, so a record that shows is a game that could be played (check and double pawns aside).
 
@@ -44,6 +45,7 @@ Each board is one call of {{tl|Shogi viewer}}.
 |title=The bishop exchange
 |black=Black (sente)
 |white=White (gote)
+|hands=pieces
 |align=right
 }}
 </syntaxhighlight>
