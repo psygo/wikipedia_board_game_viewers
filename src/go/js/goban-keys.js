@@ -211,7 +211,8 @@
 		'.gpl-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
 		'.gpl-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
 		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
-		'.gpl-msg .gpl-back{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:2rem;height:2rem;margin-left:.4em;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122)}' +
+		'.gpl-on .gbv-bar{position:relative}' +
+		'.gbv-bar .gpl-back{position:absolute;right:0;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
 		'.gpl-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
 		'.gpl-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
 		'.gpl-back svg{width:1.1rem;height:1.1rem}' +
@@ -270,7 +271,17 @@
 		} );
 		turn = nav ? nav.getAttribute( 'data-pl' ) || ( nav.querySelector( ':scope > .gbv-lmb' ) ? 'W' : ( nav.querySelector( ':scope > .gbv-lmw' ) ? 'B' : 'B' ) ) :
 			S.grid.getAttribute( 'data-pl' ) || 'B';
-		return { b: b, turn: turn, ko: -1, caps: { B: 0, W: 0 }, last: -1, passes: 0 };
+		// the record's last move stays marked until a stone is played
+		var lm = nav && nav.querySelector( ':scope > .gbv-lmb, :scope > .gbv-lmw' ), last = -1, lc, lr;
+		if ( lm ) {
+			lc = Math.round( parseFloat( lm.style.left ) - S.m + S.c0 );
+			lr = Math.round( parseFloat( lm.style.top ) + S.r0 );
+			last = lr * S.cols + lc;
+			if ( !b[ last ] ) {
+				last = -1;
+			}
+		}
+		return { b: b, turn: turn, ko: -1, caps: { B: 0, W: 0 }, last: last, passes: 0 };
 	}
 	// the point under the pointer, or -1
 	function pointAt( S, e ) {
@@ -288,7 +299,7 @@
 		return node;
 	}
 	function draw( S ) {
-		var st = S.st, i, b;
+		var st = S.st, i, b, bar;
 		S.layer.textContent = '';
 		for ( i = 0; i < S.cols * S.rows; i++ ) {
 			if ( st.b[ i ] ) {
@@ -298,7 +309,7 @@
 		if ( st.last >= 0 ) {
 			place( S, el( 'span', 'gbv-lm' + st.b[ st.last ].toLowerCase(), S.layer ), st.last );
 		}
-		S.msg.textContent = name( st.turn ) + ' to play · captures: Black ' + st.caps.B + ', White ' + st.caps.W +
+		S.msg.textContent = 'Captures: Black ' + st.caps.B + ', White ' + st.caps.W +
 			( st.passes ? ' · ' + name( st.turn === 'B' ? 'W' : 'B' ) + ' passed' : '' );
 		b = el( 'button', '', S.msg );
 		b.type = 'button';
@@ -310,9 +321,14 @@
 			draw( S );
 		};
 		// the play has left the record (a stone or a pass): the loop arrow back to it
-		S.msg.appendChild( backButton( function () {
-			reset( S );
-		} ) );
+		if ( !S.back ) {
+			bar = S.frame.querySelector( '.gbv-nav:not(.mw-collapsed) .gbv-bar' ) || S.frame.querySelector( '.gbv-bar' );
+			if ( bar ) {
+				S.back = bar.appendChild( backButton( function () {
+					reset( S );
+				} ) );
+			}
+		}
 	}
 	function start( S ) {
 		S.st = read( S );
@@ -328,7 +344,10 @@
 		}
 		S.layer.parentNode.removeChild( S.layer );
 		S.msg.parentNode.removeChild( S.msg );
-		S.layer = S.msg = S.st = null;
+		if ( S.back && S.back.parentNode ) {
+			S.back.parentNode.removeChild( S.back );
+		}
+		S.layer = S.msg = S.st = S.back = null;
 		S.box.classList.remove( 'gpl-on' );
 		active.splice( active.indexOf( S ), 1 );
 	}

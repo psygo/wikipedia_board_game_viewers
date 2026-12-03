@@ -87,11 +87,24 @@
 	font-style: normal;
 	font-weight: bold;
 }
-/* the captured pieces under the board's buttons: the glyphs overlap */
+/* the captured pieces beside the board's buttons: one cell a piece, its glyph centred in it (cells narrower than the glyph, so
+   that they overlap; the first of a kind has a gap before it). Centred cells keep the pill's padding equal on both sides,
+   whatever the glyphs' own side bearings. */
 .cv-cx {
+	display: flex;
+	justify-content: center;
+	width: 0.5em;
 	font-family: 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', 'Noto Sans Symbols 2', sans-serif;
 	font-size: 1.1rem;
-	letter-spacing: -0.4rem;
+}
+.cv-cx + .cv-cx {
+	margin-left: 0;
+}
+.bv-cq .cv-g {
+	margin-left: 0.2rem;
+}
+.bv-cq .cv-g:first-child {
+	margin-left: 0;
 }
 .cv-cx.cv-w {
 	color: #f8f8f8;

@@ -270,7 +270,7 @@
 				if ( !mv.length ) {
 					return chk ? 'Checkmate: ' + ( w ? 'Black' : 'White' ) + ' wins' : 'Stalemate';
 				}
-				return ( w ? 'White' : 'Black' ) + ' to move' + ( chk ? ', check' : '' );
+				return chk ? 'Check' : '';
 			}
 		};
 	}() );
@@ -503,7 +503,7 @@
 				if ( !mv.length ) {
 					return 'Checkmate: ' + ( b ? 'White' : 'Black' ) + ' wins';
 				}
-				return ( b ? 'Black' : 'White' ) + ' to move' + ( chk ? ', check' : '' );
+				return chk ? 'Check' : '';
 			}
 		};
 	}() );
@@ -597,7 +597,7 @@
 				if ( !mv.length ) {
 					return ( chk ? 'Checkmate: ' : 'Stalemate: ' ) + o.names[ o.other( me ) ] + ' wins';
 				}
-				return o.names[ me ] + ' to move' + ( chk ? ', check' : '' );
+				return chk ? 'Check' : '';
 			}
 		};
 	}
@@ -873,7 +873,7 @@
 			},
 			status: function ( st, mv ) {
 				var b = st.turn === 'b';
-				return mv.length ? ( b ? 'Black' : 'White' ) + ' to move' + ( mv[ 0 ].cap ? ', a capture is compulsory' : '' ) :
+				return mv.length ? ( mv[ 0 ].cap ? 'A capture is compulsory' : '' ) :
 					( b ? 'White' : 'Black' ) + ' wins, no move left';
 			}
 		};
@@ -1250,9 +1250,9 @@
 					return name( w ) + ' wins';
 				}
 				if ( !st.dice ) {
-					return ( st.note ? st.note + '. ' : '' ) + name( st.turn ) + ' to roll';
+					return st.note || '';
 				}
-				return name( st.turn ) + ' to move: ' + st.dice.join( ' ' ) + ( mv.length ? '' : ', no move' );
+				return st.dice.join( ' ' ) + ( mv.length ? '' : ', no move' );
 			}
 		};
 	}() );
@@ -1303,10 +1303,15 @@
 		'.bd-hs{outline:.08em solid #d8a800;outline-offset:.05em}' +
 		'.bd-hp-on{background:rgba(255,214,51,.55);border-radius:.1em}' +
 		'.bd-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
+		'.bd-msg:empty{display:none}' +
 		'.bd-warn{font-weight:bold}' +
 		'.bd-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
 		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
-		'.bd-msg .bd-back{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:2rem;height:2rem;margin-left:.4em;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122)}' +
+		'.bd-on .bv-bar{position:relative}' +
+		'.bv-bar .bd-back{position:absolute;right:0;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
+		// room for it at both ends of the bar, so that the move counter stays in the middle
+		'.bd-br .bv-cpl{padding-left:2.25rem}' +
+		'.bd-br .bv-cpr{padding-right:2.25rem}' +
 		'.bd-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
 		'.bd-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
 		'.bd-back svg{width:1.1rem;height:1.1rem}' +
@@ -1450,6 +1455,10 @@
 					put( S, mk( S.g + '-h', L ), q );
 				}
 			} );
+		} else if ( S.rec ) {
+			S.rec.forEach( function ( e ) {
+				L.appendChild( e );
+			} );
 		}
 		if ( S.sel && !S.sel.hand ) {
 			put( S, mk( 'bd-s', L ), S.sel.sq );
@@ -1561,7 +1570,7 @@
 	}
 
 	function message( S, mv ) {
-		var text = S.eng.status( S.st, mv ), b;
+		var text = S.eng.status( S.st, mv ), b, bar;
 		if ( !S.msg ) {
 			S.msg = document.createElement( 'div' );
 			S.msg.className = 'bd-msg';
@@ -1592,10 +1601,14 @@
 			S.msg.appendChild( b );
 		}
 		// once a move has left the record (or the dice were rolled): the loop arrow back to it
-		if ( S.branched ) {
-			S.msg.appendChild( backButton( function () {
-				reset( S );
-			} ) );
+		if ( S.branched && !S.back ) {
+			bar = S.box.querySelector( '.bv-nav:not(.mw-collapsed) .bv-bar' ) || S.box.querySelector( '.bv-bar' );
+			if ( bar ) {
+				S.back = bar.appendChild( backButton( function () {
+					reset( S );
+				} ) );
+				S.box.className += ' bd-br';
+			}
 		}
 	}
 
@@ -1617,6 +1630,15 @@
 		if ( S.layer ) {
 			return;
 		}
+		// the highlight of the record's last move stays until a move is played (play hides the record's own marks)
+		S.rec = [].slice.call( S.grid.querySelectorAll( '.' + S.g + '-h' ) ).filter( function ( e ) {
+			return !matches( e, '.mw-collapsed' ) && !closest( e.parentNode, '.bd-layer' );
+		} ).map( function ( e ) {
+			var c = e.cloneNode( true );
+			c.className = e.className.replace( /\s*\bmw-(?:collapsible|collapsed)\b/g, '' ).replace( /\s*\bmw-made-collapsible\b/, '' );
+			c.removeAttribute( 'id' );
+			return c;
+		} );
 		S.layer = mk( 'bd-layer', S.grid );
 		S.box.className += ' bd-on';
 		active.push( S );
@@ -1629,6 +1651,11 @@
 		if ( S.msg ) {
 			S.msg.parentNode.removeChild( S.msg );
 		}
+		if ( S.back && S.back.parentNode ) {
+			S.back.parentNode.removeChild( S.back );
+		}
+		S.back = S.rec = null;
+		S.box.className = S.box.className.replace( /\s*\bbd-br\b/, '' );
 		if ( S.hands ) {
 			S.hands.parentNode.removeChild( S.hands );
 		}

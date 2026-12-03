@@ -539,7 +539,7 @@ local function build( args )
 	local showComments = hasComments and C.flag( args.comments, true )
 	local function rest( s )
 		local st = states[ s ]
-		local left = st.text or ( st.pos.turn == 'w' and MSG.whiteToMove or MSG.blackToMove )
+		local left = st.text -- no 'to move': the board shows whose turn it is (the text is a result, a check)
 		local ahead = material( st.pos )
 		local right = ahead ~= 0 and string.format( MSG.ahead, ahead > 0 and MSG.white or MSG.black, math.abs( ahead ) ) or ''
 		return C.status( left, right ) .. ( showComments and C.comment( st.comment ) or '' ) ..
@@ -557,7 +557,9 @@ local function build( args )
 				spare = spare + math.max( 0, ( now[ side ] and now[ side ][ k ] or 0 ) - ( first[ side ] and first[ side ][ k ] or 0 ) )
 			end
 			return C.pill( C.lost( first, now, side, { 'q', 'r', 'b', 'n', 'p' }, { p = spare } ), function( k, n )
-				return '<i class="cv-cx cv-' .. side .. '">' .. string.rep( GLYPH[ k ] .. VS, n ) .. '</i>'
+				local g = GLYPH[ k ] .. VS
+				local cell = '<i class="cv-cx cv-' .. side .. '">' .. g .. '</i>'
+				return '<i class="cv-cx cv-g cv-' .. side .. '">' .. g .. '</i>' .. string.rep( cell, n - 1 )
 			end )
 		end
 		flank = function( s )
