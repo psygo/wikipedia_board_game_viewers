@@ -1,13 +1,13 @@
 {{Short description|Tactic of the board game Go}}
 ''This page is a copy of the English Wikipedia article [[Ko fight]], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: the diagram, which the article draws with {{tl|Go board 5x5}}, is drawn here by {{tl|Goban viewer}} from an SGF record (Black's move 1 takes the white stone at the circled point; White may not retake at once).''
 
-<div class="thumb tright"><div class="thumbinner" style="width:140px">{{Goban viewer
+<div class="thumb tright"><div class="thumbinner" style="width:143px">{{Goban viewer
 |sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[5]AB[bb][ac][bd]AW[cb][dc][cd][bc];B[cc]CR[bc]LB[cc:1])</nowiki>
 |move=end
 |controls=no
 |info=no
 |play=no
-|width=140px
+|width=143px
 }}
 <div class="thumbcaption">An example of a situation in which the ko rule applies</div></div></div>
 A '''''ko'' fight''' ([[Japanese language|Japanese]]: コウ, [[wikt:劫|劫]], ''kō'', from the translation of the Sanskrit term [[kalpa (aeon)|kalpa]]) is a tactical and strategic phase that can arise in the game of [[Go (game)|Go]].
