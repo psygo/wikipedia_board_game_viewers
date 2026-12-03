@@ -32,15 +32,15 @@ local SERVICE = 'wikipedia_goban' -- the Keychain item
 
 -- in the order of saving; %s is the user name
 local PAGES = {
-	{ 'Module:SGF', 'lua/Module_SGF.lua' },
-	{ 'Module:SGF/doc', 'lua/Module_SGF__doc.wikitext' },
-	{ 'Module:GobanViewer/styles.css', 'lua/GobanViewer__styles.css' },
-	{ 'Module:GobanViewer', 'lua/Module_GobanViewer.lua' },
-	{ 'Module:GobanViewer/doc', 'lua/Module_GobanViewer__doc.wikitext' },
-	{ 'Template:Goban viewer', 'lua/template/Goban_viewer.wikitext' },
-	{ 'User:%s/Goban viewer demo', 'drafts/Goban_viewer_demo.wikitext' },
+	{ 'Module:SGF', 'src/go/lua/Module_SGF.lua' },
+	{ 'Module:SGF/doc', 'src/go/wiki/Module_SGF__doc.wikitext' },
+	{ 'Module:GobanViewer/styles.css', 'src/go/css/goban.css' },
+	{ 'Module:GobanViewer', 'src/go/lua/Module_GobanViewer.lua' },
+	{ 'Module:GobanViewer/doc', 'src/go/wiki/Module_GobanViewer__doc.wikitext' },
+	{ 'Template:Goban viewer', 'src/go/wiki/Goban_viewer.wikitext' },
+	{ 'User:%s/Goban viewer demo', 'src/go/wiki/Goban_viewer_demo.wikitext' },
 }
-local KEYS = { 'User:%s/GobanViewer.js', 'lua/Gadget-GobanViewer.js' }
+local KEYS = { 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' }
 local COMMON = 'User:%s/common.js'
 local LOADER = "mw.loader.load( '/w/index.php?title=%s&action=raw&ctype=text/javascript' );"
 

@@ -1,4 +1,5 @@
--- Just enough of Scribunto's `mw` library to run Module:SGF and Module:GobanViewer outside MediaWiki.
+-- Just enough of Scribunto's `mw` library to run the modules of src/ outside MediaWiki. A game's tests
+-- set up its own require( 'Module:...' ) with package.preload.
 -- Started from the mock in the sibling project wikipedia_barchart.
 mw = {
 	text = {
@@ -64,5 +65,6 @@ function mw.frame( args, parentArgs )
 	return f
 end
 
--- require( 'Module:SGF' ) loads the file from lua/
-package.preload[ 'Module:SGF' ] = function() return assert( loadfile( 'lua/Module_SGF.lua' ) )() end
+
+-- Module:BoardCommon, the code the viewers of src/ share
+package.preload[ 'Module:BoardCommon' ] = function() return assert( loadfile( 'src/common/lua/Module_BoardCommon.lua' ) )() end

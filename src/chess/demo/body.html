@@ -1,0 +1,43 @@
+<!--BOARD:opera-->
+
+<p>This mock article is used to judge how a chess board written as a Lua module looks inside an
+article. Every board on the page is the real output of <code>Module:ChessViewer</code>, made from a game in
+PGN; under each one is the wikitext that produces it.</p>
+
+<p>The board on the right is the <b>Opera Game</b> (Paris, 1858), as its PGN gives it: the players, the date and
+the result come from the record. Step through the game with the buttons: <b>‹</b> and <b>›</b> go back and
+forward one half-move, <b>«</b> and <b>»</b> ten, and <b>⏮</b> and <b>⏭</b> go to the first and the last
+position. Once a button has been clicked, the arrow keys <b>←</b> and <b>→</b> step as well, and with
+<b>Shift</b> they move ten half-moves. The last move is lit, a king in check is marked, and the line under the
+buttons gives the move and who is ahead in material. The comments of the PGN are shown under the board.</p>
+
+<p>The moves are read with the rules of chess, so a record that shows is a game that could be played: a move
+that is not legal is an error that names it. The board has no image and needs no script of its own: each piece
+that comes or goes is an HTML element that MediaWiki's own collapsible module shows or hides, and each button is
+a list of exactly the elements that change between two positions.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
+handles to make the page narrow: under 960 pixels the board stops floating and takes the width of the
+column, and the squares shrink with it.</p>
+
+<h2>A diagram</h2>
+<p>Without buttons (<code>controls=no</code>) the module draws the position at <code>move</code>, here the
+end of the same game, with the coordinates (<code>coords=yes</code>; they are off by default).</p>
+
+<!--BOARD:diagram-->
+
+<h2>A problem</h2>
+<p>A position given as a FEN, with the moves of its solution (<code>fen</code> and <code>moves</code>), and
+<code>flip=yes</code> to show Black at the bottom. This is a smothered mate: the king is shut in by its own
+rook and pawns.</p>
+
+<!--BOARD:problem-->
+
+<h2>A long game</h2>
+<p>The Immortal Game (London, 1851), with two rooks and a queen given away. The rules (castling, en passant,
+promotion, pins) are those of the game; with 45 half-moves it still gets all the buttons.</p>
+
+<!--BOARD:immortal-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

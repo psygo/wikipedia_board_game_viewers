@@ -1,11 +1,11 @@
 #!/bin/sh
-# Checks prototype/goban.css against the TemplateStyles sanitizer of en.wikipedia, without saving
+# Checks a stylesheet (default src/go/css/goban.css) against the TemplateStyles sanitizer of en.wikipedia, without saving
 # anything: a parse request with TemplateSandbox's preview parameters renders a <templatestyles> tag
 # as if the stylesheet were saved, and the result carries every error the sanitizer found.
 # (The plain parse with contentmodel=sanitized-css reports only the last error of each kind.)
 # Run from the project root:  sh tools/check_css.sh [file]
 set -eu
-css="${1:-prototype/goban.css}"
+css="${1:-src/go/css/goban.css}"
 out=$(curl -sS -m 60 -A "wikipedia_goban-css-check/1.0" "https://en.wikipedia.org/w/api.php" \
 	--data-urlencode "action=parse" --data-urlencode "format=json" --data-urlencode "formatversion=2" \
 	--data-urlencode "title=Sandbox" --data-urlencode "contentmodel=wikitext" --data-urlencode "prop=text" \

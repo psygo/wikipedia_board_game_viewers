@@ -1,0 +1,20 @@
+-- Runs the tests of every game (or the ones named): luajit tools/test.lua [game ...]
+-- Each game's tests are src/<game>/test/test.lua, run on their own from the project root.
+local games = {}
+for _, a in ipairs( arg ) do games[ #games + 1 ] = a end
+if #games == 0 then
+	local p = assert( io.popen( 'ls src' ) )
+	for dir in p:read( '*a' ):gmatch( '%S+' ) do
+		local f = io.open( 'src/' .. dir .. '/test/test.lua' )
+		if f then f:close(); games[ #games + 1 ] = dir end
+	end
+	p:close()
+end
+local failed = {}
+for _, game in ipairs( games ) do
+	print( '== ' .. game )
+	local r = os.execute( 'luajit src/' .. game .. '/test/test.lua' )
+	if not ( r == 0 or r == true ) then failed[ #failed + 1 ] = game end
+end
+if #failed > 0 then print( 'FAILED: ' .. table.concat( failed, ', ' ) ) end
+os.exit( #failed == 0 and 0 or 1 )

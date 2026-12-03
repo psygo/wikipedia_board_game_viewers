@@ -1,4 +1,4 @@
--- Tests of Module:SGF. Run through lua/test/test.lua.
+-- Tests of Module:SGF. Run through src/go/test/test.lua.
 local h = require( 'harness' )
 local SGF = require( 'Module:SGF' )
 local eq, check = h.eq, h.check
@@ -113,10 +113,10 @@ bad( 'trailing backslash', '(;C[a\\', 'unclosed property value' )
 
 ---------------------------------------------------------------- the demo records
 for _, name in ipairs( { 'kisei_1983_game7', 'tsumego', 'kim_eunji_vs_lee_jihyeon', 'honinbo_81_game4' } ) do
-	local g, e = SGF.parse( h.read( 'data/' .. name .. '.sgf' ) )
-	check( 'parses data/' .. name .. '.sgf', g ~= nil, e )
+	local g, e = SGF.parse( h.read( 'src/go/data/' .. name .. '.sgf' ) )
+	check( 'parses src/go/data/' .. name .. '.sgf', g ~= nil, e )
 end
-line = SGF.mainLine( SGF.parse( h.read( 'data/kisei_1983_game7.sgf' ) )[ 1 ] )
+line = SGF.mainLine( SGF.parse( h.read( 'src/go/data/kisei_1983_game7.sgf' ) )[ 1 ] )
 eq( 'Kisei 1983: root and 268 moves', #line, 269 )
 eq( 'Kisei 1983: player', SGF.value( line[ 1 ], 'PW' ), 'Cho Chikun' )
 eq( 'Kisei 1983: last move', SGF.value( line[ 269 ], 'W' ), 'ff' )

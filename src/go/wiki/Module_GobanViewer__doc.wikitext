@@ -36,7 +36,7 @@ One corner of a problem, with its solution to step through:
 {| class="wikitable"
 ! Parameter !! Meaning !! Default
 |-
-| <code>sgf</code> || The SGF text. A <code>|</code> inside it must be written <code><nowiki>{{!}}</nowiki></code>; <code><nowiki><nowiki>…</nowiki></nowiki></code> around it is fine. One of <code>sgf</code> and <code>page</code> is required. ||
+| <code>sgf</code> || The SGF text. A <code>&#124;</code> inside it must be written <code><nowiki>{{!}}</nowiki></code>; <code><nowiki><nowiki>…</nowiki></nowiki></code> around it is fine. One of <code>sgf</code> and <code>page</code> is required. ||
 |-
 | <code>page</code> || Instead of <code>sgf</code>: the title of a page whose whole text is the SGF (a <code><nowiki><pre></nowiki></code> or <code><nowiki><nowiki></nowiki></code> around it is dropped). The text is read raw, with no wikitext rules. ||
 |-

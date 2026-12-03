@@ -1,0 +1,89 @@
+/*
+ * Stylesheet for Module:ChessViewer, with Module:BoardCommon/styles.css. On a wiki it is
+ * Module:ChessViewer/styles.css (TemplateStyles). Every selector starts with .cv. Inside the board, 1em is
+ * one square (a tile), a whole number of pixels (the module sets it inline, as in the Go viewer: see
+ * src/go/css/goban.css), and everything is placed in whole em. The board's colours are fixed, like a
+ * picture, in both themes: warm wood, the dark squares drawn as spans over the light ones.
+ * The pieces are the chess characters of Unicode, filled, in the colour of the side with a thin outline:
+ * no image and no SVG. The selector after each glyph (the module adds it) asks for text, not emoji.
+ */
+.cv-board {
+	padding: 0.15em;
+	padding: round( down, 0.15em, 1px );
+	border-radius: 0.25rem;
+	background: #8b5e34;
+	font-family: sans-serif;
+	line-height: 1;
+	user-select: none;
+}
+.cv-board .bv-grid {
+	background: #f0d9b5;
+}
+.cv-d {
+	position: absolute;
+	width: 1em;
+	height: 1em;
+	background: #b58863;
+}
+/* the last move, and a king in check, under the pieces */
+.cv-h {
+	position: absolute;
+	width: 1em;
+	height: 1em;
+	background: rgba( 155, 199, 0, 0.41 );
+}
+.cv-k {
+	position: absolute;
+	width: 1em;
+	height: 1em;
+	background: radial-gradient( ellipse at center, #ff0000 0%, #e70000 25%, rgba( 169, 0, 0, 0 ) 89%, rgba( 158, 0, 0, 0 ) 100% );
+}
+/* the pieces: a box of one square, the glyph in the middle */
+.cv-p {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1em;
+	height: 1em;
+}
+.cv-p i {
+	font-family: 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', 'Noto Sans Symbols 2', sans-serif;
+	font-size: 0.9em;
+	font-style: normal;
+	line-height: 1;
+}
+.cv-w i {
+	color: #f8f8f8;
+	text-shadow: 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208, 1px 1px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208;
+}
+.cv-b i {
+	color: #161616;
+	text-shadow: 0 0 1px rgba( 255, 255, 255, 0.45 );
+}
+/* coordinates: the file in the bottom right of the squares of the bottom row, the rank in the top left of
+   the first column, in the colour of the other kind of square */
+.cv-c {
+	position: absolute;
+	display: flex;
+	width: 1em;
+	height: 1em;
+	color: #f0d9b5;
+}
+.cv-cl {
+	color: #b58863;
+}
+.cv-cf {
+	align-items: flex-end;
+	justify-content: flex-end;
+}
+.cv-cr {
+	align-items: flex-start;
+	justify-content: flex-start;
+}
+.cv-c i {
+	padding: 0.5em;
+	font-size: 0.26em;
+	font-style: normal;
+	font-weight: bold;
+}

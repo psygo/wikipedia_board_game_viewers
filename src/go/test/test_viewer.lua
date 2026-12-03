@@ -1,7 +1,7 @@
--- Tests of Module:GobanViewer. Run through lua/test/test.lua.
+-- Tests of Module:GobanViewer. Run through src/go/test/test.lua.
 local h = require( 'harness' )
 local SGF = require( 'Module:SGF' )
-local p = assert( loadfile( 'lua/Module_GobanViewer.lua' ) )()
+local p = assert( loadfile( 'src/go/lua/Module_GobanViewer.lua' ) )()
 local eq, check, has, hasNot, countOf = h.eq, h.check, h.has, h.hasNot, h.countOf
 
 local function build( args )
@@ -310,7 +310,7 @@ local function verify( name, sim, game, gid, s )
 	return true
 end
 
-local KISEI = h.read( 'data/kisei_1983_game7.sgf' )
+local KISEI = h.read( 'src/go/data/kisei_1983_game7.sgf' )
 html = build( { sgf = KISEI, id = 'k', jump = '10' } )
 ok, why = h.balanced( html )
 check( 'Kisei balanced', ok, why )
@@ -395,7 +395,7 @@ html = build( { sgf = KISEI } )
 hasNot( 'a long game: no « » by default', html, 'Forward 10' )
 hasNot( 'a long game: no ⏮ ⏭', html, 'First move' )
 hasNot( 'jump=no', build( { sgf = KISEI, jump = 'no' } ), 'Forward 10' )
-local NINE = h.read( 'data/example_9x9.sgf' )
+local NINE = h.read( 'src/go/data/example_9x9.sgf' )
 local nine = replay( NINE )
 html = build( { sgf = NINE, id = 'n' } )
 ok, why = h.balanced( html )

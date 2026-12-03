@@ -1,0 +1,398 @@
+-- Module:BoardCommon
+-- What the board viewers of src/ (chess, shogi, xiangqi, checkers) share: the arguments, the size of the
+-- viewer, the title and players above the board, the stepping through the positions, and the box that holds
+-- it all. A game's module only knows its own rules and how a piece and a board look. Not used by the Go
+-- viewer, which keeps its own copy of the same ideas (each game is its own project).
+--
+-- Stepping uses MediaWiki's own collapsible elements (jquery.makeCollapsible, which core loads on any page
+-- with the class mw-collapsible), with no script of ours: every piece that is not on the same square from the
+-- first position to the last, and every position's caption, is a "custom collapsible"; the buttons ⏮ « ‹ n ›
+-- » ⏭ of a caption are "custom togglers" that list exactly the elements that change between two positions.
+-- Without JavaScript the reader sees the starting position and no buttons.
+--
+-- A position is a state 0 .. last (0: before the first move). The game gives the pieces as items, each on
+-- its square from state `born` up to, not including, `died` (nil: to the end), and a function that draws
+-- it; and the caption of each state. See C.stepper.
+
+local C = {}
+
+local NEVER = math.huge
+local JUMP = 10 -- moves skipped by « and »
+local BUDGET = 200000 -- bytes of a board with ⏮ ⏭ and « »: past that, they are left out
+
+C.MSG = {
+	first = 'First move', last = 'Last move',
+	prev = 'Previous move', next = 'Next move',
+	back = 'Back %d moves', forward = 'Forward %d moves',
+	moves = '%d moves', move = '1 move',
+	draw = 'Draw',
+}
+
+---------------------------------------------------------------- arguments
+
+function C.trim( s )
+	if s == nil then return nil end
+	s = tostring( s ):match( '^%s*(.-)%s*$' )
+	if s == '' then return nil end
+	return s
+end
+local trim = C.trim
+
+-- Arguments of the #invoke, overridden by the template's (when called through a template).
+function C.getArgs( frame )
+	local args = {}
+	for k, v in pairs( frame.args ) do args[ k ] = v end
+	local parent = frame:getParent()
+	if parent then
+		for k, v in pairs( parent.args ) do
+			if trim( v ) then args[ k ] = v end
+		end
+	end
+	return args
+end
+
+local YES = { yes = true, y = true, ['true'] = true, ['1'] = true, on = true }
+local NO = { no = true, n = true, ['false'] = true, ['0'] = true, off = true }
+function C.flag( v, default )
+	v = trim( v )
+	if not v then return default end
+	v = v:lower()
+	if YES[ v ] then return true end
+	if NO[ v ] then return false end
+	return default
+end
+
+-- Text from a record, made inert both as HTML and as wikitext.
+function C.esc( s )
+	return mw.text.nowiki( s )
+end
+
+-- A number for CSS: no trailing zeros.
+function C.num( x )
+	if x == math.floor( x ) then return string.format( '%d', x ) end
+	local s = string.format( '%.4f', x ):gsub( '0+$', '' ):gsub( '%.$', '' )
+	return s
+end
+
+function C.fail( msg )
+	error( { viewer = true, msg = msg }, 0 )
+end
+
+-- The text of a page that holds a record (a <pre> or <nowiki> around it is dropped).
+function C.readPage( name )
+	local title = mw.title.new( name )
+	local text = title and title:getContent()
+	if not text then C.fail( 'page "' .. name .. '" does not exist' ) end
+	text = text:gsub( '^%s*<pre>(.-)</pre>%s*$', '%1' ):gsub( '^%s*<nowiki>(.-)</nowiki>%s*$', '%1' )
+	return text
+end
+
+-- The record's text: from the parameter `name`, or the first unnamed one, or the page named by `page`.
+-- A "|" inside a record must be written {{!}}; <nowiki> around it is fine.
+function C.record( args, name )
+	local text = trim( args[ name ] ) or trim( args[ 1 ] )
+	if text then
+		if text:find( '\127', 1, true ) then text = mw.text.decode( mw.text.unstripNoWiki( text ) ) end
+		return text
+	end
+	if trim( args.page ) then return C.readPage( trim( args.page ) ) end
+	C.fail( 'no record: give ' .. name .. '= or page=' )
+end
+
+-- The id prefix: from the arguments, so that two different boards on one page do not share ids.
+function C.makeId( args )
+	local id = trim( args.id )
+	if id then
+		if not id:match( '^%w+$' ) then C.fail( 'id=' .. id .. ': letters and digits only' ) end
+		return id
+	end
+	local keys = {}
+	for k in pairs( args ) do keys[ #keys + 1 ] = tostring( k ) end
+	table.sort( keys )
+	local parts = {}
+	for _, k in ipairs( keys ) do parts[ #parts + 1 ] = k .. '=' .. tostring( args[ k ] ) end
+	return 'g' .. mw.hash.hashValue( 'fnv132', table.concat( parts, '|' ) ):sub( 1, 4 )
+end
+
+-- width= (or size=): em, px (a plain number is px) or %; nil if not given.
+function C.width( args )
+	local width, name = trim( args.width ), 'width'
+	if not width then width, name = trim( args.size ), 'size' end
+	if not width then return nil end
+	if width:match( '^%d+$' ) then width = width .. 'px' end
+	if not ( width:match( '^%d+%.?%d*em$' ) or width:match( '^%d+px$' ) or width:match( '^%d+%%$' ) ) then
+		C.fail( name .. '=' .. width .. ': use em, px or %' )
+	end
+	return width
+end
+
+function C.align( args )
+	local align = trim( args.align ) or 'none'
+	if not ( { none = true, left = true, right = true, center = true } )[ align ] then
+		C.fail( 'align=' .. align .. ': none, left, right or center' )
+	end
+	return align
+end
+
+-- nil: the default step, within the budget; false: no « »; a number: that step, whatever the size.
+function C.jump( args )
+	local jump = trim( args.jump )
+	if not jump then return nil end
+	if NO[ jump:lower() ] then return false end
+	local n = tonumber( jump )
+	if not n or n < 0 or n ~= math.floor( n ) then C.fail( 'jump=' .. args.jump .. ': a number of moves, or no' ) end
+	return n
+end
+
+-- The position shown first: a state number, or "end".
+function C.findState( spec, last, default )
+	spec = trim( spec ) or default
+	if spec:lower() == 'end' then return last end
+	local n = tonumber( spec )
+	if not n or n ~= math.floor( n ) or n < 0 or n > last then
+		C.fail( 'move=' .. spec .. ': a number from 0 to ' .. last .. ', or end' )
+	end
+	return n
+end
+
+---------------------------------------------------------------- above the board
+
+-- The title, the players and a line of facts.
+--   title: HTML or nil; sides: { { dot = 'light', name = HTML or nil, label = 'White' }, ... }, one per
+--   player, the dot being the stylesheet's colour (dark, light or red); meta: a list of HTML.
+-- The length of the game goes last in the facts when `moves` is given and something else is shown.
+function C.header( title, sides, meta, moves )
+	local named = false
+	for _, s in ipairs( sides ) do named = named or s.name ~= nil end
+	if moves and ( title or named or #meta > 0 ) then
+		meta[ #meta + 1 ] = moves == 1 and C.MSG.move or string.format( C.MSG.moves, moves )
+	end
+	local out = {}
+	if title then out[ #out + 1 ] = '<div class="bv-title">' .. title .. '</div>' end
+	if named then
+		-- a grid of two columns, so that the dots line up whatever the length of the names
+		local rows = {}
+		for _, s in ipairs( sides ) do
+			rows[ #rows + 1 ] = '<span class="bv-dot bv-dot-' .. s.dot .. '" role="img" aria-label="' .. s.label ..
+				'"></span><b>' .. ( s.name or s.label ) .. '</b>'
+		end
+		out[ #out + 1 ] = '<div class="bv-players">' .. table.concat( rows ) .. '</div>'
+	end
+	if #meta > 0 then out[ #out + 1 ] = '<div class="bv-meta">' .. table.concat( meta, ' · ' ) .. '</div>' end
+	if #out == 0 then return '' end
+	return '<div class="bv-head">' .. table.concat( out ) .. '</div>'
+end
+
+-- The text of a parameter that replaces what the record says, or the record's own, made inert.
+function C.given( args, key, recorded )
+	local v = trim( args[ key ] )
+	if v then return v end
+	if recorded and recorded ~= '' then return C.esc( recorded ) end
+	return nil
+end
+
+---------------------------------------------------------------- under the board
+
+function C.status( left, right )
+	return '<div class="bv-status"><span>' .. ( left or '' ) .. '</span><span>' .. ( right or '' ) .. '</span></div>'
+end
+
+function C.comment( text )
+	return '<div class="bv-comment">' .. ( text and C.esc( text ):gsub( '\n', '<br>' ) or '' ) .. '</div>'
+end
+
+function C.screenReader( text )
+	return '<div class="bv-sr">' .. text .. '</div>'
+end
+
+---------------------------------------------------------------- stepping
+
+-- Draws the pieces and the captions of a game that steps.
+--   o.gid     the id prefix (C.makeId)
+--   o.last    the last state; o.start the state shown first
+--   o.items   { { born = n, died = n or nil, draw = function( classes, id ) return html end }, ... } in the
+--             order of drawing. An item on the board from the first state to the last is drawn plain
+--             (draw( '', nil )); the others are collapsible elements, shown at the states from born to
+--             died - 1, and draw( ' mw-collapsible mw-collapsed', id ) must put those classes and that id
+--             on the element.
+--   o.rest    function( s ) the HTML of the caption of state s under its bar (status, comment...)
+--   o.label   function( s ) the number between ‹ and ›, default s
+--   o.jump    C.jump's answer
+-- Returns the HTML of the pieces, and of the captions (one per state, only the first shown).
+function C.stepper( o )
+	local idp = 'mw-customcollapsible-' .. o.gid .. '-'
+	local tgp = 'mw-customtoggle-' .. o.gid .. '-'
+	local last, s0 = o.last, o.start
+	local label = o.label or function( s ) return s end
+	local pieces, events = {}, {}
+	local function collapsible( visible ) return ' mw-collapsible' .. ( visible and '' or ' mw-collapsed' ) end
+
+	for n, it in ipairs( o.items ) do
+		local died = it.died or NEVER
+		if it.born < died and it.born <= last then
+			if it.born == 0 and died > last then
+				pieces[ #pieces + 1 ] = it.draw( '', nil )
+			else
+				local el = { tag = 'p' .. n, born = it.born, died = died }
+				events[ it.born ] = events[ it.born ] or {}
+				table.insert( events[ it.born ], el )
+				if died <= last then
+					events[ died ] = events[ died ] or {}
+					table.insert( events[ died ], el )
+				end
+				pieces[ #pieces + 1 ] = it.draw( collapsible( it.born <= s0 and s0 < died ), idp .. el.tag )
+			end
+		end
+	end
+
+	-- the togglers between states a < b: both captions, and every element shown in one and not the other
+	local function toggles( a, b )
+		local t, seen = { tgp .. 'n' .. a, tgp .. 'n' .. b }, {}
+		for s = a + 1, b do
+			for _, el in ipairs( events[ s ] or {} ) do
+				if not seen[ el ] then
+					seen[ el ] = true
+					if ( el.born <= a and a < el.died ) ~= ( el.born <= b and b < el.died ) then t[ #t + 1 ] = tgp .. el.tag end
+				end
+			end
+		end
+		return table.concat( t, ' ' )
+	end
+	-- A button: its kind (first, back, prev, next, fwd, last: the stylesheet draws its icon) and its
+	-- togglers, or none when it is off. The title is its name for screen readers.
+	local function button( kind, title, classes )
+		if not classes then return '<span class="bv-btn bv-' .. kind .. ' bv-off"></span>' end
+		return '<span class="bv-btn bv-' .. kind .. ' ' .. classes .. '" role="button" title="' .. title .. '"></span>'
+	end
+
+	local prevs, nexts, rests, size = {}, {}, {}, 0
+	for _, s in ipairs( pieces ) do size = size + #s end
+	for s = 0, last do
+		prevs[ s ] = button( 'prev', C.MSG.prev, s > 0 and toggles( s - 1, s ) )
+		nexts[ s ] = '<b>' .. label( s ) .. '</b>' .. button( 'next', C.MSG.next, s < last and toggles( s, s + 1 ) )
+		rests[ s ] = o.rest( s )
+		size = size + #prevs[ s ] + #nexts[ s ] + #rests[ s ] + 100 -- and the caption's own tags
+	end
+
+	-- The buttons ⏮ « of every caption, and » ⏭: « » for a step of `jump` moves (if given), ⏮ ⏭ if
+	-- `ends`; or nil once they pass `room` bytes. ⏮ ⏭ list every element that differs from the first
+	-- or last position, so their size grows with the length of the game.
+	local function extraButtons( jump, ends, room )
+		local before, after = {}, {}
+		for s = 0, last do
+			local b, a = '', ''
+			if ends then b = button( 'first', C.MSG.first, s > 0 and toggles( 0, s ) ) end
+			if jump then
+				b = b .. button( 'back', string.format( C.MSG.back, jump ), s > 0 and toggles( math.max( 0, s - jump ), s ) )
+				a = button( 'fwd', string.format( C.MSG.forward, jump ), s < last and toggles( s, math.min( last, s + jump ) ) )
+			end
+			if ends then a = a .. button( 'last', C.MSG.last, s < last and toggles( s, last ) ) end
+			before[ s ], after[ s ] = b, a
+			room = room - #b - #a
+			if room < 0 then return nil end
+		end
+		return before, after
+	end
+	local step = o.jump or JUMP
+	local jump = o.jump ~= false and step >= 2 and step < last and step
+	local room = BUDGET - size
+	local before, after = extraButtons( jump, true, room )
+	if not before and jump then before, after = extraButtons( jump, false, o.jump and NEVER or room ) end
+
+	local navs = {}
+	for s = 0, last do
+		navs[ #navs + 1 ] = '<div class="bv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
+			'"><div class="bv-bar">' .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
+			( after and after[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
+	end
+	return table.concat( pieces ), table.concat( navs )
+end
+
+-- A fixed board: the items on it at state s.
+function C.fixed( items, s )
+	local out = {}
+	for _, it in ipairs( items ) do
+		if it.born <= s and s < ( it.died or NEVER ) then out[ #out + 1 ] = it.draw( '', nil ) end
+	end
+	return table.concat( out )
+end
+
+-- Items from the boards of a game: boards[ s ] maps a square (any key) to what stands on it, a string
+-- or nil; draw( square, piece ) draws it. Every run of one piece on one square is an item. Squares are
+-- given in the order of drawing, so that the pieces are drawn in a fixed order.
+function C.itemsFromBoards( boards, last, squares, draw )
+	local items = {}
+	for _, sq in ipairs( squares ) do
+		local cur, since
+		for s = 0, last + 1 do
+			local pc = boards[ s ] and boards[ s ][ sq ] or nil
+			if pc ~= cur then
+				if cur then
+					local piece, born = cur, since
+					items[ #items + 1 ] = { born = born, died = s <= last and s or nil,
+						draw = function( classes, id ) return draw( sq, piece, classes, id ) end }
+				end
+				cur, since = pc, s
+			end
+		end
+	end
+	return items
+end
+
+---------------------------------------------------------------- the viewer's box
+
+-- The size of one tile, as the custom property --t of the viewer, which is a size container: so many cqw
+-- that the board (wood: its width in tiles) fills the viewer's width, rounded down to whole pixels, so that
+-- every line and piece falls on whole pixels. The board takes it as its font size. Inline, because
+-- TemplateStyles rejects container-type, cqw, custom properties and var() in font-size (the wikitext
+-- sanitizer, which checks style attributes, allows them).
+function C.tileStyle( wood )
+	return 'container-type:inline-size;--t:round(down,' .. C.num( math.floor( 1e6 / wood ) / 1e4 ) .. 'cqw,1px)'
+end
+
+-- The whole viewer.
+--   o.game     the game's prefix, e.g. 'cv': its class on the box and its board
+--   o.width    the width (a CSS length), o.align, o.wood (the board's width in tiles, padding included)
+--   o.head     the title and players (C.header); o.label the board's description for screen readers
+--   o.w, o.h   the size of the board's grid, in tiles; o.grid its HTML (squares, lines, pieces)
+--   o.navs     the captions when stepping, o.below a fixed board's caption; o.caption wikitext
+function C.viewer( o )
+	return table.concat( {
+		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', '" style="width:', o.width, ';',
+		C.tileStyle( o.wood ), '">',
+		o.head or '',
+		'<div class="bv-frame"><div class="bv-board ', o.game, '-board" style="font-size:var(--t)">',
+		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
+		o.grid, '</div></div>',
+		o.navs or '',
+		'</div>',
+		o.below or '',
+		o.caption and ( '<div class="bv-caption">' .. o.caption .. '</div>' ) or '',
+		'</div>',
+	} )
+end
+
+-- The module's entry points, for a game: name (in errors), the stylesheets, and build( args ), which
+-- returns the HTML and raises C.fail( msg ) on bad input. Returns the module table with _build (for
+-- tests: the HTML without the stylesheet tags, or nil and the message) and main.
+function C.module( name, styles, build )
+	local p = {}
+	function p._build( args )
+		local ok, res = pcall( build, args )
+		if ok then return res end
+		if type( res ) == 'table' and res.viewer then return nil, res.msg end
+		error( res, 0 )
+	end
+	function p.main( frame )
+		local html, err = p._build( C.getArgs( frame ) )
+		if not html then return '<strong class="error">' .. name .. ': ' .. C.esc( err ) .. '</strong>' end
+		local tags = {}
+		for _, src in ipairs( styles ) do
+			tags[ #tags + 1 ] = frame:extensionTag( 'templatestyles', '', { src = src } )
+		end
+		return table.concat( tags ) .. html
+	end
+	return p
+end
+
+return C

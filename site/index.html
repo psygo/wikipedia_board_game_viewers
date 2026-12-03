@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Goban viewer prototype – viewer</title>
-<link rel="stylesheet" href="vector-stub.css">
+<title>Board game viewers – prototype</title>
+<link rel="stylesheet" href="assets/vector-stub.css">
 <style>
 	/* Prototype viewer: the article sits in an iframe whose width you drag,
 	   so the boards react to the frame, not the window. */
@@ -45,7 +45,8 @@
 </head>
 <body>
 <div class="bar">
-	<strong>Goban viewer prototype</strong>
+	<strong>Board game viewers</strong>
+	<nav id="games" aria-label="Game"></nav>
 	<span>Drag the side handles, or focus one and use ← →.</span>
 	<output id="width" aria-live="polite"></output>
 	<button type="button" data-w="375">375</button>
@@ -59,10 +60,29 @@
 </div>
 <div class="stage" id="stage">
 	<div class="handle" id="hl" role="separator" aria-orientation="vertical" aria-label="Narrow or widen the page (left edge)" tabindex="0"></div>
-	<div class="frame-wrap" id="wrap"><iframe src="article.html" title="Mock article with Go boards"></iframe></div>
+	<div class="frame-wrap" id="wrap"><iframe src="go/article.html" title="Mock article with boards"></iframe></div>
 	<div class="handle" id="hr" role="separator" aria-orientation="vertical" aria-label="Narrow or widen the page (right edge)" tabindex="0"></div>
 </div>
-<script src="theme-toggle.js"></script>
+<script src="assets/theme-toggle.js"></script>
+<script>
+// the games: a link each, the demo of the one chosen (?game=chess) in the frame
+( function () {
+	var games = [ [ 'go', 'Go' ], [ 'chess', 'Chess' ], [ 'shogi', 'Shogi' ], [ 'xiangqi', 'Xiangqi' ], [ 'checkers', 'Checkers' ] ];
+	var chosen = new URLSearchParams( location.search ).get( 'game' );
+	if ( !games.some( function ( g ) { return g[ 0 ] === chosen; } ) ) { chosen = 'go'; }
+	var nav = document.getElementById( 'games' );
+	games.forEach( function ( g ) {
+		var a = document.createElement( 'a' );
+		a.href = '?game=' + g[ 0 ];
+		a.textContent = g[ 1 ];
+		if ( g[ 0 ] === chosen ) { a.setAttribute( 'aria-current', 'page' ); a.style.fontWeight = 'bold'; }
+		a.style.marginRight = '0.7em';
+		nav.appendChild( a );
+	} );
+	document.querySelector( 'iframe' ).src = chosen + '/article.html';
+	document.title = 'Board game viewers – ' + chosen;
+}() );
+</script>
 <script>
 ( function () {
 	var stage = document.getElementById( 'stage' );
