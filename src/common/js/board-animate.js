@@ -1,5 +1,5 @@
 /*
- * Moves the pieces of the board viewers of src/ (chess, shogi, xiangqi, janggi, checkers, backgammon)
+ * Moves the pieces of the board viewers of src/ (chess, shogi, xiangqi, janggi, checkers, backgammon, mahjong)
  * with a short slide, instead of making one disappear and another appear. Optional, like the arrow keys:
  * the viewer works without it. On a wiki it is a gadget (MediaWiki:Gadget-BoardAnimate.js) or a user
  * script; see README.md. The Go viewer has no moving pieces and does not need it.
@@ -13,6 +13,9 @@
  * sv-g): so a promotion slides too, and changes as it goes. A shogi piece dropped comes from its place in the
  * hand column, and goes back to it when the drop is undone. A captured piece stays under the one that takes it
  * and fades out as that one arrives (taken back, it fades in).
+ * Mahjong draws a hand as one element: when a step swaps it for the next, the tiles of the two are compared, those
+ * that stay put are left alone and the others are paired like pieces (a tile discarded slides from the hand to the
+ * discards, the tile drawn into its place in the hand, its neighbours by one place).
  * A click that changes many pieces (⏮ ⏭) is not animated. Nothing is animated
  * for readers who prefer reduced motion.
  *
@@ -21,10 +24,12 @@
  * ES5, as gadgets are by default.
  */
 ( function () {
-	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
+	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c, .mj-t';
+	var HAND = '.mj-hd'; // mahjong: a hand, one element whose tiles are compared with the hand it replaces
 	var STONE = '.gbv-b, .gbv-w'; // the Go viewer's: they do not slide, but they can make a sound
 	var DURATION = 300; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
+	var MAXTILES = 16; // the same for mahjong, whose tiles move along in a sorted hand
 	var EASE = 'cubic-bezier( 0.645, 0.045, 0.355, 1 )'; // ease-in-out cubic, as Lishogi's pieces move
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
@@ -59,6 +64,11 @@
 		var size = parseFloat( cs.fontSize );
 		var x = parseFloat( el.style.left );
 		var y = parseFloat( el.style.top );
+		var hand = handOf( el );
+		if ( hand ) { // a tile in a mahjong hand: placed from the hand's corner, on its top
+			x += parseFloat( hand.style.left );
+			y = ( isNaN( y ) ? 0 : y ) + parseFloat( hand.style.top );
+		}
 		if ( isNaN( x ) || isNaN( y ) || isNaN( size ) ) {
 			return null;
 		}
@@ -139,7 +149,8 @@
 		var ms = parseInt( box.getAttribute( 'data-anim' ), 10 );
 		ms = isNaN( ms ) ? DURATION : ms;
 		var late = go || ( reduce && reduce.matches ) ? 0 : ms * 0.7;
-		var taken = go ? all.length > 1 : shown.length !== hidden.length;
+		// mahjong takes nothing: a draw or a call shows more tiles than it hides, and that is no capture
+		var taken = go ? all.length > 1 : !box.classList.contains( 'mj' ) && shown.length !== hidden.length;
 		tap( late, taken ? 700 : 1400, taken );
 	}
 
@@ -150,7 +161,7 @@
 
 	function collect( records ) {
 		records.forEach( function ( r ) {
-			if ( r.target.nodeType === 1 && ( matches( r.target, PIECE ) || matches( r.target, STONE ) ) ) {
+			if ( r.target.nodeType === 1 && ( matches( r.target, PIECE ) || matches( r.target, STONE ) || matches( r.target, HAND ) ) ) {
 				pending.push( { el: r.target, was: ( r.oldValue || '' ).split( /\s+/ ).indexOf( 'mw-collapsed' ) >= 0 } );
 			}
 		} );
@@ -189,8 +200,13 @@
 			}
 		} );
 		sound( shown, hidden );
+		var max = MAX;
+		if ( shown.concat( hidden ).some( function ( el ) { return matches( el, HAND ); } ) ) {
+			opened( shown, hidden );
+			max = MAXTILES;
+		}
 		var first = shown[ 0 ] || hidden[ 0 ];
-		if ( ( reduce && reduce.matches ) || !first || shown.length > MAX || hidden.length > MAX + 1 || matches( first, STONE ) ) {
+		if ( ( reduce && reduce.matches ) || !first || shown.length > max || hidden.length > max + 1 || matches( first, STONE ) ) {
 			return;
 		}
 		var usedShown = [];
@@ -268,6 +284,50 @@
 				copy.style.zIndex = '3';
 				copy.animate( [ { translate: '0px 0px' }, { translate: ( b.left - a.left ) + 'px ' + ( b.top - a.top ) + 'px' } ], { duration: ms, easing: EASE, fill: 'forwards' } );
 			}
+		} );
+	}
+	// the mahjong hand a tile is in, or null
+	function handOf( el ) {
+		var up = el.parentNode;
+		return up && up.nodeType === 1 && matches( up, HAND ) ? up : null;
+	}
+	// mahjong: the hands of a click, shown and hidden, give way to their tiles; a tile at the same place and of the
+	// same kind in the hand hidden and the hand shown at the same place (the same player's) has not moved
+	function opened( shown, hidden ) {
+		var showing = shown.filter( function ( el ) { return matches( el, HAND ); } );
+		var hiding = hidden.filter( function ( el ) { return matches( el, HAND ); } );
+		function tiles( hand ) {
+			return Array.prototype.slice.call( hand.children ).filter( function ( t ) { return matches( t, PIECE ); } );
+		}
+		function out( list, el ) {
+			list.splice( list.indexOf( el ), 1 );
+		}
+		showing.forEach( function ( hs ) {
+			var a = tiles( hs ), b = [], i, j;
+			for ( i = 0; i < hiding.length; i++ ) {
+				if ( hiding[ i ].style.left === hs.style.left && hiding[ i ].style.top === hs.style.top && hiding[ i ].parentNode === hs.parentNode ) {
+					b = tiles( hiding[ i ] );
+					out( hidden, hiding[ i ] );
+					hiding.splice( i, 1 );
+					break;
+				}
+			}
+			for ( i = a.length - 1; i >= 0; i-- ) {
+				for ( j = 0; j < b.length; j++ ) {
+					if ( b[ j ].style.left === a[ i ].style.left && kindOf( b[ j ] ) === kindOf( a[ i ] ) ) {
+						a.splice( i, 1 );
+						b.splice( j, 1 );
+						break;
+					}
+				}
+			}
+			out( shown, hs );
+			Array.prototype.push.apply( shown, a );
+			Array.prototype.push.apply( hidden, b );
+		} );
+		hiding.forEach( function ( hh ) {
+			out( hidden, hh );
+			Array.prototype.push.apply( hidden, tiles( hh ) );
 		} );
 	}
 	// the slide time of the piece's viewer, in ms
