@@ -9,8 +9,9 @@
  * hides some pieces and shows others, this pairs each shown piece with the nearest hidden one of the same
  * kind (the same classes and the same character) on the same board and slides it from there to its own
  * square. It works in both directions, forward and back, and with a hit checker going to the bar. A
- * captured piece, a promotion (a different character) or a piece that appears for no move are not
- * paired: they just change. A click that changes many pieces (⏮ ⏭) is not animated. Nothing is animated
+ * promotion (a different character) or a piece that appears for no move is not paired: it just changes.
+ * A captured piece stays under the one that takes it and fades out as that one arrives (taken back, it fades in).
+ * A click that changes many pieces (⏮ ⏭) is not animated. Nothing is animated
  * for readers who prefer reduced motion.
  *
  * The slide is the Web Animations API on the CSS property translate, so it does not touch the pieces' own
