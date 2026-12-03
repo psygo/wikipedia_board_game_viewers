@@ -214,6 +214,7 @@ is listed on this page.
     <tr><th>File</th><th>What it is</th></tr>
   </thead>
   <tbody>
+    <tr><td><a href="../.github/workflows/ci.yml"><code>.github/workflows/ci.yml</code></a></td><td>CI on every push and pull request: <code>luajit tools/test.lua</code>, then whether the generated files match <code>tools/build.lua</code>.</td></tr>
     <tr><td><a href="../.github/workflows/pages.yml"><code>.github/workflows/pages.yml</code></a></td><td>Publishes site/ with GitHub Pages on every push.</td></tr>
     <tr><td><a href="../tools/build.lua"><code>tools/build.lua</code></a></td><td>Builds the demo site (site/) and the demo wikitext from the real modules: luajit tools/build.lua [game].</td></tr>
     <tr><td><a href="../tools/check_css.sh"><code>tools/check_css.sh</code></a></td><td>Sends a stylesheet to the en.wiki TemplateStyles sanitizer and lists what it drops: sh tools/check_css.sh FILE.</td></tr>

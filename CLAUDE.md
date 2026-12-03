@@ -10,11 +10,15 @@ Board game viewers for Wikipedia: Lua modules (Scribunto) that draw a game recor
 - Run the Lua tests with `luajit tools/test.lua` (or `luajit src/<game>/test/test.lua` for one game) before committing changes to `src/`.
 - Tools and tests are Lua (luajit), not Python: the modules run on Scribunto (Lua 5.1), so keep them free of LuaJIT-only features (`goto`, `bit`, `table.new`).
 - Keep JavaScript to a minimum: the modules ship none. Stepping through moves uses MediaWiki's own collapsible elements; `src/common/js/collapsible-shim.js` only stands in for that core module in the demo. The arrow keys are an optional gadget, `src/go/js/goban-keys.js` for Go and `src/common/js/board-keys.js` for the others.
-- Every push triggers the GitHub Pages deploy (`.github/workflows/pages.yml`). After each push, check it:
-  `gh run list --limit 1` (wait with `gh run watch`). If it failed, read `gh run view <id> --log-failed`: a
-  transient GitHub error (HTTP 5xx, or "Fetching artifact metadata failed", from `deploy-pages`) gets a fresh run with
-  `gh workflow run pages.yml` (not `gh run rerun`: a re-run of the same run keeps the first attempt's `github-pages`
-  artifact and fails again); anything else is fixed in a new commit. Do not report a task as done while the latest run is red, and say so if it stays red.
+- Every push runs two workflows, and both must be green: CI (`.github/workflows/ci.yml`: `luajit tools/test.lua`,
+  then whether the generated files match what `luajit tools/build.lua` makes) and the GitHub Pages deploy
+  (`.github/workflows/pages.yml`). After each push, check both: `gh run list --limit 2` (wait with
+  `gh run watch <id>`). If one failed, read `gh run view <id> --log-failed`. A failing test or stale generated files
+  are fixed in a new commit, never by skipping or weakening the check. For Pages, a transient GitHub error (HTTP 5xx,
+  or "Fetching artifact metadata failed", from `deploy-pages`) gets a fresh run with `gh workflow run pages.yml` (not
+  `gh run rerun`: a re-run of the same run keeps the first attempt's `github-pages` artifact and fails again); a
+  transient error in CI (the runner, apt) gets `gh run rerun <id>`. Do not report a task as done while the latest run
+  of either is red, and say so if one stays red.
 - You keep the wiki pages up to date, not me: once a change to any file that is a wiki page (see the README table)
   is committed and pushed, save it with `luajit tools/publish_wiki.lua --save --keys`, then run it without `--save`
   and check it says "nothing to save". Without `--save` it only compares (no login, nothing saved). Never use

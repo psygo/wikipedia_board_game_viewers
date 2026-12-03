@@ -140,4 +140,4 @@ Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its 
     luajit tools/preview_demo.lua # run the Go demo article on en.wiki's parser, without saving: limits and errors
     luajit tools/publish_wiki.lua # compare the Go wiki pages with their files; --save saves them (a bot password)
 
-Tools and tests are Lua (luajit), and the modules stay within Lua 5.1, which Scribunto runs.
+Tools and tests are Lua (luajit), and the modules stay within Lua 5.1, which Scribunto runs. CI (`.github/workflows/ci.yml`) runs the tests on every push and pull request, and fails if the generated files differ from what `tools/build.lua` makes.

@@ -1,0 +1,38 @@
+# The tests, on every push to main and every pull request: the Lua tests of every game, the rules of the play
+# scripts in node, and the list of files (luajit tools/test.lua); then whether the generated files (site/ and the
+# *_demo.wikitext of src/<game>/wiki/) are the ones luajit tools/build.lua makes from their sources.
+# Actions are pinned to commit SHAs (the tag they had is in the comment).
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Install LuaJIT
+        run: sudo apt-get update -q && sudo apt-get install -y -q luajit
+      - name: Versions (node is required here: tools/test.lua skips the play tests without it)
+        run: luajit -v && node --version
+      - name: Tests
+        run: luajit tools/test.lua
+      - name: Generated files up to date
+        run: |
+          luajit tools/build.lua > /dev/null
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            git diff --stat
+            echo "::error::The generated files differ from what tools/build.lua makes: run it and commit the result."
+            exit 1
+          fi
