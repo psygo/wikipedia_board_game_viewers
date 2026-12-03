@@ -187,6 +187,7 @@ do
 	end
 	fails( 'no record', {}, 'no record' )
 	fails( 'an illegal move', { pdn = '1. 11-15 23-19 2. 15-24' }, 'move 3 (15-24)' )
+	check( 'a stray brace is skipped (it used to loop for ever)', ( select( 2, p._build( { pdn = '1. 11-15 } 23-19' } ) ) ) == nil and p._build( { pdn = '1. 11-15 } 23-19' } ):find( '23-19', 1, true ) )
 	fails( 'a bad FEN', { fen = 'nonsense' }, 'FEN' )
 	fails( 'a bad width', { pdn = GAME, width = 'wide' }, 'width=wide' )
 	fails( 'a bad move=', { pdn = GAME, move = '99' }, 'move=99' )

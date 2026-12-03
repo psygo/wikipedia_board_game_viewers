@@ -338,7 +338,7 @@ local function parsePGN( text )
 		elseif c == ')' then depth = math.max( 0, depth - 1 ); i = i + 1
 		elseif c:match( '%s' ) then i = i + 1
 		else
-			local j = rest:find( '[%s{};()]', i ) or #rest + 1
+			local j = rest:find( '[%s{};()]', i + 1 ) or #rest + 1 -- from i + 1: a stray } is a word, not a stop
 			local word = rest:sub( i, j - 1 )
 			i = j
 			if depth == 0 then

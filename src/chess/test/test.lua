@@ -186,6 +186,7 @@ do
 	end
 	fails( 'no record', {}, 'no record' )
 	fails( 'an illegal move', { pgn = '1. e4 e5 2. Ke3' }, 'move 3 (Ke3)' )
+	fails( 'a stray brace (it used to loop for ever)', { pgn = '1. e4 } e5' }, 'move 2 (' )
 	fails( 'a move to nowhere', { pgn = '1. e4 e5 2. Nf6' }, 'move 3' )
 	fails( 'an ambiguous move', { fen = '4k3/8/8/8/8/8/4K3/R6R w - - 0 1', moves = '1. Rd1' }, 'ambiguous' )
 	fails( 'castling through check', { fen = '4k3/8/8/8/8/5r2/8/R3K2R w KQ - 0 1', moves = '1. O-O' }, 'castling' )
