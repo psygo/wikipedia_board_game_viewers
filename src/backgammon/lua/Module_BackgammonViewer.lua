@@ -1,6 +1,6 @@
 -- Module:BackgammonViewer
 -- A backgammon board for Wikipedia, drawn from a game written as a list of turns (the dice and the moves, as in
--- books and match files) or from a position: a viewer that steps through the turns, or a fixed diagram. HTML and
+-- books and match files) or from a position: a viewer that steps through the turns checker by checker, or a fixed diagram. HTML and
 -- TemplateStyles only: no image, no SVG and no script of its own (an optional gadget adds the arrow keys). The
 -- stepping, the buttons and the box around the board come from Module:BoardCommon.
 --
@@ -24,13 +24,13 @@
 --   position  the position the turns start from: the side, W or B, then its checkers as "point:count" in its own
 --             numbers, "bar:n" and "off:n"; then "/" and the other side. Default: the start.
 --   turn      who rolls first: white (default) or black.
---   move      the position shown first: a number of turns, 0 or "end". Default 0 with controls, end without.
+--   move      the position shown first: after this many turns, 0 or "end". Default 0 with controls, end without.
 --   controls  yes/no: the buttons. Default yes when there are turns.
 --   coords    yes/no: the numbers of the points, in White's numbering. Default no.
 --   flip      yes/no: the board turned around, as Black sees it. Default no.
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 2.4em per point.
 --   align     none (default), left, right or center.
---   jump      how many turns « and » skip, default 10; no: no « ».
+--   jump      how many checker moves « and » skip, default 10; no: no « ».
 --   info      yes/no: the lines above the board, default yes.
 --   title, white, black, date, result   wikitext for the lines above the board (a list of turns has none).
 --   caption   wikitext under the board.
@@ -218,29 +218,41 @@ local function parseTurns( text )
 end
 
 -- play a record from a position: the states, 0 to #turns, each with the turn's text and the points it touched
+-- play a record from a position, one state for each checker moved (a turn that cannot move is one state):
+-- the states 0 to #states, each with the move so far in its turn, the points it touched and a label for the
+-- counter between the buttons, the number of turns done (1.5 when the second checker of a turn of two has
+-- moved, so that the counter goes 1, 1.5, 2); and ends[ i ], the last state of turn i.
 local function replay( start, turns, first )
-	local states = { [ 0 ] = { pos = start, turn = first } }
+	local states = { [ 0 ] = { pos = start, turn = first, label = '0' } }
+	local ends = { [ 0 ] = 0 }
 	local st, side = start, first
 	for i, t in ipairs( turns ) do
 		local dice = { t.dice[ 1 ], t.dice[ 2 ] }
 		if dice[ 1 ] == dice[ 2 ] then dice = { dice[ 1 ], dice[ 1 ], dice[ 1 ], dice[ 1 ] } end
-		local touched = {}
-		for _, s in ipairs( t.steps ) do
-			local nxt, rest = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
+		local head = ( math.floor( ( i - 1 + ( first == 'b' and 1 or 0 ) ) / 2 ) + 1 ) .. ( side == 'w' and '.' or '…' ) ..
+			' ' .. t.dice[ 1 ] .. t.dice[ 2 ] .. ':'
+		local words, n = {}, #t.steps
+		for k, s in ipairs( t.steps ) do
+			local nxt, rest, hit = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
 			if not nxt then fail( string.format( 'turn %d (%s): %s', i, esc( t.text:sub( 1, 40 ) ), rest ) ) end
 			st, dice = nxt, rest
+			local touched = {}
 			for _, p in ipairs( { s[ 1 ], s[ 2 ] } ) do
 				if p >= 1 and p <= 24 then touched[ #touched + 1 ] = absolute( side, p ) end
 			end
+			words[ #words + 1 ] = ( s[ 1 ] == 25 and 'bar' or s[ 1 ] ) .. '/' .. ( s[ 2 ] == 0 and 'off' or s[ 2 ] ) .. ( hit and '*' or '' )
+			states[ #states + 1 ] = { pos = st, turn = k == n and other( side ) or side, dice = t.dice, by = side, touched = touched,
+				text = head .. ' ' .. table.concat( words, ' ' ),
+				label = k == n and tostring( i ) or num( math.floor( ( i - 1 + k / n ) * 100 + 0.5 ) / 100 ) }
 		end
-		local mark = side == 'w' and '.' or '…'
-		local text = esc( t.text )
-		if #t.steps == 0 then text = esc( t.dice[ 1 ] .. t.dice[ 2 ] ) .. ': ' .. MSG.dance end
-		states[ i ] = { pos = st, turn = other( side ), dice = t.dice, by = side, touched = touched,
-			text = ( math.floor( ( i - 1 + ( first == 'b' and 1 or 0 ) ) / 2 ) + 1 ) .. mark .. ' ' .. text }
+		if n == 0 then
+			states[ #states + 1 ] = { pos = st, turn = other( side ), dice = t.dice, by = side, touched = {},
+				text = head .. ' ' .. MSG.dance, label = tostring( i ) }
+		end
+		ends[ i ] = #states
 		side = other( side )
 	end
-	return states, #turns
+	return states, #states, ends
 end
 
 local function describe( st )
@@ -272,9 +284,9 @@ local function build( args )
 		turns, err = parseTurns( record )
 		if not turns then fail( err ) end
 	end
-	local states, last = replay( start, turns, first )
+	local states, last, ends = replay( start, turns, first )
 	local interactive = C.flag( args.controls, last > 0 ) and last > 0
-	local s0 = C.findState( args.move, last, interactive and '0' or 'end' )
+	local s0 = ends[ C.findState( args.move, #turns, interactive and '0' or 'end' ) ] -- move= counts turns
 	local flip = C.flag( args.flip, false )
 	local coords = C.flag( args.coords, false )
 	local gid = C.makeId( args )
@@ -356,11 +368,14 @@ local function build( args )
 				end }
 			end
 		end
-		-- the dice that were rolled, in the half of the board of the one who rolled them
+	end
+	-- the dice that were rolled stay on the board during the whole turn, in the half of the one who rolled them
+	for i = 1, #turns do
+		local first, st = ends[ i - 1 ] + 1, states[ ends[ i - 1 ] + 1 ]
 		local dx = st.by == 'w' and 8.5 or 2.5
 		for k = 1, 2 do
 			local X, Y = xy( dx + ( k - 1 ) * 1.5, 5.5 )
-			items[ #items + 1 ] = { born = s, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
+			items[ #items + 1 ] = { born = first, died = ends[ i ] + 1 <= last and ends[ i ] + 1 or nil, draw = function( classes, id )
 				return '<span class="gv-d ' .. ( st.by == 'w' and 'gv-w' or 'gv-b' ) .. attr( classes, id ) ..
 					' style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"><i>' .. st.dice[ k ] .. '</i></span>'
 			end }
@@ -399,7 +414,8 @@ local function build( args )
 	local navs, below, layers
 	local all = items
 	if interactive then
-		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = all, rest = rest, jump = C.jump( args ) } )
+		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = all, rest = rest, jump = C.jump( args ),
+			label = function( n ) return states[ n ].label end } )
 	else
 		layers, below = C.fixed( all, s0 ), ''
 	end
@@ -412,7 +428,7 @@ local function build( args )
 		head = C.header( trim( args.title ), {
 			{ dot = 'light', name = trim( args.white ), label = MSG.white },
 			{ dot = 'dark', name = trim( args.black ), label = MSG.black },
-		}, meta, interactive and last or nil )
+		}, meta, interactive and #turns or nil )
 	end
 	return C.viewer( {
 		game = 'gv', width = C.width( args ) or ( num( 13 * TILE ) .. 'em' ), align = C.align( args ),
