@@ -1,0 +1,36 @@
+<!--BOARD:example-->
+
+<p>This mock article is used to judge how a checkers board written as a Lua module looks inside an
+article. Every board on the page is the real output of <code>Module:CheckersViewer</code>, made from a game in
+PDN (the notation of draughts); under each one is the wikitext that produces it.</p>
+
+<p>The board on the right is an example game made for this page, as its PDN gives it. The squares are numbered
+1 to 32 from Black's side, as in PDN, and Black moves first: a step is <code>11-15</code>, a capture
+<code>22x18</code>, a multiple capture lists every landing square (<code>28x19x12</code>). Step through the game
+with the buttons: <b>‹</b> and <b>›</b> go back and forward one move, <b>«</b> and <b>»</b> ten, and <b>⏮</b> and
+<b>⏭</b> go to the first and the last position. Once a button has been clicked, the arrow keys <b>←</b> and
+<b>→</b> step as well, and with <b>Shift</b> they move ten moves. The squares of the last move are lit, and the line under the buttons
+gives the move and how many pieces each side has left.</p>
+
+<p>Each move is checked as it is read: the piece is the mover's, a man steps forward and a king both ways, and
+every jump goes over an enemy piece onto an empty square, so a record that shows is a game that could be played.
+(The rule that a capture must be made is not checked.) A man that reaches the far row becomes a king, marked with a crown.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
+handles to make the page narrow: under 960 pixels the board stops floating and takes the width of the
+column, and the squares shrink with it.</p>
+
+<h2>A problem</h2>
+<p>A position (<code>fen</code>) with the moves of its solution (<code>moves</code>): Black to move makes a double
+jump, <code>10x17x26</code>, and takes two pieces. With <code>coords=yes</code> the squares show their numbers.</p>
+
+<!--BOARD:problem-->
+
+<h2>A diagram</h2>
+<p>Without buttons (<code>controls=no</code>) the module draws a fixed position, here one with kings, from the
+side of White (<code>flip=yes</code>).</p>
+
+<!--BOARD:diagram-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

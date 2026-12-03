@@ -36,7 +36,7 @@ end
 * Escapes are resolved (a backslash keeps the next character; a backslash before a line break removes both) and line breaks become <code>\n</code>.
 * Repeated properties in one node are merged; lowercase letters in property names (FF[3]) are dropped.
 * Not handled: the <code>CA</code> property (the text is taken as UTF-8, as on a wiki), and points for games other than Go.
-* Tests: [https://github.com/psygo/wikipedia_goban/tree/main/lua/test lua/test] in the source repository.
+* Tests: [https://github.com/psygo/wikipedia_goban/tree/main/src/go/test src/go/test] in the source repository.
 
 <includeonly>{{Sandbox other||
 <!-- Categories below this line; interwikis at Wikidata -->

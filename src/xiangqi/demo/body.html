@@ -1,0 +1,37 @@
+<!--BOARD:central-->
+
+<p>This mock article is used to judge how a xiangqi board written as a Lua module looks inside an
+article. Every board on the page is the real output of <code>Module:XiangqiViewer</code>, made from a list of
+moves; under each one is the wikitext that produces it.</p>
+
+<p>The board on the right is an example game made for this page, a central cannon opening. The moves are in the
+coordinate notation of ICCS: the file <code>a</code> to <code>i</code> from Red's left, the rank 0 to 9 from Red's
+side, the square a piece leaves and the one it goes to, so <code>h2e2</code> is the cannon that goes to the
+middle. Step through the game with the buttons: <b>‹</b> and <b>›</b> go back and forward one move, <b>«</b> and
+<b>»</b> ten, and <b>⏮</b> and <b>⏭</b> go to the first and the last position. Once a button has been clicked,
+the arrow keys <b>←</b> and <b>→</b> step as well, and with <b>Shift</b> they move ten moves. The squares of the
+last move are lit, and the line under the buttons gives the move and how many pieces each side has left.</p>
+
+<p>Each move is checked as it is read: the piece is the mover's and goes where its kind can (the general and the
+advisors stay in their palace, the elephant is stopped by a piece on its eye and does not cross the river, the
+horse by one on its leg, the cannon needs a screen to capture, a soldier goes sideways only after the river), so
+a record that shows is a game that could be played. Check and the flying general are not checked.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
+handles to make the page narrow: under 960 pixels the board stops floating and takes the width of the
+column, and the intersections shrink with it.</p>
+
+<h2>A position</h2>
+<p>A position given as a FEN (<code>fen</code>), Red in uppercase, without buttons (<code>controls=no</code>),
+with the coordinates (<code>coords=yes</code>; they are off by default) and the names of the players, which
+a list of moves does not have (<code>red</code> and <code>black</code>).</p>
+
+<!--BOARD:position-->
+
+<h2>From Black's side</h2>
+<p>The start of a game, with <code>flip=yes</code> to put Black at the bottom.</p>
+
+<!--BOARD:flipped-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

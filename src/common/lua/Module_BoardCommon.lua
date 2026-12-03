@@ -355,13 +355,14 @@ end
 --   o.width    the width (a CSS length), o.align, o.wood (the board's width in tiles, padding included)
 --   o.head     the title and players (C.header); o.label the board's description for screen readers
 --   o.w, o.h   the size of the board's grid, in tiles; o.grid its HTML (squares, lines, pieces)
+--   o.boardClass   more classes of the board (the game's, for its coordinates)
 --   o.navs     the captions when stepping, o.below a fixed board's caption; o.caption wikitext
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', '" style="width:', o.width, ';',
 		C.tileStyle( o.wood ), '">',
 		o.head or '',
-		'<div class="bv-frame"><div class="bv-board ', o.game, '-board" style="font-size:var(--t)">',
+		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
 		o.grid, '</div></div>',
 		o.navs or '',

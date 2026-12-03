@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:ShogiViewer|main}}</includeonly><noinclude>{{Documentation|Module:ShogiViewer/doc}}</noinclude>

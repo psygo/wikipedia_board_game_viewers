@@ -1,0 +1,41 @@
+<!--BOARD:exchange-->
+
+<p>This mock article is used to judge how a shogi board written as a Lua module looks inside an
+article. Every board on the page is the real output of <code>Module:ShogiViewer</code>, made from a game in
+the USI notation that shogi programs use; under each one is the wikitext that produces it.</p>
+
+<p>The board on the right is an opening line made for this page: the bishop exchange, followed by a few
+developing moves and a rook that takes a pawn on the second file. The squares are named as in USI: the file
+from 9 to 1 as seen by Black, then the rank <code>a</code> to <code>i</code> from the top, so
+<code>7g7f</code> is the first move of the pawn on 7g, <code>8h2b+</code> a capture with promotion and
+<code>B*3b</code> a drop. Step through the game with the buttons: <b>‹</b> and <b>›</b> go back and forward one
+move, <b>«</b> and <b>»</b> ten, and <b>⏮</b> and <b>⏭</b> go to the first and the last position. Once a button
+has been clicked, the arrow keys <b>←</b> and <b>→</b> step as well, and with <b>Shift</b> they move ten moves.
+The squares of the last move are lit; the line under the buttons says who played, and under it are the pieces
+in hand: White's (☖) at the left, Black's (☗) at the right.</p>
+
+<p>Each move is checked as it is read: the piece is the mover's, it can reach the square by the way it moves
+(a bishop is stopped by the pieces in its way), a promotion is of a piece that can promote, in the three far
+ranks, and a drop is of a piece in hand onto an empty square. The pieces are the wedge-shaped tiles, with the
+kanji; those of White are upside down, and the promoted ones are red. Check and double pawns are not checked.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
+handles to make the page narrow: under 960 pixels the board stops floating and takes the width of the
+column, and the squares shrink with it.</p>
+
+<h2>A problem</h2>
+<p>A position given as an SFEN, with the move of its solution: Black drops a gold on 5b, backed by the other,
+and the king has nowhere to go. The names of the players, when there are any, come from the call
+(<code>black</code> and <code>white</code>), as a USI record has no names.</p>
+
+<!--BOARD:problem-->
+
+<h2>A diagram</h2>
+<p>Without buttons (<code>controls=no</code>) the module draws the position at <code>move</code>, here the end
+of the game above, with the coordinates (<code>coords=yes</code>; they are off by default) and the pieces in
+hand under it.</p>
+
+<!--BOARD:diagram-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:XiangqiViewer|main}}</includeonly><noinclude>{{Documentation|Module:XiangqiViewer/doc}}</noinclude>

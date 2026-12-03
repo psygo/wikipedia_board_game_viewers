@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:ChessViewer|main}}</includeonly><noinclude>{{Documentation|Module:ChessViewer/doc}}</noinclude>
