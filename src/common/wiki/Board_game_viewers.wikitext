@@ -56,12 +56,12 @@ A bishop exchange, written as USI: the captured bishops go to the hands.
 <syntaxhighlight lang="wikitext">
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
-|width=40em
+|width=54em
 }}
 </syntaxhighlight>
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
-|width=40em
+|width=54em
 }}
 
 === Xiangqi ===
