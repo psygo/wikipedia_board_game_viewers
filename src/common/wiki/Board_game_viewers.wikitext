@@ -108,12 +108,12 @@ Two turns, a checker at a time: the dice and then the moves.
 <syntaxhighlight lang="wikitext">
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
-|width=26em
+|width=44em
 }}
 </syntaxhighlight>
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
-|width=26em
+|width=44em
 }}
 
 == Optional scripts ==

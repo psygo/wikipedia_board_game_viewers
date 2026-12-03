@@ -29,8 +29,9 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.1em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
---   hands     text (default): the pieces in hand written under the board; pieces: drawn, White's at the top left and Black's at the bottom right (at the top left
---             and the bottom right the other way round with flip=yes), with a count for each kind that is there more than once; no: not shown.
+--   hands     pieces (default): the pieces in hand drawn in two columns beside the board, White's at the top left and Black's at the
+--             bottom right (the other way round with flip=yes): a place for each kind, faded when there is none and with a count when
+--             there are several; text: written under the board; no: not shown.
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
@@ -44,6 +45,7 @@ local trim, esc, num, fail = C.trim, C.esc, C.num, C.fail
 local STYLES = { 'Module:BoardCommon/styles.css', 'Module:ShogiViewer/styles.css' }
 local TILE = 3.1 -- default size of a square, in em of the viewer's text
 local PAD = 0.4 -- the wood around the squares, in squares (as in the stylesheet)
+local HANDW = 1.6 -- the wood at each side for the pieces in hand, in squares (as in the stylesheet)
 local MARGIN = 0.9 -- more wood on the top and the right with coordinates
 local START = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b - 1'
 local KANJI = {
@@ -378,7 +380,7 @@ local function build( args )
 	end
 
 	-- the pieces in hand drawn at the corners of the board, one item for each stretch of positions with the same hands
-	local handMode = trim( args.hands ) and trim( args.hands ):lower() or 'text'
+	local handMode = trim( args.hands ) and trim( args.hands ):lower() or 'pieces'
 	if handMode ~= 'text' and handMode ~= 'pieces' and handMode ~= 'no' then fail( 'hands=' .. handMode .. ': text, pieces or no' ) end
 	local showPieces = handMode == 'pieces'
 	if showPieces then
@@ -389,17 +391,18 @@ local function build( args )
 			end
 			return table.concat( out, ',' )
 		end
+		-- a column of seven places, one for each kind: the pieces not in hand are faded, those in hand are drawn,
+		-- with their number when there are more than one (Lishogi's pockets). The top left reads P L N S G B R from
+		-- the top, the bottom right R B G S N L P, so that the two are the same turned round
 		local function tray( hand, side, where )
-			local out = {}
-			for k in ( 'RBGSNLP' ):gmatch( '.' ) do
+			local out, order = {}, where == 'sv-hdt' and 'PLNSGBR' or 'RBGSNLP'
+			for k in order:gmatch( '.' ) do
 				local n = hand[ side ][ k ] or 0
-				if n > 0 then
-					out[ #out + 1 ] = ( drawPiece( 0, side == 'b' and k or k:lower(), '', nil ):gsub( ' style="[^"]*"', '', 1 ) ) ..
-						( n > 1 and ( '<b class="sv-hn">' .. n .. '</b>' ) or '' )
-				end
+				out[ #out + 1 ] = '<span class="sv-hs' .. ( n == 0 and ' sv-hf' or '' ) .. '">' ..
+					( drawPiece( 0, side == 'b' and k or k:lower(), '', nil ):gsub( ' style="[^"]*"', '', 1 ) ) ..
+					( n > 1 and ( '<b class="sv-hn">' .. n .. '</b>' ) or '' ) .. '</span>'
 			end
-			if #out == 0 then return '' end
-			return '<span class="sv-hd ' .. where .. '">' .. table.concat( out ) .. '</span>'
+			return '<span class="sv-hd ' .. where .. ( coords and where == 'sv-hdb' and ' sv-hdc' or '' ) .. '">' .. table.concat( out ) .. '</span>'
 		end
 		local runStart = 0
 		for s = 0, last do
@@ -408,8 +411,8 @@ local function build( args )
 				local from, hand = runStart, states[ s ].pos.hand
 				local topSide, bottomSide = 'w', 'b'
 				if flip then topSide, bottomSide = 'b', 'w' end
-				local html = tray( hand, topSide, coords and 'sv-hdt sv-hdc' or 'sv-hdt' ) .. tray( hand, bottomSide, 'sv-hdb' )
-				if html ~= '' then
+				local html = tray( hand, topSide, 'sv-hdt' ) .. tray( hand, bottomSide, 'sv-hdb' )
+				do
 					items[ #items + 1 ] = { born = from, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
 						return '<span class="sv-hw' .. attr( classes, id ) .. '>' .. html .. '</span>'
 					end }
@@ -450,7 +453,7 @@ local function build( args )
 			{ dot = 'light', name = name( 'white' ), label = MSG.white },
 		}, meta, interactive and last or nil )
 	end
-	local extra = coords and MARGIN or 0
+	local extra = ( coords and MARGIN or 0 ) + ( showPieces and 2 * ( HANDW - PAD ) or 0 )
 	return C.viewer( {
 		game = 'sv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
 		boardClass = ( coords or showPieces ) and ( ( coords and 'sv-xy' or '' ) .. ( coords and showPieces and ' ' or '' ) .. ( showPieces and 'sv-hh' or '' ) ) or nil,

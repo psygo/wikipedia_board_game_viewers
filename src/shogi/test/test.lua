@@ -5,7 +5,9 @@ local h = require( 'harness' )
 local eq, check, has, hasNot, countOf = h.eq, h.check, h.has, h.hasNot, h.countOf
 local p = assert( loadfile( 'src/shogi/lua/Module_ShogiViewer.lua' ) )()
 
+-- the tests that are not about the pieces in hand draw them as text, so that only the board's pieces are counted
 local function build( args )
+	if not args.hands then local c = {}; for k, v in pairs( args ) do c[ k ] = v end; c.hands = 'text'; args = c end
 	local html, err = p._build( args )
 	if not html then error( 'build failed: ' .. tostring( err ), 2 ) end
 	return html
@@ -195,10 +197,12 @@ do
 	hasNot( 'play=no leaves out the palette and the positions', build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no', coords = 'yes', play = 'no' } ), 'bv-pal' )
 	local cap = build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no', hands = 'pieces' } )
 	eq( 'hands=pieces: the tray of Black is drawn, at the bottom right', countOf( cap, 'class="sv-hd sv-hdb"' ), 1 )
-	eq( 'hands=pieces: no tray for White, who has nothing in hand', countOf( cap, 'sv-hdt' ), 0 )
+	eq( 'hands=pieces: the tray of White is drawn too, with all its places', countOf( cap, 'class="sv-hs' ), 14 )
+	eq( 'hands=pieces: the places of what is not in hand are faded', countOf( cap, 'sv-hs sv-hf' ), 13 )
 	has( 'hands=pieces: the count of the golds', cap, '<b class="sv-hn">2</b>' )
 	hasNot( 'hands=pieces: the hands are not also written under the board', cap, 'class="sv-hands"' )
-	has( 'hands=text (the default): written under the board', build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no' } ), 'class="sv-hands"' )
+	has( 'hands=pieces is the default', p._build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no' } ), 'class="sv-hd sv-hdb"' )
+	has( 'hands=text: written under the board', build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no', hands = 'text' } ), 'class="sv-hands"' )
 	local _, herr = p._build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', hands = 'many' } )
 	has( 'hands=many is refused', herr or '', 'hands=many' )
 	has( 'a diagram shows the hands', fixed, '☗ 金×2' )

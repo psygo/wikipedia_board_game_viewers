@@ -32,17 +32,17 @@
 	padding-right: 1.3em;
 	padding-right: round( down, 1.3em, 1px );
 }
-/* with hands=pieces: room above and below the board for the pieces in hand (White's at the top left, Black's at the
-   bottom right), which are drawn like the others, in a row */
+/* the pieces in hand (the default): a column of seven places on each side of the board, White's at the top left and
+   Black's at the bottom right, the places of the kinds that are not in hand faded */
 .sv-hh {
-	padding-top: 1.6em;
-	padding-top: round( down, 1.6em, 1px );
-	padding-bottom: 1.6em;
-	padding-bottom: round( down, 1.6em, 1px );
+	padding-left: 1.6em;
+	padding-left: round( down, 1.6em, 1px );
+	padding-right: 1.6em;
+	padding-right: round( down, 1.6em, 1px );
 }
 .sv-hh.sv-xy {
-	padding-top: 2.5em;
-	padding-top: round( down, 2.5em, 1px );
+	padding-right: 2.5em;
+	padding-right: round( down, 2.5em, 1px );
 }
 .sv-hw {
 	position: absolute;
@@ -54,30 +54,51 @@
 .sv-hd {
 	position: absolute;
 	display: flex;
-	align-items: flex-end;
-	height: 1em;
+	flex-direction: column;
+	width: 1em;
 }
 .sv-hdt {
-	left: 0;
-	top: -1.2em;
-}
-.sv-hdc {
-	top: -2.3em;
+	left: -1.3em;
+	top: 0;
 }
 .sv-hdb {
-	right: 0;
-	top: 9.2em;
+	left: 9.3em;
+	top: 2em;
 }
-.sv-hd .sv-p {
+.sv-hdb.sv-hdc {
+	left: 10.3em;
+}
+.sv-hs {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: none;
+	width: 1em;
+	height: 1em;
+}
+.sv-hs .sv-p {
 	position: relative;
 	flex: none;
 }
+.sv-hf .sv-p {
+	opacity: 0.2;
+}
 .sv-hn {
-	margin: 0 0.1em 0.05em -0.05em;
-	font-size: 0.5em;
+	position: absolute;
+	right: -0.1em;
+	bottom: 0.02em;
+	z-index: 3;
+	min-width: 0.5em;
+	padding: 0.03em 0.08em;
+	border: 1px solid #f3d89b;
+	border-radius: 0.15em;
+	background: #1a1208;
+	color: #f3d89b;
+	font-size: 0.42em;
 	font-weight: bold;
-	line-height: 1;
-	color: #1a1208;
+	line-height: 1.2;
+	text-align: center;
 }
 /* the frame, a shadow so that it takes no room */
 .sv-board .bv-grid {
@@ -150,35 +171,39 @@
    the biggest, then the gold and the silver (z3), the knight and the lance (z5), the pawn (z7) the smallest;
    the kanji as wide as in Lishogi's, but a tenth smaller, the strokes of the font being heavier */
 .sv-z1 {
-	width: 0.84em;
-	height: 0.96em;
-	margin: 0.02em 0.08em;
+	width: 0.82em;
+	height: 0.88em;
+	margin: 0.06em 0.09em;
 }
 .sv-z3 {
 	width: 0.74em;
-	height: 0.91em;
-	margin: 0.045em 0.13em;
+	height: 0.88em;
+	margin: 0.06em 0.13em;
 }
 .sv-z5 {
 	width: 0.7em;
-	height: 0.86em;
-	margin: 0.07em 0.15em;
+	height: 0.84em;
+	margin: 0.08em 0.15em;
 }
 .sv-z7 {
 	width: 0.68em;
-	height: 0.81em;
-	margin: 0.095em 0.16em;
+	height: 0.8em;
+	margin: 0.1em 0.16em;
 }
 .sv-p.sv-z1 i {
-	font-size: 0.58em;
+	margin-top: 0.2em;
+	font-size: 0.56em;
 }
 .sv-p.sv-z3 i {
+	margin-top: 0.22em;
 	font-size: 0.51em;
 }
 .sv-p.sv-z5 i {
+	margin-top: 0.26em;
 	font-size: 0.47em;
 }
 .sv-p.sv-z7 i {
+	margin-top: 0.34em;
 	font-size: 0.46em;
 }
 .sv-p i {
