@@ -59,7 +59,7 @@
 		};
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
-			{ duration: duration, easing: 'ease-in-out' }
+			{ duration: duration, easing: 'cubic-bezier( 0.4, 0, 0.2, 1 )' }
 		);
 		a.onfinish = done;
 		a.oncancel = done;
@@ -78,12 +78,18 @@
 		} );
 		if ( pending.length && !scheduled ) {
 			scheduled = true;
-			setTimeout( function () {
+			// before the next frame is painted, so that no frame shows a piece on its new square before it slides
+			var run = function () {
 				var batch = pending;
 				pending = [];
 				scheduled = false;
 				changed( batch );
-			}, 0 );
+			};
+			if ( window.requestAnimationFrame ) {
+				window.requestAnimationFrame( run );
+			} else {
+				setTimeout( run, 0 );
+			}
 		}
 	}
 
@@ -132,6 +138,7 @@
 		} );
 		var usedShown = [];
 		var usedHidden = [];
+		var movers = [];
 		pairs.forEach( function ( p ) {
 			if ( usedShown.indexOf( p.s ) < 0 && usedHidden.indexOf( p.h ) < 0 ) {
 				usedShown.push( p.s );
@@ -141,9 +148,47 @@
 				ms = isNaN( ms ) ? DURATION : ms;
 				if ( p.d > 0 && ms > 0 ) {
 					slide( p.s, p.dx, p.dy, ms );
+					movers.push( { s: p.s, h: p.h, ms: ms, to: placeOf( p.s ), from: placeOf( p.h ) } );
 				}
 			}
 		} );
+		// a piece taken: it stays under the one that takes it, and fades when that one arrives; taken back, it
+		// comes back as the other leaves
+		movers.forEach( function ( m ) {
+			shown.forEach( function ( s ) {
+				if ( usedShown.indexOf( s ) < 0 && closest( s, '.bv-grid' ) === closest( m.s, '.bv-grid' ) && near( placeOf( s ), m.from ) ) {
+					fade( s, 0, 1, 0, m.ms * 0.5 );
+				}
+			} );
+			hidden.forEach( function ( h ) {
+				if ( usedHidden.indexOf( h ) < 0 && closest( h, '.bv-grid' ) === closest( m.s, '.bv-grid' ) && near( placeOf( h ), m.to ) ) {
+					ghost( h, m.ms );
+				}
+			} );
+		} );
+	}
+	function near( a, b ) {
+		return a && b && Math.abs( a.x - b.x ) < 1 && Math.abs( a.y - b.y ) < 1;
+	}
+	function fade( el, from, to, delay, duration ) {
+		el.animate( [ { opacity: from }, { opacity: to } ], { duration: duration, delay: delay, easing: 'ease-out' } );
+	}
+	// a copy of a piece that has just been hidden, kept on its square for the length of the slide, then faded out
+	function ghost( el, ms ) {
+		var copy = el.cloneNode( true );
+		copy.className = copy.className.replace( /\bmw-[\w-]+/g, '' );
+		copy.removeAttribute( 'id' );
+		copy.style.pointerEvents = 'none';
+		copy.setAttribute( 'aria-hidden', 'true' );
+		el.parentNode.insertBefore( copy, el );
+		var a = copy.animate( [ { opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 } ], { duration: ms, easing: 'ease-out' } );
+		var remove = function () {
+			if ( copy.parentNode ) {
+				copy.parentNode.removeChild( copy );
+			}
+		};
+		a.onfinish = remove;
+		a.oncancel = remove;
 	}
 
 	new MutationObserver( collect ).observe( document.body, {
