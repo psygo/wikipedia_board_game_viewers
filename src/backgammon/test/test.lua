@@ -229,6 +229,20 @@ do
 	hasNot( 'XSS: a move is escaped', p.main( mw.frame( { moves = '31: <script>' } ) ), '<script>' )
 end
 
+---------------------------------------------------------------- animation=
+do
+	local function anim( v ) return build( { moves = GAME, animation = v } ) end
+	has( 'animation: milliseconds', anim( '300' ), 'data-anim="300"' )
+	has( 'animation: ms', anim( '150ms' ), 'data-anim="150"' )
+	has( 'animation: seconds', anim( '0.4s' ), 'data-anim="400"' )
+	has( 'animation: no', anim( 'no' ), 'data-anim="0"' )
+	hasNot( 'animation: not given', build( { moves = GAME } ), 'data-anim' )
+	local html, err = p._build( { moves = GAME, animation = 'fast' } )
+	check( 'animation: not a time', html == nil and err and err:find( 'animation=fast', 1, true ), tostring( err ) )
+	html, err = p._build( { moves = GAME, animation = '9s' } )
+	check( 'animation: too long', html == nil and err and err:find( 'at most 3 seconds', 1, true ), tostring( err ) )
+end
+
 print( 'backgammon: ' .. h.count .. ' checks' )
 print( ( h.failures == 0 and 'ok: ' or 'FAILED: ' ) .. ( h.count - h.failures ) .. '/' .. h.count .. ' checks passed' )
 os.exit( h.failures == 0 and 0 or 1 )

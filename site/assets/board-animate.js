@@ -19,7 +19,7 @@
  */
 ( function () {
 	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
-	var DURATION = 220; // ms
+	var DURATION = 220; // ms, unless the viewer says otherwise with animation= (its data-anim, in ms; 0: none)
 	var MAX = 6; // pieces shown by one click, beyond which nothing is animated
 
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
@@ -52,14 +52,14 @@
 		return { x: x * size, y: y * size };
 	}
 
-	function slide( el, dx, dy ) {
+	function slide( el, dx, dy, duration ) {
 		el.style.zIndex = '3';
 		var done = function () {
 			el.style.zIndex = '';
 		};
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
-			{ duration: DURATION, easing: 'ease-out' }
+			{ duration: duration, easing: 'ease-out' }
 		);
 		a.onfinish = done;
 		a.oncancel = done;
@@ -136,8 +136,11 @@
 			if ( usedShown.indexOf( p.s ) < 0 && usedHidden.indexOf( p.h ) < 0 ) {
 				usedShown.push( p.s );
 				usedHidden.push( p.h );
-				if ( p.d > 0 ) {
-					slide( p.s, p.dx, p.dy );
+				var box = closest( p.s, '.bv' );
+				var ms = box ? parseInt( box.getAttribute( 'data-anim' ), 10 ) : NaN;
+				ms = isNaN( ms ) ? DURATION : ms;
+				if ( p.d > 0 && ms > 0 ) {
+					slide( p.s, p.dx, p.dy, ms );
 				}
 			}
 		} );

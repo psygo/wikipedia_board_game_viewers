@@ -134,6 +134,22 @@ function C.align( args )
 	return align
 end
 
+-- animation= : how long a piece takes to slide to its square, for the optional script src/common/js/board-animate.js,
+-- which reads it from the viewer's data-anim attribute: a number of milliseconds (300), "300ms", "0.3s", or no
+-- (0, no slide). nil when not given: the script's own default. The slide is the script's, not the module's.
+function C.animation( args )
+	local v = trim( args.animation )
+	if not v then return nil end
+	if NO[ v:lower() ] then return 0 end
+	local n, unit = v:lower():match( '^(%d*%.?%d+)%s*(m?s?)$' )
+	n = tonumber( n )
+	if not n then C.fail( 'animation=' .. v .. ': a time like 300, 300ms or 0.3s, or no' ) end
+	if unit == 's' then n = n * 1000 end
+	n = math.floor( n + 0.5 )
+	if n > 3000 then C.fail( 'animation=' .. v .. ': at most 3 seconds' ) end
+	return n
+end
+
 -- nil: the default step, within the budget; false: no « »; a number: that step, whatever the size.
 function C.jump( args )
 	local jump = trim( args.jump )
@@ -355,12 +371,13 @@ end
 --   o.width    the width (a CSS length), o.align, o.wood (the board's width in tiles, padding included)
 --   o.head     the title and players (C.header); o.label the board's description for screen readers
 --   o.w, o.h   the size of the board's grid, in tiles; o.grid its HTML (squares, lines, pieces)
+--   o.anim     the slide time in ms (C.animation), as the viewer's data-anim, or nil
 --   o.boardClass   more classes of the board (the game's, for its coordinates)
 --   o.navs     the captions when stepping, o.below a fixed board's caption; o.caption wikitext
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', '" style="width:', o.width, ';',
-		C.tileStyle( o.wood ), '">',
+		C.tileStyle( o.wood ), '"', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',

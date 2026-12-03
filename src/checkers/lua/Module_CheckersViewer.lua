@@ -27,6 +27,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.2em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 220 ms.
 --   comments  yes/no: the record's comments under the board, default yes.
 --   info      yes/no: the lines above the board, default yes.
 --   title, black, white, date, result   wikitext that replaces what the record says.
@@ -332,7 +333,7 @@ local function build( args )
 		layers, below = C.fixed( items, s0 ), ''
 	end
 	return C.viewer( {
-		game = 'dv', width = C.width( args ) or ( num( 8 * TILE ) .. 'em' ), align = C.align( args ), wood = 8 + 2 * PAD,
+		game = 'dv', anim = C.animation( args ), width = C.width( args ) or ( num( 8 * TILE ) .. 'em' ), align = C.align( args ), wood = 8 + 2 * PAD,
 		head = C.flag( args.info, true ) and header( tags, args, interactive and last or nil ) or '',
 		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers,
 		navs = navs, below = below, caption = trim( args.caption ),

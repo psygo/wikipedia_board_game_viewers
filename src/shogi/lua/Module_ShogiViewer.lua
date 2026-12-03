@@ -29,6 +29,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.1em per square.
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
+--   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 220 ms.
 --   info      yes/no: the lines above the board, default yes.
 --   title, black, white, date, result   wikitext for the lines above the board (a USI record has none).
 --   caption   wikitext under the board.
@@ -368,7 +369,7 @@ local function build( args )
 	end
 	local extra = coords and MARGIN or 0
 	return C.viewer( {
-		game = 'sv', width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
+		game = 'sv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
 		boardClass = coords and 'sv-xy' or nil,
 		head = head, label = MSG.board, w = 9, h = 9, grid = table.concat( grid ) .. layers,
 		navs = navs, below = below, caption = trim( args.caption ),
