@@ -1,29 +1,917 @@
 /*
- * Lets the reader pick up the pieces of the board viewers of src/ (chess, shogi, xiangqi, janggi,
- * checkers, backgammon) and drop them on another square, to try a line. Optional, like the arrow keys and
- * the slide: the viewer works without it. On a wiki it is a gadget (MediaWiki:Gadget-BoardDrag.js) or a
- * user script; see README.md. The Go viewer has no moving pieces and does not need it.
+ * Lets the reader play on the boards of the viewers of src/ (chess, shogi, xiangqi, janggi, checkers), with
+ * the rules of each game. Optional, like the arrow keys and the slide: the viewer works without it. On a
+ * wiki it is a gadget (MediaWiki:Gadget-BoardDrag.js) or a user script; see README.md. The Go viewer has no
+ * moving pieces and does not use it; backgammon needs dice, and is not played yet.
  *
- * It is a sandbox, not a game: a piece goes where it is dropped (to the nearest square, kept on the board),
- * the piece that was there is taken off, and no rule is checked. Any button of the viewer (or an arrow key)
- * puts everything back as the record has it; Escape does it too. The pieces are the viewers' own elements,
- * moved with their left and top, so nothing is added to the page but this stylesheet.
- * The cursor is a pointer over a piece that can be picked up, and a grabbing hand while it is held.
+ * Press a piece of the side to move (or touch it): the squares it can go to are marked, and only those can be
+ * chosen, by dropping the piece on one (drag) or by clicking one. The turns alternate, a promotion asks
+ * what it should be (shogi: promote or not), shogi pieces in hand are dropped from the tray over the board.
+ * A move slides, as in the record. A button of the viewer, an arrow key or Escape goes back to the record.
+ *
+ * What it reads from the page, written by the modules (Module:BoardCommon, C.playItems and C.palette): the
+ * position after each move of the record, as the game's notation in the attribute data-pos of a hidden
+ * element that is shown with its state, and a palette (.bv-pal) with a drawn copy of each kind of piece, which
+ * is cloned to draw the pieces of the new positions. So the script knows the rules, and nothing of how a
+ * game draws its pieces. The pieces it draws are in a layer over the board, which hides those of the record.
+ *
+ * The rules are in GAMES, one engine each: parse( notation ), moves( state ), apply( state, move ), and what
+ * the page needs to draw (cell, sqAt, pieces...). They are tested in node (tools/test_play.js, perft).
  * ES5, as gadgets are by default.
  */
 ( function () {
-	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c, .gv-q';
-	var KEEPS = '.gv-c, .gv-q'; // backgammon: pieces share a point, none is taken off
+	var GAMES = {};
 
+	function abs( x ) {
+		return x < 0 ? -x : x;
+	}
+	function sign( x ) {
+		return x > 0 ? 1 : ( x < 0 ? -1 : 0 );
+	}
+	function merge( a, b ) {
+		var o = {}, k;
+		for ( k in a ) {
+			o[ k ] = a[ k ];
+		}
+		for ( k in b ) {
+			o[ k ] = b[ k ];
+		}
+		return o;
+	}
+	function find( b, pc, from, to ) {
+		for ( var i = from; i < to; i++ ) {
+			if ( b[ i ] === pc ) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/* ------------------------------------------------------------------------------------------ chess
+	 * Squares 0 to 63, a1 = 0, h8 = 63. The position is a FEN: { b, turn: 'w'|'b', castle: 'KQkq', ep } */
+	GAMES.cv = ( function () {
+		var KN = [ [ 1, 2 ], [ 2, 1 ], [ 2, -1 ], [ 1, -2 ], [ -1, -2 ], [ -2, -1 ], [ -2, 1 ], [ -1, 2 ] ];
+		var KI = [ [ 1, 0 ], [ 1, 1 ], [ 0, 1 ], [ -1, 1 ], [ -1, 0 ], [ -1, -1 ], [ 0, -1 ], [ 1, -1 ] ];
+		var RO = [ [ 1, 0 ], [ 0, 1 ], [ -1, 0 ], [ 0, -1 ] ];
+		var BI = [ [ 1, 1 ], [ -1, 1 ], [ -1, -1 ], [ 1, -1 ] ];
+
+		function white( p ) {
+			return p < 'a';
+		}
+		function parse( s ) {
+			var f = s.split( ' ' ), b = [], rows = f[ 0 ].split( '/' ), i, j, c, ch;
+			for ( i = 0; i < 8; i++ ) {
+				c = 0;
+				for ( j = 0; j < rows[ i ].length; j++ ) {
+					ch = rows[ i ].charAt( j );
+					if ( ch >= '1' && ch <= '8' ) {
+						c += +ch;
+					} else {
+						b[ ( 7 - i ) * 8 + c++ ] = ch;
+					}
+				}
+			}
+			return {
+				b: b, turn: f[ 1 ], castle: f[ 2 ] === '-' ? '' : f[ 2 ],
+				ep: f[ 3 ] && f[ 3 ] !== '-' ? ( f[ 3 ].charCodeAt( 1 ) - 49 ) * 8 + f[ 3 ].charCodeAt( 0 ) - 97 : -1
+			};
+		}
+		function attacked( b, sq, by ) {
+			var x = sq & 7, y = sq >> 3, w = by === 'w', i;
+			function at( dx, dy ) {
+				var X = x + dx, Y = y + dy;
+				return X >= 0 && X < 8 && Y >= 0 && Y < 8 ? b[ Y * 8 + X ] : undefined;
+			}
+			function ray( dirs, a, q ) {
+				var k, X, Y, p;
+				for ( k = 0; k < 4; k++ ) {
+					X = x + dirs[ k ][ 0 ];
+					Y = y + dirs[ k ][ 1 ];
+					while ( X >= 0 && X < 8 && Y >= 0 && Y < 8 ) {
+						p = b[ Y * 8 + X ];
+						if ( p ) {
+							if ( p === a || p === q ) {
+								return true;
+							}
+							break;
+						}
+						X += dirs[ k ][ 0 ];
+						Y += dirs[ k ][ 1 ];
+					}
+				}
+				return false;
+			}
+			if ( at( -1, w ? -1 : 1 ) === ( w ? 'P' : 'p' ) || at( 1, w ? -1 : 1 ) === ( w ? 'P' : 'p' ) ) {
+				return true;
+			}
+			for ( i = 0; i < 8; i++ ) {
+				if ( at( KN[ i ][ 0 ], KN[ i ][ 1 ] ) === ( w ? 'N' : 'n' ) || at( KI[ i ][ 0 ], KI[ i ][ 1 ] ) === ( w ? 'K' : 'k' ) ) {
+					return true;
+				}
+			}
+			return ray( RO, w ? 'R' : 'r', w ? 'Q' : 'q' ) || ray( BI, w ? 'B' : 'b', w ? 'Q' : 'q' );
+		}
+		function pseudo( st ) {
+			var b = st.b, w = st.turn === 'w', out = [], a, p, t, x, y, i, k, X, Y, q, d, dirs;
+			function add( from, to, extra ) {
+				out.push( merge( { from: from, to: to }, extra ) );
+			}
+			function pawn( from, to, extra, promo ) {
+				var j, qq;
+				if ( promo ) {
+					for ( j = 0; j < 4; j++ ) {
+						qq = 'qrbn'.charAt( j );
+						add( from, to, merge( extra, { promo: qq, as: w ? qq.toUpperCase() : qq } ) );
+					}
+				} else {
+					add( from, to, extra );
+				}
+			}
+			for ( a = 0; a < 64; a++ ) {
+				p = b[ a ];
+				if ( !p || white( p ) !== w ) {
+					continue;
+				}
+				x = a & 7;
+				y = a >> 3;
+				t = p.toLowerCase();
+				if ( t === 'p' ) {
+					d = w ? 1 : -1;
+					Y = y + d;
+					if ( Y < 0 || Y > 7 ) {
+						continue;
+					}
+					if ( !b[ Y * 8 + x ] ) {
+						pawn( a, Y * 8 + x, null, Y === ( w ? 7 : 0 ) );
+						if ( y === ( w ? 1 : 6 ) && !b[ ( y + 2 * d ) * 8 + x ] ) {
+							add( a, ( y + 2 * d ) * 8 + x, { dbl: Y * 8 + x } );
+						}
+					}
+					for ( k = -1; k <= 1; k += 2 ) {
+						X = x + k;
+						if ( X < 0 || X > 7 ) {
+							continue;
+						}
+						q = b[ Y * 8 + X ];
+						if ( q && white( q ) !== w ) {
+							pawn( a, Y * 8 + X, { cap: true }, Y === ( w ? 7 : 0 ) );
+						} else if ( !q && Y * 8 + X === st.ep ) {
+							add( a, Y * 8 + X, { ep: true, cap: true } );
+						}
+					}
+				} else if ( t === 'n' || t === 'k' ) {
+					dirs = t === 'n' ? KN : KI;
+					for ( i = 0; i < 8; i++ ) {
+						X = x + dirs[ i ][ 0 ];
+						Y = y + dirs[ i ][ 1 ];
+						if ( X < 0 || X > 7 || Y < 0 || Y > 7 ) {
+							continue;
+						}
+						q = b[ Y * 8 + X ];
+						if ( !q || white( q ) !== w ) {
+							add( a, Y * 8 + X, q ? { cap: true } : null );
+						}
+					}
+					if ( t === 'k' && a === ( w ? 4 : 60 ) ) {
+						k = w ? 0 : 56;
+						if ( st.castle.indexOf( w ? 'K' : 'k' ) >= 0 && b[ k + 7 ] === ( w ? 'R' : 'r' ) && !b[ k + 5 ] && !b[ k + 6 ] ) {
+							add( a, k + 6, { castle: 'K' } );
+						}
+						if ( st.castle.indexOf( w ? 'Q' : 'q' ) >= 0 && b[ k ] === ( w ? 'R' : 'r' ) && !b[ k + 1 ] && !b[ k + 2 ] && !b[ k + 3 ] ) {
+							add( a, k + 2, { castle: 'Q' } );
+						}
+					}
+				} else {
+					dirs = t === 'r' ? RO : ( t === 'b' ? BI : RO.concat( BI ) );
+					for ( i = 0; i < dirs.length; i++ ) {
+						X = x + dirs[ i ][ 0 ];
+						Y = y + dirs[ i ][ 1 ];
+						while ( X >= 0 && X < 8 && Y >= 0 && Y < 8 ) {
+							q = b[ Y * 8 + X ];
+							if ( q ) {
+								if ( white( q ) !== w ) {
+									add( a, Y * 8 + X, { cap: true } );
+								}
+								break;
+							}
+							add( a, Y * 8 + X );
+							X += dirs[ i ][ 0 ];
+							Y += dirs[ i ][ 1 ];
+						}
+					}
+				}
+			}
+			return out;
+		}
+		function apply( st, m ) {
+			var b = st.b.slice(), w = st.turn === 'w', p = b[ m.from ], castle = st.castle, base = w ? 0 : 56;
+			b[ m.from ] = undefined;
+			if ( m.ep ) {
+				b[ ( m.from >> 3 ) * 8 + ( m.to & 7 ) ] = undefined;
+			}
+			b[ m.to ] = m.promo ? m.as : p;
+			if ( m.castle === 'K' ) {
+				b[ base + 7 ] = undefined;
+				b[ base + 5 ] = w ? 'R' : 'r';
+			} else if ( m.castle === 'Q' ) {
+				b[ base ] = undefined;
+				b[ base + 3 ] = w ? 'R' : 'r';
+			}
+			if ( p.toLowerCase() === 'k' ) {
+				castle = castle.replace( w ? /[KQ]/g : /[kq]/g, '' );
+			}
+			[ m.from, m.to ].forEach( function ( sq ) {
+				castle = sq === 0 ? castle.replace( 'Q', '' ) : ( sq === 7 ? castle.replace( 'K', '' ) :
+					( sq === 56 ? castle.replace( 'q', '' ) : ( sq === 63 ? castle.replace( 'k', '' ) : castle ) ) );
+			} );
+			return { b: b, turn: w ? 'b' : 'w', castle: castle, ep: m.dbl !== undefined ? m.dbl : -1 };
+		}
+		function check( st ) {
+			var k = find( st.b, st.turn === 'w' ? 'K' : 'k', 0, 64 );
+			return k >= 0 && attacked( st.b, k, st.turn === 'w' ? 'b' : 'w' ) ? k : -1;
+		}
+		function moves( st ) {
+			var me = st.turn, opp = me === 'w' ? 'b' : 'w', king = me === 'w' ? 'K' : 'k';
+			return pseudo( st ).filter( function ( m ) {
+				if ( m.castle && ( attacked( st.b, m.from, opp ) || attacked( st.b, ( m.from + m.to ) / 2, opp ) ) ) {
+					return false;
+				}
+				var nb = apply( st, m ).b, k = find( nb, king, 0, 64 );
+				return k < 0 || !attacked( nb, k, opp );
+			} );
+		}
+		return {
+			W: 8, H: 8, parse: parse, moves: moves, apply: apply, check: check,
+			cell: function ( sq ) {
+				return [ sq & 7, 7 - ( sq >> 3 ) ];
+			},
+			sqAt: function ( x, y ) {
+				return x < 0 || x > 7 || y < 0 || y > 7 ? -1 : ( 7 - y ) * 8 + x;
+			},
+			owner: function ( key ) {
+				return white( key ) ? 'w' : 'b';
+			},
+			pieces: function ( st ) {
+				var out = [], i;
+				for ( i = 0; i < 64; i++ ) {
+					if ( st.b[ i ] ) {
+						out.push( { sq: i, key: st.b[ i ] } );
+					}
+				}
+				return out;
+			},
+			status: function ( st, mv ) {
+				var w = st.turn === 'w', chk = check( st ) >= 0;
+				if ( !mv.length ) {
+					return chk ? 'Checkmate: ' + ( w ? 'Black' : 'White' ) + ' wins' : 'Stalemate';
+				}
+				return ( w ? 'White' : 'Black' ) + ' to move' + ( chk ? ', check' : '' );
+			}
+		};
+	}() );
+
+	/* ------------------------------------------------------------------------------------------ shogi
+	 * Squares 0 to 80 from the top left as drawn (column 0 is file 9, row 0 is rank a). A piece is 'P' (Black,
+	 * uppercase), 'p' (White), '+P' promoted. The position is an SFEN: { b, turn: 'b'|'w', hand: { b, w } }. */
+	GAMES.sv = ( function () {
+		var STEP = {
+			P: [ [ 0, 1 ] ], N: [ [ -1, 2 ], [ 1, 2 ] ],
+			S: [ [ 0, 1 ], [ -1, 1 ], [ 1, 1 ], [ -1, -1 ], [ 1, -1 ] ],
+			G: [ [ 0, 1 ], [ -1, 1 ], [ 1, 1 ], [ -1, 0 ], [ 1, 0 ], [ 0, -1 ] ],
+			K: [ [ 0, 1 ], [ -1, 1 ], [ 1, 1 ], [ -1, 0 ], [ 1, 0 ], [ 0, -1 ], [ -1, -1 ], [ 1, -1 ] ]
+		};
+		var LINE = {
+			L: [ [ 0, 1 ] ], R: [ [ 0, 1 ], [ 0, -1 ], [ 1, 0 ], [ -1, 0 ] ], B: [ [ 1, 1 ], [ 1, -1 ], [ -1, 1 ], [ -1, -1 ] ]
+		};
+		var HAND = 'RBGSNLP';
+
+		function own( p ) {
+			return p.charAt( p.length - 1 ) < 'a' ? 'b' : 'w';
+		}
+		function kind( p ) {
+			return p.charAt( p.length - 1 ).toUpperCase();
+		}
+		function prom( p ) {
+			return p.charAt( 0 ) === '+';
+		}
+		function parse( s ) {
+			var f = s.split( ' ' ), b = [], rows = f[ 0 ].split( '/' ), st, i, j, c, ch, plus, m, re;
+			for ( i = 0; i < 9; i++ ) {
+				c = 0;
+				plus = false;
+				for ( j = 0; j < rows[ i ].length; j++ ) {
+					ch = rows[ i ].charAt( j );
+					if ( ch >= '1' && ch <= '9' ) {
+						c += +ch;
+					} else if ( ch === '+' ) {
+						plus = true;
+					} else {
+						b[ i * 9 + c++ ] = ( plus ? '+' : '' ) + ch;
+						plus = false;
+					}
+				}
+			}
+			st = { b: b, turn: f[ 1 ], hand: { b: {}, w: {} } };
+			if ( f[ 2 ] && f[ 2 ] !== '-' ) {
+				re = /(\d*)([RBGSNLPrbgsnlp])/g;
+				while ( ( m = re.exec( f[ 2 ] ) ) ) {
+					st.hand[ m[ 2 ] < 'a' ? 'b' : 'w' ][ m[ 2 ].toUpperCase() ] = ( +m[ 1 ] || 1 );
+				}
+			}
+			return st;
+		}
+		// where a piece on a can go: empty squares and those of the other side
+		function targets( b, pc, a ) {
+			var out = [], me = own( pc ), dir = me === 'b' ? -1 : 1, k = kind( pc ), x = a % 9, y = ( a / 9 ) | 0;
+			var steps, lines, i, X, Y, t;
+			if ( prom( pc ) ) {
+				if ( k === 'R' ) {
+					steps = [ [ 1, 1 ], [ -1, 1 ], [ 1, -1 ], [ -1, -1 ] ];
+					lines = LINE.R;
+				} else if ( k === 'B' ) {
+					steps = [ [ 0, 1 ], [ 0, -1 ], [ 1, 0 ], [ -1, 0 ] ];
+					lines = LINE.B;
+				} else {
+					steps = STEP.G;
+				}
+			} else {
+				steps = STEP[ k ];
+				lines = LINE[ k ];
+			}
+			for ( i = 0; steps && i < steps.length; i++ ) {
+				X = x + steps[ i ][ 0 ];
+				Y = y + steps[ i ][ 1 ] * dir;
+				if ( X >= 0 && X < 9 && Y >= 0 && Y < 9 && ( !b[ Y * 9 + X ] || own( b[ Y * 9 + X ] ) !== me ) ) {
+					out.push( Y * 9 + X );
+				}
+			}
+			for ( i = 0; lines && i < lines.length; i++ ) {
+				X = x + lines[ i ][ 0 ];
+				Y = y + lines[ i ][ 1 ] * dir;
+				while ( X >= 0 && X < 9 && Y >= 0 && Y < 9 ) {
+					t = Y * 9 + X;
+					if ( b[ t ] ) {
+						if ( own( b[ t ] ) !== me ) {
+							out.push( t );
+						}
+						break;
+					}
+					out.push( t );
+					X += lines[ i ][ 0 ];
+					Y += lines[ i ][ 1 ] * dir;
+				}
+			}
+			return out;
+		}
+		function attacked( b, sq, by ) {
+			for ( var a = 0; a < 81; a++ ) {
+				if ( b[ a ] && own( b[ a ] ) === by && targets( b, b[ a ], a ).indexOf( sq ) >= 0 ) {
+					return true;
+				}
+			}
+			return false;
+		}
+		// the last row(s) where a piece could never move again
+		function dead( me, k, row ) {
+			var far = me === 'b' ? row : 8 - row;
+			return ( ( k === 'P' || k === 'L' ) && far === 0 ) || ( k === 'N' && far <= 1 );
+		}
+		function pseudo( st ) {
+			var b = st.b, me = st.turn, out = [], a, p, ts, i, t, k, kk, z, canP, must, f;
+			z = function ( i2 ) {
+				return me === 'b' ? i2 < 27 : i2 >= 54;
+			};
+			for ( a = 0; a < 81; a++ ) {
+				p = b[ a ];
+				if ( !p || own( p ) !== me ) {
+					continue;
+				}
+				k = kind( p );
+				ts = targets( b, p, a );
+				for ( i = 0; i < ts.length; i++ ) {
+					t = ts[ i ];
+					canP = !prom( p ) && 'RBSNLP'.indexOf( k ) >= 0 && ( z( a ) || z( t ) );
+					must = !prom( p ) && dead( me, k, ( t / 9 ) | 0 );
+					if ( !must ) {
+						out.push( { from: a, to: t, cap: !!b[ t ] } );
+					}
+					if ( canP ) {
+						out.push( { from: a, to: t, cap: !!b[ t ], promo: true, as: '+' + p } );
+					}
+				}
+			}
+			for ( kk = 0; kk < 7; kk++ ) {
+				k = HAND.charAt( kk );
+				if ( !st.hand[ me ][ k ] ) {
+					continue;
+				}
+				for ( t = 0; t < 81; t++ ) {
+					if ( b[ t ] || dead( me, k, ( t / 9 ) | 0 ) ) {
+						continue;
+					}
+					if ( k === 'P' ) { // two pawns on a file
+						f = false;
+						for ( i = t % 9; i < 81; i += 9 ) {
+							if ( b[ i ] === ( me === 'b' ? 'P' : 'p' ) ) {
+								f = true;
+							}
+						}
+						if ( f ) {
+							continue;
+						}
+					}
+					out.push( { from: -1, to: t, drop: k, as: me === 'b' ? k : k.toLowerCase() } );
+				}
+			}
+			return out;
+		}
+		function apply( st, m ) {
+			var b = st.b.slice(), me = st.turn, hand = { b: {}, w: {} }, k, c;
+			for ( c in { b: 1, w: 1 } ) {
+				for ( k in st.hand[ c ] ) {
+					hand[ c ][ k ] = st.hand[ c ][ k ];
+				}
+			}
+			if ( m.drop ) {
+				hand[ me ][ m.drop ]--;
+				if ( !hand[ me ][ m.drop ] ) {
+					delete hand[ me ][ m.drop ];
+				}
+				b[ m.to ] = m.as;
+			} else {
+				if ( b[ m.to ] ) {
+					k = kind( b[ m.to ] );
+					hand[ me ][ k ] = ( hand[ me ][ k ] || 0 ) + 1;
+				}
+				b[ m.to ] = m.promo ? m.as : b[ m.from ];
+				b[ m.from ] = undefined;
+			}
+			return { b: b, turn: me === 'b' ? 'w' : 'b', hand: hand };
+		}
+		function kingSq( b, me ) {
+			return find( b, me === 'b' ? 'K' : 'k', 0, 81 );
+		}
+		function check( st ) {
+			var k = kingSq( st.b, st.turn );
+			return k >= 0 && attacked( st.b, k, st.turn === 'b' ? 'w' : 'b' ) ? k : -1;
+		}
+		function legal( st, deep ) {
+			var me = st.turn, opp = me === 'b' ? 'w' : 'b';
+			return pseudo( st ).filter( function ( m ) {
+				var nx = apply( st, m ), k = kingSq( nx.b, me ), ok = k < 0 || !attacked( nx.b, k, opp ), ko;
+				if ( ok && deep && m.drop === 'P' ) { // a pawn dropped to mate is not allowed
+					ko = kingSq( nx.b, opp );
+					if ( ko >= 0 && attacked( nx.b, ko, me ) && !legal( nx, false ).length ) {
+						ok = false;
+					}
+				}
+				return ok;
+			} );
+		}
+		return {
+			W: 9, H: 9, parse: parse, check: check,
+			moves: function ( st ) {
+				return legal( st, true );
+			},
+			apply: apply,
+			cell: function ( sq ) {
+				return [ sq % 9, ( sq / 9 ) | 0 ];
+			},
+			sqAt: function ( x, y ) {
+				return x < 0 || x > 8 || y < 0 || y > 8 ? -1 : y * 9 + x;
+			},
+			owner: own,
+			hand: function ( st ) {
+				return st.hand;
+			},
+			pieces: function ( st ) {
+				var out = [], i;
+				for ( i = 0; i < 81; i++ ) {
+					if ( st.b[ i ] ) {
+						out.push( { sq: i, key: st.b[ i ] } );
+					}
+				}
+				return out;
+			},
+			status: function ( st, mv ) {
+				var b = st.turn === 'b', chk = check( st ) >= 0;
+				if ( !mv.length ) {
+					return 'Checkmate: ' + ( b ? 'White' : 'Black' ) + ' wins';
+				}
+				return ( b ? 'Black' : 'White' ) + ' to move' + ( chk ? ', check' : '' );
+			}
+		};
+	}() );
+
+	/* ------------------------------------------------------------------------- xiangqi and janggi
+	 * Squares 0 to 89, rank r (0 at the bottom) * 9 + file f. The first side is uppercase and moves up. */
+	function board9( s ) {
+		var f = s.split( ' ' ), b = [], rows = f[ 0 ].split( '/' ), i, j, c, ch;
+		for ( i = 0; i < 10; i++ ) {
+			c = 0;
+			for ( j = 0; j < rows[ i ].length; j++ ) {
+				ch = rows[ i ].charAt( j );
+				if ( ch >= '1' && ch <= '9' ) {
+					c += +ch;
+				} else {
+					b[ ( 9 - i ) * 9 + c++ ] = ch;
+				}
+			}
+		}
+		return b;
+	}
+	function between( b, a, t ) { // the pieces strictly between two squares on a line
+		var df = t % 9 - a % 9, dr = ( ( t / 9 ) | 0 ) - ( ( a / 9 ) | 0 ), n = Math.max( abs( df ), abs( dr) );
+		var sf = sign( df ), sr = sign( dr ), c = 0, k;
+		for ( k = 1; k < n; k++ ) {
+			if ( b[ a + sr * k * 9 + sf * k ] ) {
+				c++;
+			}
+		}
+		return c;
+	}
+	// the engine of a game of this family: canGo( b, a, t ) says whether the piece on a can go to t
+	function family( o ) {
+		function moves( st ) {
+			var me = st.turn, opp = o.other( me ), out = [], b = st.b, a, t, p, nb, k;
+			for ( a = 0; a < 90; a++ ) {
+				p = b[ a ];
+				if ( !p || o.owner( p ) !== me ) {
+					continue;
+				}
+				for ( t = 0; t < 90; t++ ) {
+					if ( t === a || ( b[ t ] && o.owner( b[ t ] ) === me ) || !o.canGo( b, a, t ) ) {
+						continue;
+					}
+					nb = b.slice();
+					nb[ t ] = p;
+					nb[ a ] = undefined;
+					k = find( nb, me === o.first ? 'K' : 'k', 0, 90 );
+					if ( k < 0 || !o.attacked( nb, k, opp ) ) {
+						out.push( { from: a, to: t, cap: !!b[ t ] } );
+					}
+				}
+			}
+			return out;
+		}
+		function apply( st, m ) {
+			var b = st.b.slice();
+			if ( !m.pass ) {
+				b[ m.to ] = b[ m.from ];
+				b[ m.from ] = undefined;
+			}
+			return { b: b, turn: o.other( st.turn ) };
+		}
+		function check( st ) {
+			var k = find( st.b, st.turn === o.first ? 'K' : 'k', 0, 90 );
+			return k >= 0 && o.attacked( st.b, k, o.other( st.turn ) ) ? k : -1;
+		}
+		return {
+			W: 9, H: 10, check: check, moves: moves, apply: apply, pass: o.pass,
+			parse: function ( s ) {
+				return { b: board9( s ), turn: s.split( ' ' )[ 1 ] === 'b' ? o.second : o.first };
+			},
+			cell: function ( sq ) {
+				return [ sq % 9, 9 - ( ( sq / 9 ) | 0 ) ];
+			},
+			sqAt: function ( x, y ) {
+				return x < 0 || x > 8 || y < 0 || y > 9 ? -1 : ( 9 - y ) * 9 + x;
+			},
+			owner: o.owner,
+			pieces: function ( st ) {
+				var out = [], i;
+				for ( i = 0; i < 90; i++ ) {
+					if ( st.b[ i ] ) {
+						out.push( { sq: i, key: st.b[ i ] } );
+					}
+				}
+				return out;
+			},
+			status: function ( st, mv ) {
+				var chk = check( st ) >= 0, me = st.turn;
+				if ( !mv.length ) {
+					return ( chk ? 'Checkmate: ' : 'Stalemate: ' ) + o.names[ o.other( me ) ] + ' wins';
+				}
+				return o.names[ me ] + ' to move' + ( chk ? ', check' : '' );
+			}
+		};
+	}
+	function attackedBy( o ) {
+		return function ( b, sq, by ) {
+			for ( var a = 0; a < 90; a++ ) {
+				if ( b[ a ] && o.owner( b[ a ] ) === by && a !== sq && o.canGo( b, a, sq ) ) {
+					return true;
+				}
+			}
+			return false;
+		};
+	}
+
+	GAMES.xv = ( function () {
+		var o = {
+			first: 'r', second: 'b', names: { r: 'Red', b: 'Black' },
+			owner: function ( pc ) {
+				return pc < 'a' ? 'r' : 'b';
+			},
+			other: function ( c ) {
+				return c === 'r' ? 'b' : 'r';
+			}
+		};
+		function inPalace( i, color ) {
+			var f = i % 9, r = ( i / 9 ) | 0;
+			return f >= 3 && f <= 5 && ( color === 'r' ? r <= 2 : r >= 7 );
+		}
+		o.canGo = function ( b, a, t ) {
+			var pc = b[ a ], me = o.owner( pc ), k = pc.toUpperCase();
+			var df = t % 9 - a % 9, dr = ( ( t / 9 ) | 0 ) - ( ( a / 9 ) | 0 ), adf = abs( df ), adr = abs( dr );
+			var fwd = me === 'r' ? 1 : -1, fr = ( a / 9 ) | 0, rb, leg, n, crossed;
+			if ( k === 'K' ) {
+				return adf + adr === 1 && inPalace( t, me );
+			}
+			if ( k === 'A' ) {
+				return adf === 1 && adr === 1 && inPalace( t, me );
+			}
+			if ( k === 'B' ) {
+				if ( adf !== 2 || adr !== 2 ) {
+					return false;
+				}
+				rb = ( t / 9 ) | 0;
+				if ( ( me === 'r' && rb > 4 ) || ( me === 'b' && rb < 5 ) ) {
+					return false;
+				}
+				return !b[ a + ( dr / 2 ) * 9 + df / 2 ];
+			}
+			if ( k === 'N' ) {
+				if ( !( ( adf === 1 && adr === 2 ) || ( adf === 2 && adr === 1 ) ) ) {
+					return false;
+				}
+				leg = adr === 2 ? a + ( dr / 2 ) * 9 : a + df / 2;
+				return !b[ leg ];
+			}
+			if ( k === 'R' ) {
+				return ( df === 0 || dr === 0 ) && between( b, a, t ) === 0;
+			}
+			if ( k === 'C' ) {
+				if ( df !== 0 && dr !== 0 ) {
+					return false;
+				}
+				n = between( b, a, t );
+				return b[ t ] ? n === 1 : n === 0;
+			}
+			if ( dr === fwd && df === 0 ) {
+				return true;
+			}
+			crossed = ( me === 'r' && fr >= 5 ) || ( me === 'b' && fr <= 4 );
+			return crossed && dr === 0 && adf === 1;
+		};
+		var plain = attackedBy( o );
+		// the generals may not face each other with nothing between
+		o.attacked = function ( b, sq, by ) {
+			var other = find( b, by === 'r' ? 'K' : 'k', 0, 90 );
+			if ( other >= 0 && other % 9 === sq % 9 && between( b, other, sq ) === 0 ) {
+				return true;
+			}
+			return plain( b, sq, by );
+		};
+		return family( o );
+	}() );
+
+	GAMES.jv = ( function () {
+		var o = {
+			first: 'c', second: 'h', names: { c: 'Cho', h: 'Han' }, pass: true,
+			owner: function ( pc ) {
+				return pc < 'a' ? 'c' : 'h';
+			},
+			other: function ( c ) {
+				return c === 'c' ? 'h' : 'c';
+			}
+		};
+		// a palace is 3 x 3 (files d to f, ranks 0-2 for Cho, 7-9 for Han); its diagonals join the corners and the centre
+		function palace( i ) {
+			var f = i % 9, r = ( i / 9 ) | 0;
+			if ( f < 3 || f > 5 ) {
+				return null;
+			}
+			if ( r <= 2 ) {
+				return { who: 'c', x: f - 3, y: r };
+			}
+			return r >= 7 ? { who: 'h', x: f - 3, y: r - 7 } : null;
+		}
+		function diagonal( a, t ) {
+			var pa = palace( a ), pb = palace( t );
+			return !!pa && !!pb && pa.who === pb.who && a !== t && ( pa.x + pa.y ) % 2 === 0 && ( pb.x + pb.y ) % 2 === 0 &&
+				abs( pa.x - pb.x ) === abs( pa.y - pb.y );
+		}
+		function screens( b, a, t ) { // how many pieces between, and the last one found
+			var df = t % 9 - a % 9, dr = ( ( t / 9 ) | 0 ) - ( ( a / 9 ) | 0 ), n = Math.max( abs( df ), abs( dr ) );
+			var sf = sign( df ), sr = sign( dr ), c = 0, last = null, k, p;
+			for ( k = 1; k < n; k++ ) {
+				p = b[ a + sr * k * 9 + sf * k ];
+				if ( p ) {
+					c++;
+					last = p;
+				}
+			}
+			return { n: c, last: last };
+		}
+		o.canGo = function ( b, a, t ) {
+			var pc = b[ a ], me = o.owner( pc ), k = pc.toUpperCase();
+			var df = t % 9 - a % 9, dr = ( ( t / 9 ) | 0 ) - ( ( a / 9 ) | 0 ), adf = abs( df ), adr = abs( dr );
+			var fwd = me === 'c' ? 1 : -1, straight = df === 0 || dr === 0, first, mid, leg, s, pt, pa;
+			if ( k === 'K' || k === 'A' ) {
+				pt = palace( t );
+				if ( !pt || pt.who !== me ) {
+					return false;
+				}
+				return adf + adr === 1 || ( adf === 1 && adr === 1 && diagonal( a, t ) );
+			}
+			if ( k === 'B' ) { // one step straight, then two diagonally, blocked on either step
+				if ( adr === 3 && adf === 2 ) {
+					first = a + sign( dr ) * 9;
+					mid = a + sign( dr ) * 18 + sign( df );
+				} else if ( adf === 3 && adr === 2 ) {
+					first = a + sign( df );
+					mid = a + sign( df ) * 2 + sign( dr ) * 9;
+				} else {
+					return false;
+				}
+				return !b[ first ] && !b[ mid ];
+			}
+			if ( k === 'N' ) {
+				if ( !( ( adf === 1 && adr === 2 ) || ( adf === 2 && adr === 1 ) ) ) {
+					return false;
+				}
+				leg = adr === 2 ? a + sign( dr ) * 9 : a + sign( df );
+				return !b[ leg ];
+			}
+			if ( k === 'R' ) {
+				return ( straight || diagonal( a, t ) ) && screens( b, a, t ).n === 0;
+			}
+			if ( k === 'C' ) {
+				if ( !( straight || diagonal( a, t ) ) ) {
+					return false;
+				}
+				if ( b[ t ] && b[ t ].toUpperCase() === 'C' ) {
+					return false; // never takes a cannon
+				}
+				s = screens( b, a, t );
+				return s.n === 1 && s.last.toUpperCase() !== 'C';
+			}
+			// a soldier: forward or sideways, and diagonally forward along the lines of the enemy palace
+			if ( dr === fwd && df === 0 ) {
+				return true;
+			}
+			if ( dr === 0 && adf === 1 ) {
+				return true;
+			}
+			pa = palace( a );
+			return dr === fwd && adf === 1 && !!pa && pa.who === o.other( me ) && diagonal( a, t );
+		};
+		o.attacked = attackedBy( o );
+		return family( o );
+	}() );
+
+	/* --------------------------------------------------------------------------------------- checkers
+	 * Squares 1 to 32 as in the notation; the position is "B:W21,K22:B1,2": the side to move, then the white
+	 * and the black pieces, K for a king. Black moves down the board (its rows grow), men do not go back, a
+	 * capture is compulsory and goes on while it can, a man that reaches the far row becomes a king and stops. */
+	GAMES.dv = ( function () {
+		function colRow( n ) {
+			var row = ( ( n - 1 ) / 4 ) | 0, idx = ( n - 1 ) % 4;
+			return [ row % 2 === 0 ? 2 * idx + 1 : 2 * idx, row ];
+		}
+		function squareAt( c, r ) {
+			return c < 0 || c > 7 || r < 0 || r > 7 || ( c + r ) % 2 === 0 ? -1 : r * 4 + ( c >> 1 ) + 1;
+		}
+		function parse( s ) {
+			var parts = s.split( ':' ), st = { b: [], turn: parts[ 0 ].toLowerCase() }, i, items, j, m;
+			for ( i = 1; i < parts.length; i++ ) {
+				items = parts[ i ].substring( 1 ).split( ',' );
+				for ( j = 0; j < items.length; j++ ) {
+					m = /^(K?)(\d+)$/.exec( items[ j ] );
+					if ( m ) {
+						st.b[ +m[ 2 ] ] = m[ 1 ] ? parts[ i ].charAt( 0 ) : parts[ i ].charAt( 0 ).toLowerCase();
+					}
+				}
+			}
+			return st;
+		}
+		function dirsOf( pc, me ) {
+			var d = me === 'b' ? 1 : -1;
+			return pc < 'a' ? [ [ 1, 1 ], [ -1, 1 ], [ 1, -1 ], [ -1, -1 ] ] : [ [ 1, d ], [ -1, d ] ];
+		}
+		function crown( me, sq ) {
+			return colRow( sq )[ 1 ] === ( me === 'b' ? 7 : 0 );
+		}
+		function jumps( b, me, start, sq, pc, caps, out ) {
+			var cr = colRow( sq ), dirs = dirsOf( pc, me ), found = false, i, mid, land, nc;
+			for ( i = 0; i < dirs.length; i++ ) {
+				mid = squareAt( cr[ 0 ] + dirs[ i ][ 0 ], cr[ 1 ] + dirs[ i ][ 1 ] );
+				land = squareAt( cr[ 0 ] + 2 * dirs[ i ][ 0 ], cr[ 1 ] + 2 * dirs[ i ][ 1 ] );
+				if ( mid > 0 && land > 0 && b[ mid ] && b[ mid ].toLowerCase() !== me && caps.indexOf( mid ) < 0 && ( !b[ land ] || land === start ) ) {
+					found = true;
+					nc = caps.concat( [ mid ] );
+					if ( pc < 'a' || !crown( me, land ) ) {
+						jumps( b, me, start, land, pc, nc, out );
+					} else {
+						out.push( { from: start, to: land, caps: nc, cap: true, crown: true } );
+					}
+				}
+			}
+			if ( !found && caps.length ) {
+				out.push( { from: start, to: sq, caps: caps, cap: true, crown: pc >= 'a' && crown( me, sq ) } );
+			}
+		}
+		function moves( st ) {
+			var me = st.turn, b = st.b, out = [], steps = [], a, pc, dirs, i, t, cr;
+			for ( a = 1; a <= 32; a++ ) {
+				pc = b[ a ];
+				if ( !pc || pc.toLowerCase() !== me ) {
+					continue;
+				}
+				jumps( b, me, a, a, pc, [], out );
+				cr = colRow( a );
+				dirs = dirsOf( pc, me );
+				for ( i = 0; i < dirs.length; i++ ) {
+					t = squareAt( cr[ 0 ] + dirs[ i ][ 0 ], cr[ 1 ] + dirs[ i ][ 1 ] );
+					if ( t > 0 && !b[ t ] ) {
+						steps.push( { from: a, to: t, caps: [], crown: pc >= 'a' && crown( me, t ) } );
+					}
+				}
+			}
+			return out.length ? out : steps; // a capture must be made
+		}
+		return {
+			W: 8, H: 8, parse: parse, moves: moves,
+			apply: function ( st, m ) {
+				var b = st.b.slice(), pc = b[ m.from ], i;
+				b[ m.from ] = undefined;
+				for ( i = 0; i < m.caps.length; i++ ) {
+					b[ m.caps[ i ] ] = undefined;
+				}
+				b[ m.to ] = m.crown ? st.turn.toUpperCase() : pc;
+				return { b: b, turn: st.turn === 'b' ? 'w' : 'b' };
+			},
+			cell: colRow,
+			sqAt: squareAt,
+			owner: function ( key ) {
+				return key.toLowerCase();
+			},
+			pieces: function ( st ) {
+				var out = [], i;
+				for ( i = 1; i <= 32; i++ ) {
+					if ( st.b[ i ] ) {
+						out.push( { sq: i, key: st.b[ i ] } );
+					}
+				}
+				return out;
+			},
+			status: function ( st, mv ) {
+				var b = st.turn === 'b';
+				return mv.length ? ( b ? 'Black' : 'White' ) + ' to move' + ( mv[ 0 ].cap ? ', a capture is compulsory' : '' ) :
+					( b ? 'White' : 'Black' ) + ' wins, no move left';
+			}
+		};
+	}() );
+
+	if ( typeof module !== 'undefined' && module.exports ) {
+		module.exports = GAMES;
+	}
+	if ( typeof document === 'undefined' ) {
+		return;
+	}
+
+	/* -------------------------------------------------------------------------------------------- page */
+	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p';
+	var MARKS = PIECE + ', .cv-h, .sv-h, .xv-h, .jv-h, .dv-h, .cv-k';
 	var css = document.createElement( 'style' );
 	css.textContent =
-		'.bv-grid :is(' + PIECE + '):not(.mw-collapsed){cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}' +
-		'.bd-held,.bd-holding .bv-grid *{cursor:grabbing!important}';
+		'.bd-on .bv-grid :is(' + MARKS + '){visibility:hidden}' +
+		'.bd-on .bv-grid .bd-layer :is(' + MARKS + '){visibility:visible}' +
+		'.bd-on .sv-hands{display:none}' +
+		'.bd-layer{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none}' +
+		'.bd-s,.bd-t,.bd-chc{position:absolute;width:1em;height:1em}' +
+		'.bd-s{background:rgba(255,214,51,.55)}' +
+		'.bd-t{cursor:pointer}' +
+		'.bd-t:after{content:"";position:absolute;left:50%;top:50%;width:.34em;height:.34em;margin:-.17em;border-radius:50%;background:rgba(20,85,30,.55)}' +
+		'.bd-tc:after{width:.84em;height:.84em;margin:-.42em;background:none;box-shadow:inset 0 0 0 .09em rgba(20,85,30,.6)}' +
+		'.bd-chc{background:rgba(255,255,255,.85);border-radius:.2em;box-shadow:0 0 .3em rgba(0,0,0,.4)}' +
+		'.bd-opt{cursor:pointer}' +
+		'.bd-held{z-index:6!important}' +
+		'.bd-holding,.bd-holding *{cursor:grabbing!important}' +
+		'.bd-hands{margin-top:.3em;color:#1a1208;line-height:1}' +
+		'.bd-hr{display:flex;align-items:center;gap:.3em;min-height:1.1em}' +
+		'.bd-hl{font-size:.8em}' +
+		'.bd-hc{display:inline-flex;align-items:center;font-size:1em}' +
+		'.bd-hc>.sv-p{position:relative;flex:none}' +
+		'.bd-hc>b{font-size:.5em;margin-left:.1em;font-weight:bold}' +
+		'.bd-hp{cursor:pointer}' +
+		'.bd-hs{outline:.08em solid #d8a800;outline-offset:.05em}' +
+		'.bd-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
+		'.bd-msg button{margin-left:.6em;font:inherit;cursor:pointer}';
 	document.head.appendChild( css );
 
-	var moved = []; // { el, left, top } what to put back
-	var taken = []; // elements taken off a square by a drop
-	var held = null;
+	var active = [];
 
 	function matches( el, selector ) {
 		var f = el.matches || el.msMatchesSelector;
@@ -35,111 +923,463 @@
 		}
 		return el && el.nodeType === 1 ? el : null;
 	}
-	function reset() {
-		moved.forEach( function ( m ) {
-			m.el.style.left = m.left;
-			m.el.style.top = m.top;
-		} );
-		taken.forEach( function ( el ) {
-			el.style.display = '';
-		} );
-		moved = [];
-		taken = [];
+	function mk( cls, parent ) {
+		var e = document.createElement( 'span' );
+		e.className = cls;
+		if ( parent ) {
+			parent.appendChild( e );
+		}
+		return e;
 	}
-	function remember( el, left, top ) {
-		for ( var i = 0; i < moved.length; i++ ) {
-			if ( moved[ i ].el === el ) {
-				return;
+
+	function get( box ) {
+		if ( box.__bd !== undefined ) {
+			return box.__bd;
+		}
+		var m = /(?:^|\s)(cv|sv|xv|jv|dv)(?:\s|$)/.exec( box.className ), pal = box.querySelector( '.bv-pal' ), grid = box.querySelector( '.bv-grid' );
+		if ( !m || !pal || !grid || !GAMES[ m[ 1 ] ] ) {
+			box.__bd = null;
+			return null;
+		}
+		box.__bd = {
+			box: box, grid: grid, g: m[ 1 ], eng: GAMES[ m[ 1 ] ], pal: pal, flip: pal.getAttribute( 'data-flip' ) === '1',
+			layer: null, payload: null, st: null, mv: null, sel: null, tg: [], last: null, drag: null, choice: null, msg: null, hands: null
+		};
+		return box.__bd;
+	}
+	function size( S ) {
+		return parseFloat( window.getComputedStyle( S.grid ).fontSize );
+	}
+	// the position shown, when the reader has not played yet
+	function sync( S ) {
+		if ( S.layer ) {
+			return true;
+		}
+		var el = S.grid.querySelector( '.bv-pos:not(.mw-collapsed)' ), p = el && el.getAttribute( 'data-pos' );
+		if ( !p ) {
+			return false;
+		}
+		if ( p !== S.payload ) {
+			S.payload = p;
+			S.st = S.eng.parse( p );
+			S.mv = null;
+		}
+		return true;
+	}
+	function moves( S ) {
+		return S.mv || ( S.mv = S.eng.moves( S.st ) );
+	}
+	function cellAt( S, e ) {
+		var r = S.grid.getBoundingClientRect(), sz = size( S ), x = Math.floor( ( e.clientX - r.left ) / sz ), y = Math.floor( ( e.clientY - r.top ) / sz );
+		if ( x < 0 || y < 0 || x >= S.eng.W || y >= S.eng.H ) {
+			return null;
+		}
+		return S.eng.sqAt( S.flip ? S.eng.W - 1 - x : x, S.flip ? S.eng.H - 1 - y : y );
+	}
+	function screenOf( S, sq ) {
+		var c = S.eng.cell( sq );
+		return [ S.flip ? S.eng.W - 1 - c[ 0 ] : c[ 0 ], S.flip ? S.eng.H - 1 - c[ 1 ] : c[ 1 ] ];
+	}
+	function put( S, node, sq ) {
+		var c = screenOf( S, sq );
+		node.style.left = c[ 0 ] + 'em';
+		node.style.top = c[ 1 ] + 'em';
+	}
+	function sample( S, key ) {
+		var n = S.pal.querySelector( '[data-k="' + key + '"]' );
+		return n ? n.cloneNode( true ) : mk( '' );
+	}
+	function pieceAt( S, sq ) {
+		return S.st.b[ sq ];
+	}
+	function movable( S, sq ) {
+		var pc = pieceAt( S, sq ), mv = moves( S ), i;
+		if ( !pc || S.eng.owner( pc ) !== S.st.turn ) {
+			return false;
+		}
+		for ( i = 0; i < mv.length; i++ ) {
+			if ( mv[ i ].from === sq ) {
+				return true;
 			}
 		}
-		moved.push( { el: el, left: left, top: top } );
+		return false;
 	}
 
-	document.addEventListener( 'pointerdown', function ( e ) {
-		if ( e.button > 0 || held ) {
-			return;
-		}
-		var el = closest( e.target, PIECE );
-		var grid = el && closest( el, '.bv-grid' );
-		if ( !grid || el.classList.contains( 'mw-collapsed' ) ) {
-			return;
-		}
-		var size = parseFloat( window.getComputedStyle( el ).fontSize );
-		var left = parseFloat( el.style.left );
-		var top = parseFloat( el.style.top );
-		if ( isNaN( size ) || isNaN( left ) || isNaN( top ) ) {
-			return;
-		}
-		e.preventDefault();
-		held = { el: el, grid: grid, size: size, left: left, top: top, x: e.clientX, y: e.clientY, id: e.pointerId, styleLeft: el.style.left, styleTop: el.style.top };
-		el.style.zIndex = '5';
-		el.classList.add( 'bd-held' );
-		document.documentElement.classList.add( 'bd-holding' );
-		if ( el.setPointerCapture ) {
-			el.setPointerCapture( e.pointerId );
-		}
-	} );
+	function select( S, sel ) {
+		S.sel = sel;
+		S.tg = sel ? moves( S ).filter( function ( m ) {
+			return sel.hand ? m.drop === sel.hand : m.from === sel.sq;
+		} ) : [];
+	}
 
-	document.addEventListener( 'pointermove', function ( e ) {
-		if ( !held || e.pointerId !== held.id ) {
-			return;
+	function draw( S ) {
+		var L = S.layer, eng = S.eng, mv = moves( S ), sq, chk, i, n, seen = {};
+		L.textContent = '';
+		if ( S.last ) {
+			[ S.last.from, S.last.to ].forEach( function ( q ) {
+				if ( q >= 0 ) {
+					put( S, mk( S.g + '-h', L ), q );
+				}
+			} );
 		}
-		held.el.style.left = held.left + ( e.clientX - held.x ) / held.size + 'em';
-		held.el.style.top = held.top + ( e.clientY - held.y ) / held.size + 'em';
-	} );
-
-	function drop( e, cancel ) {
-		if ( !held || e.pointerId !== held.id ) {
-			return;
+		if ( S.sel && !S.sel.hand ) {
+			put( S, mk( 'bd-s', L ), S.sel.sq );
 		}
-		var h = held;
-		held = null;
-		h.el.style.zIndex = '';
-		h.el.classList.remove( 'bd-held' );
-		document.documentElement.classList.remove( 'bd-holding' );
-		var dx = Math.round( ( e.clientX - h.x ) / h.size );
-		var dy = Math.round( ( e.clientY - h.y ) / h.size );
-		var rect = h.grid.getBoundingClientRect();
-		var pr = h.el.getBoundingClientRect();
-		var inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
-		if ( cancel || !inside || ( dx === 0 && dy === 0 ) ) {
-			h.el.style.left = h.styleLeft;
-			h.el.style.top = h.styleTop;
-			return;
+		chk = eng.check ? eng.check( S.st ) : -1;
+		if ( chk >= 0 && S.g === 'cv' ) {
+			put( S, mk( 'cv-k', L ), chk );
 		}
-		remember( h.el, h.styleLeft, h.styleTop );
-		var left = h.left + dx;
-		var top = h.top + dy;
-		h.el.style.left = left + 'em';
-		h.el.style.top = top + 'em';
-		if ( !matches( h.el, KEEPS ) ) {
-			var others = h.grid.querySelectorAll( PIECE );
-			for ( var i = 0; i < others.length; i++ ) {
-				var o = others[ i ];
-				if ( o !== h.el && !o.classList.contains( 'mw-collapsed' ) && o.style.display !== 'none' &&
-					Math.abs( parseFloat( o.style.left ) - left ) < 0.01 && Math.abs( parseFloat( o.style.top ) - top ) < 0.01 ) {
-					o.style.display = 'none';
-					taken.push( o );
+		eng.pieces( S.st ).forEach( function ( p ) {
+			n = sample( S, p.key );
+			n.setAttribute( 'data-sq', p.sq );
+			put( S, n, p.sq );
+			if ( eng.owner( p.key ) === S.st.turn ) {
+				for ( i = 0; i < mv.length; i++ ) {
+					if ( mv[ i ].from === p.sq ) {
+						n.className += ' bd-mv';
+						break;
+					}
 				}
 			}
+			L.appendChild( n );
+		} );
+		S.tg.forEach( function ( m ) {
+			if ( !seen[ m.to ] ) {
+				seen[ m.to ] = true;
+				sq = mk( 'bd-t' + ( m.cap ? ' bd-tc' : '' ), L );
+				sq.setAttribute( 'data-to', m.to );
+				put( S, sq, m.to );
+			}
+		} );
+		if ( S.choice ) {
+			drawChoice( S );
+		}
+		drawHands( S );
+		message( S, mv );
+	}
+
+	function drawChoice( S ) {
+		var L = S.layer, c = screenOf( S, S.choice[ 0 ].to ), dir = c[ 1 ] < ( S.eng.H - 1 ) / 2 ? 1 : -1;
+		S.choice.forEach( function ( m, i ) {
+			var cell = mk( 'bd-chc', L ), n = sample( S, m.as || S.st.b[ m.from ] );
+			cell.style.left = n.style.left = c[ 0 ] + 'em';
+			cell.style.top = n.style.top = c[ 1 ] + dir * i + 'em';
+			n.className += ' bd-opt';
+			n.setAttribute( 'data-opt', i );
+			L.appendChild( n );
+		} );
+	}
+
+	// the pieces in hand (shogi), in two rows under the board, so that the board does not move when the play starts
+	function drawHands( S ) {
+		var hand = S.eng.hand && S.eng.hand( S.st ), board = S.box.querySelector( '.bv-board' ), order, k, n, wrap, i, row;
+		if ( !hand ) {
+			return;
+		}
+		if ( !S.hands ) {
+			S.hands = document.createElement( 'div' );
+			S.hands.className = 'bd-hands';
+			board.appendChild( S.hands );
+		}
+		S.hands.textContent = '';
+		order = S.flip ? [ 'b', 'w' ] : [ 'w', 'b' ];
+		order.forEach( function ( side ) {
+			row = mk( 'bd-hr', S.hands );
+			mk( 'bd-hl', row ).textContent = side === 'b' ? '\u2617' : '\u2616';
+			for ( i = 0; i < 7; i++ ) {
+				k = 'RBGSNLP'.charAt( i );
+				if ( !hand[ side ][ k ] ) {
+					continue;
+				}
+				wrap = mk( 'bd-hc', row );
+				n = sample( S, side === 'b' ? k : k.toLowerCase() );
+				n.className += ' bd-hp' + ( S.sel && S.sel.hand === k && side === S.st.turn ? ' bd-hs' : '' );
+				n.setAttribute( 'data-hand', k );
+				n.setAttribute( 'data-side', side );
+				wrap.appendChild( n );
+				if ( hand[ side ][ k ] > 1 ) {
+					wrap.appendChild( document.createElement( 'b' ) ).textContent = '\u00d7' + hand[ side ][ k ];
+				}
+			}
+		} );
+	}
+
+	function message( S, mv ) {
+		var text = S.eng.status( S.st, mv ), b;
+		if ( !S.msg ) {
+			S.msg = document.createElement( 'div' );
+			S.msg.className = 'bd-msg';
+			S.msg.setAttribute( 'aria-live', 'polite' );
+			S.box.querySelector( '.bv-frame' ).appendChild( S.msg );
+		}
+		S.msg.textContent = text;
+		if ( S.eng.pass && mv.length && S.eng.check( S.st ) < 0 ) {
+			b = document.createElement( 'button' );
+			b.type = 'button';
+			b.textContent = 'Pass';
+			b.onclick = function () {
+				play( S, { from: -1, to: -1, pass: true }, true );
+			};
+			S.msg.appendChild( b );
+		}
+		b = document.createElement( 'button' );
+		b.type = 'button';
+		b.textContent = 'Back to the record';
+		b.onclick = function () {
+			reset( S );
+		};
+		S.msg.appendChild( b );
+	}
+
+	function start( S ) {
+		if ( S.layer ) {
+			return;
+		}
+		S.layer = mk( 'bd-layer', S.grid );
+		S.box.className += ' bd-on';
+		active.push( S );
+	}
+	function reset( S ) {
+		if ( !S.layer ) {
+			return;
+		}
+		S.layer.parentNode.removeChild( S.layer );
+		if ( S.msg ) {
+			S.msg.parentNode.removeChild( S.msg );
+		}
+		if ( S.hands ) {
+			S.hands.parentNode.removeChild( S.hands );
+		}
+		S.layer = S.msg = S.hands = S.last = S.sel = S.choice = S.drag = S.payload = S.st = S.mv = null;
+		S.tg = [];
+		S.box.className = S.box.className.replace( /\s*\bbd-on\b/, '' );
+		active.splice( active.indexOf( S ), 1 );
+		document.documentElement.className = document.documentElement.className.replace( /\s*\bbd-holding\b/, '' );
+	}
+	function resetAll() {
+		active.slice().forEach( reset );
+	}
+
+	// the pieces that moved slide from where they were (the same kind, the nearest)
+	function slide( S, before, after ) {
+		var ms = parseInt( S.box.getAttribute( 'data-anim' ), 10 ), reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		var had = {}, has = {}, gone = [], added = [], pairs = [], usedG = [], usedA = [], sz = size( S );
+		ms = isNaN( ms ) ? 500 : ms;
+		if ( !ms || reduce || !document.documentElement.animate ) {
+			return;
+		}
+		before.forEach( function ( p ) {
+			had[ p.sq + '|' + p.key ] = true;
+		} );
+		after.forEach( function ( p ) {
+			has[ p.sq + '|' + p.key ] = true;
+			if ( !had[ p.sq + '|' + p.key ] ) {
+				added.push( p );
+			}
+		} );
+		before.forEach( function ( p ) {
+			if ( !has[ p.sq + '|' + p.key ] ) {
+				gone.push( p );
+			}
+		} );
+		added.forEach( function ( a, i ) {
+			gone.forEach( function ( g, j ) {
+				var ca = screenOf( S, a.sq ), cg = screenOf( S, g.sq );
+				if ( a.key === g.key ) {
+					pairs.push( { i: i, j: j, dx: cg[ 0 ] - ca[ 0 ], dy: cg[ 1 ] - ca[ 1 ] } );
+				}
+			} );
+		} );
+		pairs.sort( function ( p, q ) {
+			return p.dx * p.dx + p.dy * p.dy - q.dx * q.dx - q.dy * q.dy;
+		} );
+		pairs.forEach( function ( p ) {
+			if ( usedA[ p.i ] || usedG[ p.j ] ) {
+				return;
+			}
+			usedA[ p.i ] = usedG[ p.j ] = true;
+			var node = S.layer.querySelector( '[data-sq="' + added[ p.i ].sq + '"]' );
+			if ( node ) {
+				node.style.zIndex = '4';
+				node.animate( [ { translate: p.dx * sz + 'px ' + p.dy * sz + 'px' }, { translate: '0px 0px' } ], { duration: ms, easing: 'ease-in-out' } ).onfinish = function () {
+					node.style.zIndex = '';
+				};
+			}
+		} );
+	}
+
+	function play( S, m, dragged ) {
+		var before = S.eng.pieces( S.st );
+		S.st = S.eng.apply( S.st, m );
+		S.mv = null;
+		S.last = { from: m.from, to: m.to };
+		S.sel = null;
+		S.tg = [];
+		S.choice = null;
+		draw( S );
+		if ( !dragged ) {
+			slide( S, before, S.eng.pieces( S.st ) );
 		}
 	}
-	document.addEventListener( 'pointerup', function ( e ) {
-		drop( e, false );
-	} );
-	document.addEventListener( 'pointercancel', function ( e ) {
-		drop( e, true );
-	} );
+	function choose( S, ms, dragged ) {
+		if ( ms.length === 1 ) {
+			play( S, ms[ 0 ], dragged );
+		} else {
+			S.choice = ms;
+			draw( S );
+		}
+	}
 
-	// a button of a viewer, or Escape, puts the record back (before the viewer's own handler shows the next position)
+	function down( e ) {
+		var box, S, hp, opt, sq, mv, to, ms, node, el;
+		if ( e.button > 0 ) {
+			return;
+		}
+		box = closest( e.target, '.bv' );
+		S = box && get( box );
+		if ( !S || S.drag ) {
+			return;
+		}
+		hp = closest( e.target, '.bd-hp' );
+		if ( !hp && closest( e.target, '.bv-grid' ) !== S.grid ) {
+			return;
+		}
+		if ( !sync( S ) ) {
+			return;
+		}
+		if ( S.choice ) {
+			opt = closest( e.target, '.bd-opt' );
+			e.preventDefault();
+			if ( opt ) {
+				play( S, S.choice[ +opt.getAttribute( 'data-opt' ) ], false );
+			} else {
+				S.choice = null;
+				draw( S );
+			}
+			return;
+		}
+		if ( hp ) {
+			if ( hp.getAttribute( 'data-side' ) !== S.st.turn ) {
+				return;
+			}
+			e.preventDefault();
+			select( S, S.sel && S.sel.hand === hp.getAttribute( 'data-hand' ) ? null : { hand: hp.getAttribute( 'data-hand' ) } );
+			draw( S );
+			return;
+		}
+		sq = cellAt( S, e );
+		if ( sq === null ) {
+			return;
+		}
+		ms = S.tg.filter( function ( m ) {
+			return m.to === sq;
+		} );
+		if ( S.sel && ms.length ) {
+			e.preventDefault();
+			choose( S, ms, false );
+			return;
+		}
+		if ( movable( S, sq ) ) {
+			e.preventDefault();
+			start( S );
+			var was = S.sel && S.sel.sq === sq;
+			select( S, { sq: sq } );
+			draw( S );
+			node = S.layer.querySelector( '[data-sq="' + sq + '"]' );
+			S.drag = { sq: sq, el: node, x: e.clientX, y: e.clientY, moved: false, was: was, id: e.pointerId };
+			return;
+		}
+		if ( S.sel ) {
+			e.preventDefault();
+			select( S, null );
+			draw( S );
+		}
+		el = null;
+	}
+	function move( e ) {
+		var d, S, r, sz, box;
+		for ( var i = 0; i < active.length; i++ ) {
+			if ( active[ i ].drag && active[ i ].drag.id === e.pointerId ) {
+				S = active[ i ];
+			}
+		}
+		if ( S ) {
+			d = S.drag;
+			if ( !d.moved && ( abs( e.clientX - d.x ) > 4 || abs( e.clientY - d.y ) > 4 ) ) {
+				d.moved = true;
+				d.el.className += ' bd-held';
+				document.documentElement.className += ' bd-holding';
+			}
+			if ( d.moved ) {
+				r = S.grid.getBoundingClientRect();
+				sz = size( S );
+				d.el.style.left = ( e.clientX - r.left ) / sz - 0.5 + 'em';
+				d.el.style.top = ( e.clientY - r.top ) / sz - 0.5 + 'em';
+			}
+			return;
+		}
+		// not holding: a pointer over a piece that can be picked up, or a square it can go to
+		box = closest( e.target, '.bv' );
+		S = box && get( box );
+		if ( S && closest( e.target, '.bv-grid' ) === S.grid && sync( S ) && !S.choice ) {
+			var sq = cellAt( S, e ), over = false;
+			if ( sq !== null ) {
+				over = movable( S, sq ) || S.tg.some( function ( m ) {
+					return m.to === sq;
+				} );
+			}
+			S.grid.style.cursor = over ? 'pointer' : '';
+		}
+	}
+	function up( e ) {
+		var S = null, d, to, ms, i;
+		for ( i = 0; i < active.length; i++ ) {
+			if ( active[ i ].drag && active[ i ].drag.id === e.pointerId ) {
+				S = active[ i ];
+			}
+		}
+		if ( !S ) {
+			return;
+		}
+		d = S.drag;
+		S.drag = null;
+		document.documentElement.className = document.documentElement.className.replace( /\s*\bbd-holding\b/, '' );
+		if ( d.moved ) {
+			to = cellAt( S, e );
+			ms = to === null ? [] : S.tg.filter( function ( m ) {
+				return m.to === to;
+			} );
+			if ( ms.length ) {
+				choose( S, ms, true );
+			} else {
+				draw( S );
+			}
+		} else if ( d.was ) {
+			select( S, null );
+			draw( S );
+		}
+	}
+
+	document.addEventListener( 'pointerdown', down );
+	document.addEventListener( 'pointermove', move );
+	document.addEventListener( 'pointerup', up );
+	document.addEventListener( 'pointercancel', function ( e ) {
+		active.forEach( function ( S ) {
+			if ( S.drag && S.drag.id === e.pointerId ) {
+				S.drag = null;
+				draw( S );
+			}
+		} );
+	} );
+	// a button of a viewer, the arrow keys or Escape: back to the record (before the viewer shows another position)
 	document.addEventListener( 'click', function ( e ) {
-		if ( moved.length && closest( e.target, '.bv [class*="mw-customtoggle-"]' ) ) {
-			reset();
+		if ( active.length && closest( e.target, '.bv [class*="mw-customtoggle-"]' ) ) {
+			resetAll();
 		}
 	}, true );
 	document.addEventListener( 'keydown', function ( e ) {
-		if ( moved.length && ( e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End' ) ) {
-			reset();
+		if ( active.length && ( e.key === 'Escape' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End' ) ) {
+			resetAll();
 		}
 	}, true );
 }() );

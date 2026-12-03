@@ -168,7 +168,10 @@ end
 do
 	local fixed = build( { fen = '4k4/9/9/9/9/9/9/9/4R4/3K5 w', controls = 'no', coords = 'yes' } )
 	hasNot( 'a diagram has no buttons', fixed, 'bv-btn' )
-	eq( 'a diagram: three pieces', countOf( fixed, 'class="xv-p ' ), 3 )
+	eq( 'a diagram: three pieces', countOf( ( fixed:gsub( '<span class="bv%-pal".-</span></span>', '' ) ), 'class="xv-p ' ), 3 )
+	has( 'play: the palette of pieces is there', fixed, 'class="bv-pal"' )
+	eq( 'play: the position shown is written for the script, once', countOf( fixed, 'data-pos="' ), 1 )
+	hasNot( 'play=no leaves out the palette and the positions', build( { fen = '4k4/9/9/9/9/9/9/9/4R4/3K5 w', controls = 'no', coords = 'yes', play = 'no' } ), 'bv-pal' )
 	has( 'file letters', fixed, '<span class="xv-c xv-cf" style="left:0em"><i>a</i></span>' )
 	has( 'rank numbers', fixed, '<span class="xv-c xv-cr" style="top:0em"><i>9</i></span>' )
 	has( 'the coordinates class', fixed, 'xv-board xv-xy' )

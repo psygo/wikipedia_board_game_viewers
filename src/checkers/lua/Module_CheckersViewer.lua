@@ -28,6 +28,7 @@
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   comments  yes/no: the record's comments under the board, default yes.
 --   info      yes/no: the lines above the board, default yes.
 --   title, black, white, date, result   wikitext that replaces what the record says.
@@ -93,6 +94,19 @@ local function parseFEN( fen )
 		end
 	end
 	return st
+end
+
+-- the position as "B:W21,K22:B1,2", for the script that lets the reader play (board-drag.js)
+local function toFEN( pos )
+	local lists = { w = {}, b = {} }
+	for n = 1, 32 do
+		local pc = pos.board[ n ]
+		if pc then
+			local l = lists[ pc:lower() ]
+			l[ #l + 1 ] = ( pc:match( '%u' ) and 'K' or '' ) .. n
+		end
+	end
+	return pos.turn:upper() .. ':W' .. table.concat( lists.w, ',' ) .. ':B' .. table.concat( lists.b, ',' )
 end
 
 local function copy( board )
@@ -308,6 +322,16 @@ local function build( args )
 		end
 	end
 	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawPiece ) ) do items[ #items + 1 ] = it end
+	-- the positions and the pieces for the script that lets the reader play (board-drag.js): play=no leaves them out
+	local pal = ''
+	if C.flag( args.play, true ) then
+		local payloads = {}
+		for s = 0, last do payloads[ s ] = toFEN( states[ s ].pos ) end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+		local entries = {}
+		for _, pc in ipairs( { 'b', 'B', 'w', 'W' } ) do entries[ #entries + 1 ] = { pc, ( drawPiece( 1, pc, '', nil ) ) } end
+		pal = C.palette( flip, entries )
+	end
 
 	-- the dark squares, with their numbers when asked
 	local grid = {}
@@ -335,7 +359,7 @@ local function build( args )
 	return C.viewer( {
 		game = 'dv', anim = C.animation( args ), width = C.width( args ) or ( num( 8 * TILE ) .. 'em' ), align = C.align( args ), wood = 8 + 2 * PAD,
 		head = C.flag( args.info, true ) and header( tags, args, interactive and last or nil ) or '',
-		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers,
+		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )
 end

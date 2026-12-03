@@ -118,7 +118,7 @@ Two turns, a checker at a time: the dice and then the moves.
 Without any script a viewer shows its first position and steps with the buttons. Three scripts add to it; each is a gadget or a user script (<code>mw.loader.load</code> from <code>common.js</code>):
 * the arrow keys: [[User:Fanaro009/GobanViewer.js]] for Go, [[User:Fanaro009/BoardKeys.js]] for the others. Once a button has been clicked, ← and → step, and Shift with them moves ten.
 * the animation: [[User:Fanaro009/BoardAnimate.js]], for every game but Go. A piece that moves slides to its new square, forward and back; nothing moves for readers who prefer reduced motion.
-* drag and drop: [[User:Fanaro009/BoardDrag.js]], for every game but Go. Pick up a piece (the cursor is a pointer over it, a grabbing hand while it is held) and drop it on another square, to try a line; it is a sandbox, with no rule checked, and any button puts the record back.
+* play: [[User:Fanaro009/BoardDrag.js]], for chess, shogi, xiangqi, janggi and checkers. Press a piece of the side to move: the squares it can go to are marked, and only those can be chosen, by clicking one or by dropping the piece on it (the cursor is a pointer over what can be pressed, a grabbing hand while a piece is held). The turns alternate, a promotion asks what the piece becomes, and shogi pieces in hand are dropped from the rows under the board. A button, an arrow key or Escape goes back to the record. <code>play=no</code> turns it off for a viewer.
 
 == Notes ==
 * A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.

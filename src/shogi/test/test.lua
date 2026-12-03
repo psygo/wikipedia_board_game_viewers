@@ -189,7 +189,10 @@ end
 do
 	local fixed = build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no', coords = 'yes' } )
 	hasNot( 'a diagram has no buttons', fixed, 'bv-btn' )
-	eq( 'a diagram: three pieces', countOf( fixed, 'class="sv-p' ), 3 )
+	eq( 'a diagram: three pieces', countOf( ( fixed:gsub( '<span class="bv%-pal".-</span></span>', '' ) ), 'class="sv-p' ), 3 )
+	has( 'play: the palette of pieces is there', fixed, 'class="bv-pal"' )
+	eq( 'play: the position shown is written for the script, once', countOf( fixed, 'data-pos="' ), 1 )
+	hasNot( 'play=no leaves out the palette and the positions', build( { sfen = '4k4/9/4P4/9/9/9/9/9/4K4 b 2G 1', controls = 'no', coords = 'yes', play = 'no' } ), 'bv-pal' )
 	has( 'a diagram shows the hands', fixed, '☗ 金×2' )
 	has( 'file numbers', fixed, '<span class="sv-c sv-cf" style="left:0em"><i>9</i></span>' )
 	has( 'rank kanji', fixed, '<span class="sv-c sv-cr" style="top:2em"><i>三</i></span>' )

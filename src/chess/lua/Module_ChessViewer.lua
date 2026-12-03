@@ -26,6 +26,7 @@
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   comments  yes/no: the record's comments under the board, default yes.
 --   info      yes/no: the lines above the board, default yes.
 --   title, white, black, date, result   wikitext that replaces what the record says.
@@ -58,6 +59,25 @@ local MSG = {
 
 local function colorOf( pc ) return pc:match( '%u' ) and 'w' or 'b' end
 local function sqName( i ) return FILES:sub( i % 8 + 1, i % 8 + 1 ) .. ( math.floor( i / 8 ) + 1 ) end
+
+-- the position as a FEN, for the script that lets the reader play (board-drag.js)
+local function toFEN( pos )
+	local rows = {}
+	for r = 7, 0, -1 do
+		local row, empty = {}, 0
+		for f = 0, 7 do
+			local pc = pos.board[ r * 8 + f ]
+			if pc then
+				if empty > 0 then row[ #row + 1 ] = empty; empty = 0 end
+				row[ #row + 1 ] = pc
+			else empty = empty + 1 end
+		end
+		if empty > 0 then row[ #row + 1 ] = empty end
+		rows[ #rows + 1 ] = table.concat( row )
+	end
+	local castle = ( pos.castle.K and 'K' or '' ) .. ( pos.castle.Q and 'Q' or '' ) .. ( pos.castle.k and 'k' or '' ) .. ( pos.castle.q and 'q' or '' )
+	return table.concat( rows, '/' ) .. ' ' .. pos.turn .. ' ' .. ( castle == '' and '-' or castle ) .. ' ' .. ( pos.ep and sqName( pos.ep ) or '-' )
+end
 
 local KNIGHT = { { 1, 2 }, { 2, 1 }, { 2, -1 }, { 1, -2 }, { -1, -2 }, { -2, -1 }, { -2, 1 }, { -1, 2 } }
 local KING = { { 1, 0 }, { 1, 1 }, { 0, 1 }, { -1, 1 }, { -1, 0 }, { -1, -1 }, { 0, -1 }, { 1, -1 } }
@@ -486,6 +506,16 @@ local function build( args )
 	end
 	local pieceItems = C.itemsFromBoards( boards, last, squares, drawPiece )
 	for _, it in ipairs( pieceItems ) do items[ #items + 1 ] = it end
+	-- the positions and the pieces for the script that lets the reader play (board-drag.js): play=no leaves them out
+	local pal = ''
+	if C.flag( args.play, true ) then
+		local payloads = {}
+		for s = 0, last do payloads[ s ] = toFEN( states[ s ].pos ) end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+		local entries = {}
+		for _, pc in ipairs( { 'K', 'Q', 'R', 'B', 'N', 'P', 'k', 'q', 'r', 'b', 'n', 'p' } ) do entries[ #entries + 1 ] = { pc, ( drawPiece( 0, pc, '', nil ) ) } end
+		pal = C.palette( flip, entries )
+	end
 
 	-- the dark squares, then the coordinates
 	local grid = {}
@@ -525,7 +555,7 @@ local function build( args )
 	return C.viewer( {
 		game = 'cv', anim = C.animation( args ), width = width, align = C.align( args ), wood = 8 + 2 * PAD,
 		head = C.flag( args.info, true ) and header( tags, args, interactive and plies or nil ) or '',
-		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers,
+		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )
 end

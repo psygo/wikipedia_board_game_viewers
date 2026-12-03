@@ -231,6 +231,11 @@
 		height: 1.75rem;
 	}
 }
+/* what the optional script board-drag.js reads: the positions and the palette of pieces (see C.playItems) */
+.bv-pos,
+.bv-pal {
+	display: none;
+}
 .bv-status {
 	order: 3;
 	display: flex;
@@ -282,4 +287,5 @@ html.client-nojs .bv-bar {
 /* the grid of a board: its pieces and squares are placed in it, in em (a tile) */
 .bv-grid {
 	position: relative;
+	z-index: 0; /* a stacking context: the lines, the highlights and the pieces are ordered inside it */
 }

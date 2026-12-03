@@ -17,6 +17,12 @@ for _, game in ipairs( games ) do
 	local r = os.execute( 'luajit src/' .. game .. '/test/test.lua' )
 	if not ( r == 0 or r == true ) then failed[ #failed + 1 ] = game end
 end
+-- the rules of the script that lets the readers play (src/common/js/board-drag.js), when node is there
+if os.execute( 'command -v node > /dev/null 2>&1' ) == 0 or os.execute( 'command -v node > /dev/null 2>&1' ) == true then
+	print( '== play (node)' )
+	local rn = os.execute( 'node tools/test_play.js' )
+	if not ( rn == 0 or rn == true ) then failed[ #failed + 1 ] = 'play' end
+end
 print( '== docs' )
 local r = os.execute( 'luajit tools/check_docs.lua' )
 if not ( r == 0 or r == true ) then failed[ #failed + 1 ] = 'docs' end

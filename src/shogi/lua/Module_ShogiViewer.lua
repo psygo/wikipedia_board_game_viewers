@@ -30,6 +30,7 @@
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
 --   title, black, white, date, result   wikitext for the lines above the board (a USI record has none).
 --   caption   wikitext under the board.
@@ -52,7 +53,7 @@ local RANKS = { '一', '二', '三', '四', '五', '六', '七', '八', '九' }
 local NAMES = { K = 'king', R = 'rook', B = 'bishop', G = 'gold', S = 'silver', N = 'knight', L = 'lance', P = 'pawn' }
 local ORDER = { 'R', 'B', 'G', 'S', 'N', 'L', 'P' }
 -- the size class of a piece, as in a real set: the king's tile is the biggest, the pawn's the smallest
-local SIZE = { K = 1, R = 2, B = 2, G = 3, S = 4, N = 5, L = 6, P = 7 }
+local SIZE = { K = 1, R = 1, B = 1, G = 3, S = 3, N = 5, L = 5, P = 7 }
 local PROMOTES = { R = true, B = true, S = true, N = true, L = true, P = true }
 local MSG = {
 	name = 'ShogiViewer',
@@ -107,6 +108,31 @@ local function parseSFEN( sfen )
 		end
 	end
 	return st
+end
+
+-- the position as an SFEN, for the script that lets the reader play (board-drag.js)
+local function toSFEN( pos )
+	local rows = {}
+	for r = 0, 8 do
+		local row, empty = {}, 0
+		for c = 0, 8 do
+			local pc = pos.board[ r * 9 + c ]
+			if pc then
+				if empty > 0 then row[ #row + 1 ] = empty; empty = 0 end
+				row[ #row + 1 ] = pc
+			else empty = empty + 1 end
+		end
+		if empty > 0 then row[ #row + 1 ] = empty end
+		rows[ #rows + 1 ] = table.concat( row )
+	end
+	local hands = {}
+	for _, side in ipairs( { 'b', 'w' } ) do
+		for k in ( 'RBGSNLP' ):gmatch( '.' ) do
+			local n = pos.hand[ side ][ k ] or 0
+			if n > 0 then hands[ #hands + 1 ] = ( n > 1 and n or '' ) .. ( side == 'b' and k or k:lower() ) end
+		end
+	end
+	return table.concat( rows, '/' ) .. ' ' .. pos.turn .. ' ' .. ( #hands > 0 and table.concat( hands ) or '-' )
 end
 
 local function copyHands( h )
@@ -322,6 +348,16 @@ local function build( args )
 		end
 	end
 	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawPieceK ) ) do items[ #items + 1 ] = it end
+	-- the positions and the pieces for the script that lets the reader play (board-drag.js): play=no leaves them out
+	local pal = ''
+	if C.flag( args.play, true ) then
+		local payloads = {}
+		for s = 0, last do payloads[ s ] = toSFEN( states[ s ].pos ) end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+		local entries = {}
+		for _, pc in ipairs( { 'K', 'R', 'B', 'G', 'S', 'N', 'L', 'P', '+R', '+B', '+S', '+N', '+L', '+P', 'k', 'r', 'b', 'g', 's', 'n', 'l', 'p', '+r', '+b', '+s', '+n', '+l', '+p' } ) do entries[ #entries + 1 ] = { pc, ( drawPieceK( 0, pc, '', nil ) ) } end
+		pal = C.palette( flip, entries )
+	end
 
 	-- the lines inside the grid, the star points, and the coordinates
 	local grid = {}
@@ -373,7 +409,7 @@ local function build( args )
 	return C.viewer( {
 		game = 'sv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
 		boardClass = coords and 'sv-xy' or nil,
-		head = head, label = MSG.board, w = 9, h = 9, grid = table.concat( grid ) .. layers,
+		head = head, label = MSG.board, w = 9, h = 9, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )
 end

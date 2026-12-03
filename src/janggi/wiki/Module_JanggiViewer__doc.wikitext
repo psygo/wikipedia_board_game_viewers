@@ -13,4 +13,4 @@ Used through {{tl|Janggi viewer}}, or directly with <code><nowiki>{{#invoke:Jang
 }}
 </syntaxhighlight>
 
-The parameters are listed in the header of [[Module:JanggiViewer]]; the main ones are <code>moves</code>, <code>page</code>, <code>fen</code>, <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>animation</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.
+The parameters are listed in the header of [[Module:JanggiViewer]]; the main ones are <code>moves</code>, <code>page</code>, <code>fen</code>, <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>animation</code>, <code>play</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.

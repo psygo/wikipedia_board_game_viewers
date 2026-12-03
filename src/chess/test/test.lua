@@ -158,7 +158,11 @@ end
 do
 	local html = build( { pgn = OPERA, move = 'end', controls = 'no', coords = 'yes' } )
 	hasNot( 'a diagram has no buttons', html, 'bv-btn' )
-	eq( 'a diagram: the pieces of the last position', countOf( html, 'class="cv-p ' ), 20 )
+	eq( 'a diagram: the pieces of the last position', countOf( ( html:gsub( '<span class="bv%-pal".-</span></span>', '' ) ), 'class="cv-p ' ), 20 )
+	has( 'play: the palette of pieces is there', html, 'class="bv-pal"' )
+	eq( 'play: the position shown is written for the script, once', countOf( html, 'data-pos="' ), 1 )
+	has( 'play: the position is a FEN', build( { fen = 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6', controls = 'no' } ), 'data-pos="rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq e6"' )
+	hasNot( 'play=no leaves out the palette and the positions', build( { pgn = OPERA, move = 'end', controls = 'no', coords = 'yes', play = 'no' } ), 'bv-pal' )
 	has( 'coordinates', html, '<span class="cv-c cv-cf cv-cl" style="left:1em;top:7em"><i>b</i></span>' )
 	has( 'rank labels', html, '<i>8</i></span>' )
 	local flipped = build( { pgn = OPERA, flip = 'yes', coords = 'yes', move = '0', controls = 'no' } )

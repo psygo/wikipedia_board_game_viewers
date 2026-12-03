@@ -35,6 +35,7 @@
 }
 .xv-l {
 	position: absolute;
+	z-index: 1;
 	background: #1a1208;
 	margin-top: calc( 0.5em - 0.5px );
 	margin-left: calc( 0.5em - 0.5px );
@@ -52,6 +53,7 @@
 /* the frame: the lines on its edge and 2px outside them, as thick as the edge of the Go board */
 .xv-fr {
 	position: absolute;
+	z-index: 1;
 	left: 0;
 	right: 0;
 	top: 0;
@@ -63,6 +65,7 @@
 /* a palace: two diagonals from corner to corner of a box of two tiles */
 .xv-pa {
 	position: absolute;
+	z-index: 1;
 	width: 2em;
 	height: 2em;
 	padding: 0 1px 1px 0;
@@ -77,6 +80,7 @@
 /* the river: two words between the fifth and the sixth rank */
 .xv-w {
 	position: absolute;
+	z-index: 1;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -102,6 +106,7 @@
 /* a piece: a disc of 2R + 1px, R = round( 0.46em - 0.5px, 1px ), centred on its intersection */
 .xv-p {
 	position: absolute;
+	z-index: 2;
 	box-sizing: border-box;
 	display: flex;
 	align-items: center;

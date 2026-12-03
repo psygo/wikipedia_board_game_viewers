@@ -1,0 +1,88 @@
+// Tests of the rules of src/common/js/board-drag.js (the play of the readers), in node:
+//   node tools/test_play.js
+// perft counts the positions reachable in n moves; the numbers are those published for each game.
+var G = require( '../src/common/js/board-drag.js' );
+var failed = 0, checks = 0;
+
+function perft( eng, st, depth ) {
+	var mv = eng.moves( st ), n = 0, i;
+	if ( depth === 1 ) {
+		return mv.length;
+	}
+	for ( i = 0; i < mv.length; i++ ) {
+		n += perft( eng, eng.apply( st, mv[ i ] ), depth - 1 );
+	}
+	return n;
+}
+function eq( name, got, want ) {
+	checks++;
+	if ( got !== want ) {
+		failed++;
+		console.log( 'FAIL ' + name + '\n  got:  ' + got + '\n  want: ' + want );
+	}
+}
+function counts( game, name, pos, wants ) {
+	wants.forEach( function ( w, i ) {
+		eq( game + ' ' + name + ' perft ' + ( i + 1 ), perft( G[ game ], G[ game ].parse( pos ), i + 1 ), w );
+	} );
+}
+
+var CHESS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+counts( 'cv', 'start', CHESS, [ 20, 400, 8902 ] );
+counts( 'cv', 'kiwipete', 'r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq -', [ 48, 2039, 97862 ] );
+counts( 'cv', 'en passant', '8/2p5/3p4/KP5r/1R3p1k/8/4P1P1/8 w - -', [ 14, 191, 2812, 43238 ] );
+counts( 'cv', 'promotions', 'r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq -', [ 6, 264, 9467 ] );
+
+var SHOGI = 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -';
+counts( 'sv', 'start', SHOGI, [ 30, 900, 25470 ] );
+(function () { // drops: the hand, no two pawns on a file, no pawn mate, no piece that could never move
+	var eng = G.sv, st = eng.parse( '4k4/9/9/9/9/9/9/9/4K4 b P' ), mv = eng.moves( st ), drops = mv.filter( function ( m ) {
+		return m.drop;
+	} );
+	eq( 'sv pawn drops on an empty board: not on the last rank (71 squares)', drops.length, 71 );
+	st = eng.parse( '4k4/9/9/9/9/9/4P4/9/4K4 b P' );
+	eq( 'sv no second pawn on the file', eng.moves( st ).filter( function ( m ) {
+		return m.drop && m.to % 9 === 4;
+	} ).length, 0 );
+	// a pawn dropped on 9b would mate the king on 9a (its flights are blocked, a gold guards the square)
+	st = eng.parse( 'kp7/1p7/1G7/9/9/9/9/9/8K b P' );
+	eq( 'sv no pawn drop that mates', eng.moves( st ).filter( function ( m ) {
+		return m.drop && m.to === 9;
+	} ).length, 0 );
+	eq( 'sv but a pawn can be dropped elsewhere', eng.moves( st ).filter( function ( m ) {
+		return m.drop && m.to === 20;
+	} ).length, 1 );
+	eq( 'sv a promotion zone: a pawn can promote and must on the last rank', eng.moves( eng.parse( '9/4P4/9/9/9/9/9/9/K7k b -' ) ).filter( function ( m ) {
+		return m.from === 13;
+	} ).length, 1 );
+}() );
+
+counts( 'xv', 'start', 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w', [ 44, 1920, 79666 ] );
+
+counts( 'dv', 'start', 'B:W21,22,23,24,25,26,27,28,29,30,31,32:B1,2,3,4,5,6,7,8,9,10,11,12', [ 7, 49, 302, 1469 ] );
+(function () { // a capture is compulsory, and goes on
+	var eng = G.dv, st = eng.parse( 'B:W14,22,29,30:B10,12' ), mv = eng.moves( st );
+	eq( 'dv a capture is compulsory', mv.every( function ( m ) {
+		return m.cap;
+	} ), true );
+	st = eng.parse( 'B:W14,K22,29:B10' );
+	eq( 'dv multi-jump: the man takes two', eng.moves( st ).some( function ( m ) {
+		return m.caps.length === 2;
+	} ), true );
+}() );
+
+// janggi: the same shape of game; a few facts rather than a count
+(function () {
+	var eng = G.jv, st = eng.parse( 'rnba1abnr/4k4/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/4K4/RNBA1ABNR w' ), mv = eng.moves( st );
+	eq( 'jv Cho has moves at the start', mv.length > 20, true );
+	eq( 'jv the palace diagonal: the general at the centre goes to a corner', eng.moves( eng.parse( '9/4k4/9/9/9/9/9/9/4K4/9 w' ) ).filter( function ( m ) {
+		return m.from === 13;
+	} ).length, 8 - 0 );
+}() );
+
+console.log( checks + ' checks' );
+if ( failed ) {
+	console.log( 'FAILED: ' + failed );
+	process.exit( 1 );
+}
+console.log( 'ok: ' + checks + '/' + checks + ' checks passed' );

@@ -193,7 +193,7 @@ is listed on this page.
     <tr><td><a href="../src/common/demo/article.shell.html"><code>src/common/demo/article.shell.html</code></a></td><td>The page around each demo article. Generated pages are made from it.</td></tr>
     <tr><td><a href="../src/common/demo/index.shell.html"><code>src/common/demo/index.shell.html</code></a></td><td>The front page of the demo site, a list of links to each game.</td></tr>
     <tr><td><a href="../src/common/js/board-animate.js"><code>src/common/js/board-animate.js</code></a></td><td>Optional gadget: the pieces of the six games slide to their new squares, forward and back.</td></tr>
-    <tr><td><a href="../src/common/js/board-drag.js"><code>src/common/js/board-drag.js</code></a></td><td>Optional gadget: pick up the pieces of the six games and drop them elsewhere, a sandbox with no rules.</td></tr>
+    <tr><td><a href="../src/common/js/board-drag.js"><code>src/common/js/board-drag.js</code></a></td><td>Optional gadget: play from the board with the rules of chess, shogi, xiangqi, janggi and checkers: the legal moves are marked, only they are allowed, the turns alternate.</td></tr>
     <tr><td><a href="../src/common/js/board-keys.js"><code>src/common/js/board-keys.js</code></a></td><td>Optional gadget: the arrow keys for the six games built on Module:BoardCommon.</td></tr>
     <tr><td><a href="../src/common/js/collapsible-shim.js"><code>src/common/js/collapsible-shim.js</code></a></td><td>Demo only: stands in for MediaWiki's collapsible module.</td></tr>
     <tr><td><a href="../src/common/js/theme-toggle.js"><code>src/common/js/theme-toggle.js</code></a></td><td>Demo only: the light / dark switch.</td></tr>
@@ -218,6 +218,7 @@ is listed on this page.
     <tr><td><a href="../tools/check_css.sh"><code>tools/check_css.sh</code></a></td><td>Sends a stylesheet to the en.wiki TemplateStyles sanitizer and lists what it drops: sh tools/check_css.sh FILE.</td></tr>
     <tr><td><a href="../tools/preview_demo.lua"><code>tools/preview_demo.lua</code></a></td><td>Runs the Go demo article on en.wiki's parser without saving anything.</td></tr>
     <tr><td><a href="../tools/publish_wiki.lua"><code>tools/publish_wiki.lua</code></a></td><td>Compares the wiki pages with their files and saves the ones that differ (a bot password; see the top of the file).</td></tr>
+    <tr><td><a href="../tools/test_play.js"><code>tools/test_play.js</code></a></td><td>Tests, in node, of the rules of board-drag.js (perft counts of chess, shogi, xiangqi and checkers, drops, promotions, captures).</td></tr>
     <tr><td><a href="../tools/test.lua"><code>tools/test.lua</code></a></td><td>Runs the tests of every game, then check_docs: luajit tools/test.lua.</td></tr>
     <tr><td><a href="../tools/wikiapi.lua"><code>tools/wikiapi.lua</code></a></td><td>What the two wiki tools share: a JSON reader and API calls through curl.</td></tr>
   </tbody>

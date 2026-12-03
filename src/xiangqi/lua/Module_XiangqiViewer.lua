@@ -28,6 +28,7 @@
 --   align     none (default), left, right or center.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 500 ms.
+--   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
 --   title, red, black, date, result   wikitext for the lines above the board (a list of moves has none).
 --   caption   wikitext under the board.
@@ -204,6 +205,24 @@ end
 
 ---------------------------------------------------------------- drawing
 
+-- the position as a FEN, for the script that lets the reader play (board-drag.js)
+local function toFEN( pos )
+	local rows = {}
+	for r = 9, 0, -1 do
+		local row, empty = {}, 0
+		for f = 0, 8 do
+			local pc = pos.board[ r * 9 + f ]
+			if pc then
+				if empty > 0 then row[ #row + 1 ] = empty; empty = 0 end
+				row[ #row + 1 ] = pc
+			else empty = empty + 1 end
+		end
+		if empty > 0 then row[ #row + 1 ] = empty end
+		rows[ #rows + 1 ] = table.concat( row )
+	end
+	return table.concat( rows, '/' ) .. ' ' .. ( pos.turn == 'b' and 'b' or 'w' )
+end
+
 local function build( args )
 	local record
 	if trim( args.iccs ) or trim( args[ 1 ] ) or trim( args.page ) then record = C.record( args, 'iccs' ) end
@@ -240,6 +259,16 @@ local function build( args )
 		end
 	end
 	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawPiece ) ) do items[ #items + 1 ] = it end
+	-- the positions and the pieces for the script that lets the reader play (board-drag.js): play=no leaves them out
+	local pal = ''
+	if C.flag( args.play, true ) then
+		local payloads = {}
+		for s = 0, last do payloads[ s ] = toFEN( states[ s ].pos ) end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+		local entries = {}
+		for _, pc in ipairs( { 'K', 'A', 'B', 'N', 'R', 'C', 'P', 'k', 'a', 'b', 'n', 'r', 'c', 'p' } ) do entries[ #entries + 1 ] = { pc, ( drawPiece( 0, pc, '', nil ) ) } end
+		pal = C.palette( flip, entries )
+	end
 
 	-- the frame, the lines (the files break at the river, except the outer ones), the palaces, the river
 	local grid = { '<span class="xv-fr"></span>' }
@@ -289,7 +318,7 @@ local function build( args )
 	return C.viewer( {
 		game = 'xv', anim = C.animation( args ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ),
 		wood = 9 + 2 * PAD + ( coords and MARGIN or 0 ), boardClass = coords and 'xv-xy' or nil,
-		head = head, label = MSG.board, w = 9, h = 10, grid = table.concat( grid ) .. layers,
+		head = head, label = MSG.board, w = 9, h = 10, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )
 end

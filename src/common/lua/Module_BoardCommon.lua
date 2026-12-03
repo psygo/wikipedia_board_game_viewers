@@ -355,6 +355,35 @@ function C.itemsFromBoards( boards, last, squares, draw )
 	return items
 end
 
+---------------------------------------------------------------- play
+
+-- For the optional script board-drag.js, which lets the reader play from the position on the board, with the
+-- rules of the game: what it needs from the page. Every position of the record is a hidden element
+-- (class bv-pos, data-pos: the game's own notation of the position: FEN, SFEN...), shown with the state like
+-- the pieces are; and one palette (bv-pal) holds a drawn copy of every kind of piece, without a place, which
+-- the script clones, so that it knows nothing of how a game draws its pieces.
+-- payloads[ s ] is the position after s moves, for s = 0 to last.
+function C.playItems( payloads, last )
+	local items = {}
+	for s = 0, last do
+		items[ #items + 1 ] = { born = s, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
+			return '<span class="bv-pos' .. classes .. '"' .. ( id and ( ' id="' .. id .. '"' ) or '' ) ..
+				' data-pos="' .. C.esc( payloads[ s ] ) .. '"></span>'
+		end }
+	end
+	return items
+end
+
+-- entries: { { key, html }, ... }, the html of a piece (without style: left and top are the script's).
+function C.palette( flip, entries )
+	local out = { '<span class="bv-pal"', flip and ' data-flip="1"' or '', '>' }
+	for _, e in ipairs( entries ) do
+		out[ #out + 1 ] = ( e[ 2 ]:gsub( '^<span ', '<span data-k="' .. C.esc( e[ 1 ] ) .. '" ', 1 ):gsub( ' style="[^"]*"', '', 1 ) )
+	end
+	out[ #out + 1 ] = '</span>'
+	return table.concat( out )
+end
+
 ---------------------------------------------------------------- the viewer's box
 
 -- The size of one tile, as the custom property --t of the viewer, which is a size container: so many cqw

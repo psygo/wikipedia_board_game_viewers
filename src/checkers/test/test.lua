@@ -169,7 +169,10 @@ end
 do
 	local fixed = build( { fen = 'B:W14,22,29,30:B10,12', moves = '10x17x26', controls = 'no', move = '0', coords = 'yes' } )
 	hasNot( 'a diagram has no buttons', fixed, 'bv-btn' )
-	eq( 'a diagram: its pieces', countOf( fixed, 'class="dv-p ' ), 6 )
+	eq( 'a diagram: its pieces', countOf( ( fixed:gsub( '<span class="bv%-pal".-</span></span>', '' ) ), 'class="dv-p ' ), 6 )
+	has( 'play: the palette of pieces is there', fixed, 'class="bv-pal"' )
+	eq( 'play: the position shown is written for the script, once', countOf( fixed, 'data-pos="' ), 1 )
+	hasNot( 'play=no leaves out the palette and the positions', build( { fen = 'B:W14,22,29,30:B10,12', moves = '10x17x26', controls = 'no', move = '0', coords = 'yes', play = 'no' } ), 'bv-pal' )
 	has( 'square numbers', fixed, '<span class="dv-d" style="left:1em;top:0em"><i>1</i></span>' )
 	local problem = build( { fen = 'B:W14,22,29,30:B10,12', moves = '10x17x26' } )
 	has( 'a king is marked', build( { fen = 'B:W:BK18' , controls = 'no' } ), 'dv-p dv-b dv-k' )
