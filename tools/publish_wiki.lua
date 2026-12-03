@@ -144,19 +144,33 @@ for _, p in ipairs( list ) do
 	if not p.skip then titles[ #titles + 1 ] = p.title end
 end
 if common then titles[ #titles + 1 ] = common.title end
-local res, raw = wiki.post( API, {
-	'action=query', 'format=json', 'formatversion=2', 'prop=revisions', 'rvslots=main', 'curtimestamp=1',
-	'rvprop=content|timestamp|user', 'titles=' .. table.concat( titles, '|' ),
-}, { out = DIR .. '/query.json', agent = AGENT, timeout = 60 } )
-if not res or not res.query then
-	print( 'no answer from the wiki: ' .. tostring( raw ) )
-	os.exit( 1 )
+-- the API takes at most 50 titles a query (and a purge): the pages go in batches
+local BATCH = 50
+local function batches( all )
+	local out = {}
+	for i = 1, #all, BATCH do
+		local b = {}
+		for j = i, math.min( i + BATCH - 1, #all ) do b[ #b + 1 ] = all[ j ] end
+		out[ #out + 1 ] = b
+	end
+	return out
 end
-local now = res.curtimestamp
+local now
 local live = {}
-for _, page in ipairs( res.query.pages ) do
-	local rev = page.revisions and page.revisions[ 1 ]
-	live[ page.title ] = rev and { text = rev.slots.main.content, timestamp = rev.timestamp, user = rev.user } or false
+for _, batch in ipairs( batches( titles ) ) do
+	local res, raw = wiki.post( API, {
+		'action=query', 'format=json', 'formatversion=2', 'prop=revisions', 'rvslots=main', 'curtimestamp=1',
+		'rvprop=content|timestamp|user', 'titles=' .. table.concat( batch, '|' ),
+	}, { out = DIR .. '/query.json', agent = AGENT, timeout = 60 } )
+	if not res or not res.query then
+		print( 'no answer from the wiki: ' .. tostring( raw ) )
+		os.exit( 1 )
+	end
+	now = now or res.curtimestamp
+	for _, page in ipairs( res.query.pages ) do
+		local rev = page.revisions and page.revisions[ 1 ]
+		live[ page.title ] = rev and { text = rev.slots.main.content, timestamp = rev.timestamp, user = rev.user } or false
+	end
 end
 
 local todo, theirs = {}, 0
@@ -289,11 +303,13 @@ for _, p in ipairs( list ) do
 	if p.saved then saved = true elseif not p.skip then rest[ #rest + 1 ] = p.title end
 end
 if saved and #rest > 0 then
-	local r = wiki.post( API, { 'action=purge', 'format=json', 'formatversion=2', 'titles=' .. table.concat( rest, '|' ) },
-		{ out = answer, agent = AGENT, timeout = 60 } )
 	local n = 0
-	for _, page in ipairs( r and r.purge or {} ) do
-		if page.purged then n = n + 1 end
+	for _, batch in ipairs( batches( rest ) ) do
+		local r = wiki.post( API, { 'action=purge', 'format=json', 'formatversion=2', 'titles=' .. table.concat( batch, '|' ) },
+			{ out = answer, agent = AGENT, timeout = 60 } )
+		for _, page in ipairs( r and r.purge or {} ) do
+			if page.purged then n = n + 1 end
+		end
 	end
 	print( n == #rest and 'purged the others: ' .. table.concat( rest, ', ' )
 		or string.format( 'purged %d of %d others: purge the rest by hand (?action=purge)', n, #rest ) )
