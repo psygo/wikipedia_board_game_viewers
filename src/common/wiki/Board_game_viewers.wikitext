@@ -43,12 +43,12 @@ The Ruy Lopez, written as PGN.
 <syntaxhighlight lang="wikitext">
 {{Chess game viewer
 |pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
-|width=26em
+|width=40em
 }}
 </syntaxhighlight>
 {{Chess game viewer
 |pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
-|width=26em
+|width=40em
 }}
 
 === Shogi ===
@@ -69,12 +69,12 @@ A central cannon opening, with the moves in ICCS.
 <syntaxhighlight lang="wikitext">
 {{Xiangqi viewer
 |iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
-|width=26em
+|width=40em
 }}
 </syntaxhighlight>
 {{Xiangqi viewer
 |iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
-|width=26em
+|width=40em
 }}
 
 === Janggi ===
@@ -82,12 +82,12 @@ An opening, with the same coordinates as xiangqi.
 <syntaxhighlight lang="wikitext">
 {{Janggi viewer
 |moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
-|width=26em
+|width=40em
 }}
 </syntaxhighlight>
 {{Janggi viewer
 |moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
-|width=26em
+|width=40em
 }}
 
 === Checkers ===
@@ -95,12 +95,12 @@ English draughts, written as PDN.
 <syntaxhighlight lang="wikitext">
 {{Checkers viewer
 |pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
-|width=26em
+|width=40em
 }}
 </syntaxhighlight>
 {{Checkers viewer
 |pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
-|width=26em
+|width=40em
 }}
 
 === Backgammon ===
