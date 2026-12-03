@@ -289,3 +289,37 @@ html.client-nojs .bv-bar {
 	position: relative;
 	z-index: 0; /* a stacking context: the lines, the highlights and the pieces are ordered inside it */
 }
+
+/* ---------------------------------------------------------------- the captured pieces, left and right of the buttons:
+   a pill of the pieces that were taken, as many as fit (the rest is cut) */
+.bv-cp {
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	min-width: 0;
+	overflow: hidden;
+}
+.bv-cpl {
+	justify-content: flex-start;
+}
+.bv-cpr {
+	justify-content: flex-end;
+}
+.bv-cq {
+	display: flex;
+	flex: none;
+	align-items: center;
+	box-sizing: border-box;
+	height: 1.5rem;
+	padding: 0 0.3rem;
+	border-radius: 0.375rem;
+	background: #ddc291;
+	white-space: nowrap;
+}
+.bv-cq i {
+	font-style: normal;
+	line-height: 1;
+}
+.bv-cq i + i {
+	margin-left: 0.2rem;
+}

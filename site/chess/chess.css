@@ -55,7 +55,7 @@
 }
 .cv-w i {
 	color: #f8f8f8;
-	text-shadow: 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208, 1px 1px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208;
+	text-shadow: 1.5px 0 0 #1a1208, -1.5px 0 0 #1a1208, 0 1.5px 0 #1a1208, 0 -1.5px 0 #1a1208, 1.2px 0.8px 0 #1a1208, 1.2px -0.8px 0 #1a1208, -1.2px 0.8px 0 #1a1208, -1.2px -0.8px 0 #1a1208, 0.8px 1.2px 0 #1a1208, -0.8px 1.2px 0 #1a1208, 0.8px -1.2px 0 #1a1208, -0.8px -1.2px 0 #1a1208, 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208, 1px 1px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208;
 }
 .cv-b i {
 	color: #161616;
@@ -86,4 +86,17 @@
 	font-size: 0.26em;
 	font-style: normal;
 	font-weight: bold;
+}
+/* the captured pieces under the board's buttons: the glyphs overlap */
+.cv-cx {
+	font-family: 'Segoe UI Symbol', 'Apple Symbols', 'DejaVu Sans', 'Noto Sans Symbols 2', sans-serif;
+	font-size: 1.1rem;
+	letter-spacing: -0.4rem;
+}
+.cv-cx.cv-w {
+	color: #f8f8f8;
+	text-shadow: 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208;
+}
+.cv-cx.cv-b {
+	color: #161616;
 }

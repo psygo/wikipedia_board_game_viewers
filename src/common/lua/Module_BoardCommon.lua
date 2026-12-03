@@ -234,6 +234,8 @@ end
 --   o.rest    function( s ) the HTML of the caption of state s under its bar (status, comment...)
 --   o.label   function( s ) the number between ‹ and ›, default s
 --   o.jump    C.jump's answer
+--   o.flank   function( s ) the captured pieces at state s, as two HTML strings (C.pill), shown left and right of the
+--             buttons; nil: none
 -- Returns the HTML of the pieces, and of the captions (one per state, only the first shown).
 function C.stepper( o )
 	local idp = 'mw-customcollapsible-' .. o.gid .. '-'
@@ -281,12 +283,18 @@ function C.stepper( o )
 		return '<span class="bv-btn bv-' .. kind .. ' ' .. classes .. '" role="button" title="' .. title .. '"></span>'
 	end
 
-	local prevs, nexts, rests, size = {}, {}, {}, 0
+	local prevs, nexts, rests, flanksL, flanksR, size = {}, {}, {}, {}, {}, 0
 	for _, s in ipairs( pieces ) do size = size + #s end
 	for s = 0, last do
 		prevs[ s ] = button( 'prev', C.MSG.prev, s > 0 and toggles( s - 1, s ) )
 		nexts[ s ] = '<b>' .. label( s ) .. '</b>' .. button( 'next', C.MSG.next, s < last and toggles( s, s + 1 ) )
 		rests[ s ] = o.rest( s )
+		if o.flank then
+			local a, b = o.flank( s )
+			flanksL[ s ] = '<span class="bv-cp bv-cpl">' .. ( a or '' ) .. '</span>'
+			flanksR[ s ] = '<span class="bv-cp bv-cpr">' .. ( b or '' ) .. '</span>'
+			size = size + #flanksL[ s ] + #flanksR[ s ]
+		end
 		size = size + #prevs[ s ] + #nexts[ s ] + #rests[ s ] + 100 -- and the caption's own tags
 	end
 
@@ -318,10 +326,41 @@ function C.stepper( o )
 	local navs = {}
 	for s = 0, last do
 		navs[ #navs + 1 ] = '<div class="bv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
-			'"><div class="bv-bar">' .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
-			( after and after[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
+			'"><div class="bv-bar">' .. ( flanksL[ s ] or '' ) .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
+			( after and after[ s ] or '' ) .. ( flanksR[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
 	end
 	return table.concat( pieces ), table.concat( navs )
+end
+
+-- The captured pieces, for o.flank: census( board, owner ) counts the pieces of a board by owner and kind (owner( piece )
+-- and kind( piece ) give the two, the board maps a square to a piece or nil); lost( start, now, side, order ) is the
+-- pieces of `side` that are missing at `now` from `start`, as { { kind, n }, ... } in the order of `order`;
+-- pill( groups, draw ) the HTML of a row of them, draw( kind, n ) being one group (nothing when there is none).
+function C.census( board, owner, kind )
+	local n = {}
+	for _, pc in pairs( board ) do
+		local o, k = owner( pc ), kind( pc )
+		n[ o ] = n[ o ] or {}
+		n[ o ][ k ] = ( n[ o ][ k ] or 0 ) + 1
+	end
+	return n
+end
+
+function C.lost( start, now, side, order, spare )
+	local out = {}
+	local a, b = start[ side ] or {}, now[ side ] or {}
+	for _, k in ipairs( order ) do
+		local n = ( a[ k ] or 0 ) - ( b[ k ] or 0 ) - ( spare and spare[ k ] or 0 )
+		if n > 0 then out[ #out + 1 ] = { k, n } end
+	end
+	return out
+end
+
+function C.pill( groups, draw )
+	if #groups == 0 then return '' end
+	local out = {}
+	for _, g in ipairs( groups ) do out[ #out + 1 ] = draw( g[ 1 ], g[ 2 ] ) end
+	return '<span class="bv-cq">' .. table.concat( out ) .. '</span>'
 end
 
 -- A fixed board: the items on it at state s.

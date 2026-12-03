@@ -79,19 +79,18 @@
 .gv-tray {
 	background: #8f5d2b;
 }
-/* a checker: a disc of 2R + 1px, R = round( 0.44em - 0.5px, 1px ), centred in its cell */
+/* a checker: a disc of 2R + 1px, R = round( 0.5em - 0.5px, 1px ): as wide as its cell, so that the checkers of a stack touch */
 .gv-c {
 	position: absolute;
 	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 0.88em;
-	height: 0.88em;
-	margin: 0.06em;
-	width: calc( 2 * round( 0.44em - 0.5px, 1px ) + 1px );
-	height: calc( 2 * round( 0.44em - 0.5px, 1px ) + 1px );
-	margin: calc( round( down, 0.5em, 1px ) - round( 0.44em - 0.5px, 1px ) );
+	width: 1em;
+	height: 1em;
+	width: calc( 2 * round( 0.5em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.5em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.5em - 0.5px, 1px ) );
 	border-radius: 50%;
 	border: 1px solid #1a1208;
 }

@@ -27,6 +27,7 @@
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
+--   captured  yes/no: the pieces taken, left (what White took) and right (what Black took) of the buttons. Default yes.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   comments  yes/no: the record's comments under the board, default yes.
 --   info      yes/no: the lines above the board, default yes.
@@ -545,9 +546,29 @@ local function build( args )
 			( s == s0 and C.screenReader( describe( st.pos ) ) or '' )
 	end
 
+	-- the captured pieces, left and right of the buttons: what White took (Black's pieces missing) and what Black took
+	local flank
+	if C.flag( args.captured, true ) then
+		local function kind( pc ) return pc:lower() end
+		local first = C.census( boards[ 0 ], colorOf, kind )
+		local function took( now, side )
+			local spare = 0 -- the pawns that promoted were not taken
+			for _, k in ipairs( { 'q', 'r', 'b', 'n' } ) do
+				spare = spare + math.max( 0, ( now[ side ] and now[ side ][ k ] or 0 ) - ( first[ side ] and first[ side ][ k ] or 0 ) )
+			end
+			return C.pill( C.lost( first, now, side, { 'q', 'r', 'b', 'n', 'p' }, { p = spare } ), function( k, n )
+				return '<i class="cv-cx cv-' .. side .. '">' .. string.rep( GLYPH[ k ] .. VS, n ) .. '</i>'
+			end )
+		end
+		flank = function( s )
+			local now = C.census( boards[ s ], colorOf, kind )
+			return took( now, 'b' ), took( now, 'w' )
+		end
+	end
+
 	local navs, below, layers = nil, nil, nil
 	if interactive then
-		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ) } )
+		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ), flank = flank } )
 	else
 		layers = C.fixed( items, s0 )
 		below = ''

@@ -33,6 +33,7 @@
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
+--   captured  yes/no: the pieces taken, left (what Cho took) and right (what Han took) of the buttons. Default yes.
 --   play      play=no leaves out what the optional script board-drag.js needs to let the reader play the game from the board (the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
 --   title, cho, han, date, result   wikitext for the lines above the board (a list of moves has none).
@@ -325,9 +326,26 @@ local function build( args )
 			( s == s0 and C.screenReader( describe( st.pos ) ) or '' )
 	end
 
+	-- the captured pieces, left and right of the buttons: what Cho took and what Han took
+	local flank
+	if C.flag( args.captured, true ) then
+		local function kind( pc ) return pc:upper() end
+		local first = C.census( boards[ 0 ], owner, kind )
+		local function took( now, side )
+			return C.pill( C.lost( first, now, side, { 'R', 'C', 'N', 'B', 'A', 'P' } ), function( k, n )
+				local pc = side == 'c' and k or k:lower()
+				return '<i class="jv-cx ' .. ( side == 'c' and 'jv-ccho' or 'jv-chan' ) .. '">' .. string.rep( HAN[ pc ], n ) .. '</i>'
+			end )
+		end
+		flank = function( s )
+			local now = C.census( boards[ s ], owner, kind )
+			return took( now, 'h' ), took( now, 'c' )
+		end
+	end
+
 	local navs, below, layers
 	if interactive then
-		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ) } )
+		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = items, rest = rest, jump = C.jump( args ), flank = flank } )
 	else
 		layers, below = C.fixed( items, s0 ), ''
 	end

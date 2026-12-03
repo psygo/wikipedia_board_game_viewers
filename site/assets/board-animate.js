@@ -58,7 +58,10 @@
 		el.style.zIndex = '3';
 		var done = function () {
 			el.style.zIndex = '';
+			el.style.willChange = '';
 		};
+		// its own layer for the length of the slide, so that the board under it is not painted again at every frame
+		el.style.willChange = 'translate';
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
 			{ duration: duration, easing: 'cubic-bezier( 0.645, 0.045, 0.355, 1 )' }
