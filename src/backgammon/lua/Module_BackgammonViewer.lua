@@ -361,6 +361,7 @@ local function build( args )
 		local v, who = cubeArg:lower():match( '^(%d+)%s*(%a*)$' )
 		v = tonumber( v )
 		local okValue = v and ( { [ 1 ] = true, [ 2 ] = true, [ 4 ] = true, [ 8 ] = true, [ 16 ] = true, [ 32 ] = true, [ 64 ] = true } )[ v ]
+		who = who or ''
 		local owner = who:match( '^w' ) and 'w' or ( who:match( '^b' ) and 'b' ) or nil
 		if not okValue or ( who ~= '' and not owner ) then fail( 'cube=' .. esc( cubeArg ):sub( 1, 20 ) .. ': 1, 2, 4 ... 64, then white or black if the cube is on a side' ) end
 		start.cube = { value = v, owner = owner }

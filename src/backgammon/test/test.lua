@@ -260,6 +260,7 @@ do
 		check( name, html == nil and err and err:find( needle, 1, true ), tostring( err ) )
 	end
 	fails( 'no record', {}, 'no record' )
+	fails( 'a cube= that is not a number (it used to raise a script error)', { moves = '1) 31: 8/5 6/5', cube = 'big' }, 'cube=big' )
 	fails( 'a take without a double', { moves = 'take 31: 8/5' }, 'no double was offered' )
 	fails( 'a double that is not offered to roll', { moves = 'double 31: 8/5' }, 'double still offered' )
 	fails( 'a double of the one who does not own the cube', { moves = 'double take double take 31: 8/5' }, 'the cube is on the other side' )
