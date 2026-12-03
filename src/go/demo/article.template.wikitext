@@ -4,7 +4,7 @@ This page tries out '''[[Module:GobanViewer]]''', a [[Go (game)|Go]] board drawn
 
 The board on the right is the record of game 7 of the 7th [[Kisei (Go)|Kisei]] title match (1983), between [[Hideyuki Fujisawa|Fujisawa Hideyuki]] and [[Cho Chikun]]. The title, the players, the date and the result above the board come from the record. Step through the game with the buttons: '''‹''' and '''›''' go back and forward one move, and '''#''' shows the move numbers. With the optional gadget, the arrow keys '''←''' and '''→''' step as well once a button has been clicked, and with '''Shift''' they move ten moves. The last move has a ring; the line under the buttons says who played where, and how many stones each side has captured.
 
-Each stone that comes or goes is an element that MediaWiki's own collapsible module shows or hides, and each button lists exactly the elements that change between two positions. A reader without JavaScript sees the first position and no buttons. Those lists make a long game large, so this one has only '''‹''' and '''›'''. A shorter record, like the problem and the 9×9 game below, also gets '''«''' and '''»''', which skip ten moves, and '''⏮''' and '''⏭''', which go to the first and the last move. On a narrow screen (under 960 pixels) the board stops floating and takes the width of the column, and the intersections shrink with it.
+Each stone that comes or goes is an element that MediaWiki's own collapsible module shows or hides, and each button lists exactly the elements that change between two positions. A reader without JavaScript sees the first position and no buttons. Those lists make a long game large, so this one has only '''‹''' and '''›'''. A shorter record, like the problem and the 19×19 game below, also gets '''«''' and '''»''', which skip ten moves, and '''⏮''' and '''⏭''', which go to the first and the last move. On a narrow screen (under 960 pixels) the board stops floating and takes the width of the column, and the intersections shrink with it.
 
 == A problem ==
 A corner problem and its solution, from a problem set published in 2026. The record has the problem as setup stones and the solution as moves; <code>region</code> shows only the corner.
@@ -21,10 +21,10 @@ The position at the end of a record, with the labels the record puts on its last
 
 <!--BOARD:marks-->
 
-== A small board, with comments ==
-A 9×9 example made for this page, not a real game. The comments of the record are shown under the board, in a box of fixed height so that the page does not move while stepping.
+== A full-size board, with comments ==
+A 19×19 example made for this page, not a real game. The comments of the record are shown under the board, in a box of fixed height so that the page does not move while stepping.
 
-<!--BOARD:nine-->
+<!--BOARD:large-->
 
 == Wikitext ==
 Each board is one call of {{tl|Goban viewer}}. The long records are cut short here; the whole of each is in this page's source.
@@ -33,4 +33,4 @@ Each board is one call of {{tl|Goban viewer}}. The long records are cut short he
 <!--CALL:tsumego-->
 <!--CALL:figure-->
 <!--CALL:marks-->
-<!--CALL:nine-->
+<!--CALL:large-->

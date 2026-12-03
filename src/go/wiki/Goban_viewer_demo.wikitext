@@ -40,12 +40,13 @@ PC[Fukudaya, Kioicho, Tokyo]
 ;B[ff];W[fg];B[ge];W[og];B[lm];W[nf];B[kl];W[ml];B[ng];W[gb]
 ;B[he];W[nf];B[oe];W[sd];B[ng];W[fe];B[nf];W[ff])</nowiki>
 |align=right
+|width=48em
 }}
 This page tries out '''[[Module:GobanViewer]]''', a [[Go (game)|Go]] board drawn from an [[Smart Game Format|SGF]] game record. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
 The board on the right is the record of game 7 of the 7th [[Kisei (Go)|Kisei]] title match (1983), between [[Hideyuki Fujisawa|Fujisawa Hideyuki]] and [[Cho Chikun]]. The title, the players, the date and the result above the board come from the record. Step through the game with the buttons: '''‹''' and '''›''' go back and forward one move, and '''#''' shows the move numbers. With the optional gadget, the arrow keys '''←''' and '''→''' step as well once a button has been clicked, and with '''Shift''' they move ten moves. The last move has a ring; the line under the buttons says who played where, and how many stones each side has captured.
 
-Each stone that comes or goes is an element that MediaWiki's own collapsible module shows or hides, and each button lists exactly the elements that change between two positions. A reader without JavaScript sees the first position and no buttons. Those lists make a long game large, so this one has only '''‹''' and '''›'''. A shorter record, like the problem and the 9×9 game below, also gets '''«''' and '''»''', which skip ten moves, and '''⏮''' and '''⏭''', which go to the first and the last move. On a narrow screen (under 960 pixels) the board stops floating and takes the width of the column, and the intersections shrink with it.
+Each stone that comes or goes is an element that MediaWiki's own collapsible module shows or hides, and each button lists exactly the elements that change between two positions. A reader without JavaScript sees the first position and no buttons. Those lists make a long game large, so this one has only '''‹''' and '''›'''. A shorter record, like the problem and the 19×19 game below, also gets '''«''' and '''»''', which skip ten moves, and '''⏮''' and '''⏭''', which go to the first and the last move. On a narrow screen (under 960 pixels) the board stops floating and takes the width of the column, and the intersections shrink with it.
 
 == A problem ==
 A corner problem and its solution, from a problem set published in 2026. The record has the problem as setup stones and the solution as moves; <code>region</code> shows only the corner.
@@ -53,7 +54,7 @@ A corner problem and its solution, from a problem set published in 2026. The rec
 {{Goban viewer
 |sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]AP[Sabaki:0.60.0]KM[6.5]SZ[19]DT[2026-11-24]AB[sb][rb][qb][sc][sd][se][pa][oa][na][ob][mb][lb][kb][kc][kd][ke][lf][lg][mh][mi][nj][oj][pj][qi][qh][rg][rf]AW[lc][nc][oc][pc][rc][me][oe][qe][ng][pg][oi];B[og];W[oh];B[nd];W[md];B[qd];W[pd];B[qf];W[pf];B[nh];W[mf];B[ph])</nowiki>
 |region=K19:T9
-|width=30em
+|width=40em
 |caption=The problem: step through the solution with the arrows.
 }}
 
@@ -66,6 +67,7 @@ Without buttons (<code>controls=no</code>) the module draws a fixed diagram. Wit
 |numbers=yes
 |move=50
 |align=center
+|width=48em
 |caption=Moves 1–50.
 }}
 
@@ -77,21 +79,21 @@ The position at the end of a record, with the labels the record puts on its last
 |controls=no
 |region=A10:K1
 |coords=yes
-|width=24em
+|width=32em
 |caption=The lower left corner after move 31, where the record marks two points, A and 1.
 }}
 
-== A small board, with comments ==
-A 9×9 example made for this page, not a real game. The comments of the record are shown under the board, in a box of fixed height so that the page does not move while stepping.
+== A full-size board, with comments ==
+A 19×19 example made for this page, not a real game. The comments of the record are shown under the board, in a box of fixed height so that the page does not move while stepping.
 
 {{Goban viewer
-|sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[7]GN[An example 9×9 game]
+|sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[7]GN[An example 19×19 game]
 C[An illustrative record made for this demo, not a real game. Step through it with the buttons.]
-;B[ee];W[gc];B[cg];W[gg];B[cc];W[ec]C[White approaches the black stone in the upper left.]
-;B[ed];W[fd];B[dc];W[fe];B[eb]C[The white stone has one liberty left.]
-;W[gf];B[fc]C[Black captures it: see the captures counter.]
-;W[gd];B[ff];W[fg];B[ef]C[The end of the example.])</nowiki>
-|width=33em
+;B[jj];W[lh];B[hl];W[ll];B[hh];W[jh]C[White approaches the black stone in the upper left.]
+;B[ji];W[ki];B[ih];W[kj];B[jg]C[The white stone has one liberty left.]
+;W[lk];B[kh]C[Black captures it: see the captures counter.]
+;W[li];B[kk];W[kl];B[jk]C[The end of the example.])</nowiki>
+|width=48em
 }}
 
 == Wikitext ==
@@ -111,13 +113,14 @@ RE[W+1.5]
 DT[1983-03-16,17]
 PC[Fukudaya, Kioicho, Tokyo] …)
 |align=right
+|width=48em
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">
 {{Goban viewer
 |sgf=(;GM[1]FF[4]CA[UTF-8]AP[Sabaki:0.60.0]KM[6.5]SZ[19]DT[2026-11-24]AB[sb][rb][qb][sc][sd][se][pa][oa][na][ob][mb][lb][kb][kc][kd][ke][lf][lg][mh][mi] …)
 |region=K19:T9
-|width=30em
+|width=40em
 |caption=The problem: step through the solution with the arrows.
 }}
 </syntaxhighlight>
@@ -128,6 +131,7 @@ PC[Fukudaya, Kioicho, Tokyo] …)
 |numbers=yes
 |move=50
 |align=center
+|width=48em
 |caption=Moves 1–50.
 }}
 </syntaxhighlight>
@@ -137,13 +141,13 @@ PC[Fukudaya, Kioicho, Tokyo] …)
 |controls=no
 |region=A10:K1
 |coords=yes
-|width=24em
+|width=32em
 |caption=The lower left corner after move 31, where the record marks two points, A and 1.
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">
 {{Goban viewer
-|sgf=(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[7]GN[An example 9×9 game] …)
-|width=33em
+|sgf=(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[7]GN[An example 19×19 game] …)
+|width=48em
 }}
 </syntaxhighlight>

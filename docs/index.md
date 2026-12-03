@@ -34,7 +34,8 @@ is listed on this page.
   </thead>
   <tbody>
     <tr><td><a href="../src/go/css/goban.css"><code>src/go/css/goban.css</code></a></td><td>Module:GobanViewer/styles.css: the TemplateStyles sheet.</td></tr>
-    <tr><td><a href="../src/go/data/example_9x9.sgf"><code>src/go/data/example_9x9.sgf</code></a></td><td>A record used by the demo.</td></tr>
+    <tr><td><a href="../src/go/data/example_19x19.sgf"><code>src/go/data/example_19x19.sgf</code></a></td><td>A record used by the demo.</td></tr>
+    <tr><td><a href="../src/go/data/example_9x9.sgf"><code>src/go/data/example_9x9.sgf</code></a></td><td>A 9×9 record, used by the tests.</td></tr>
     <tr><td><a href="../src/go/data/honinbo_81_game4.sgf"><code>src/go/data/honinbo_81_game4.sgf</code></a></td><td>A record used by the demo.</td></tr>
     <tr><td><a href="../src/go/data/kim_eunji_vs_lee_jihyeon.sgf"><code>src/go/data/kim_eunji_vs_lee_jihyeon.sgf</code></a></td><td>A record used by the demo.</td></tr>
     <tr><td><a href="../src/go/data/kisei_1983_game7.sgf"><code>src/go/data/kisei_1983_game7.sgf</code></a></td><td>A record used by the demo.</td></tr>

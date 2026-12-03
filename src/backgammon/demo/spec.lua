@@ -27,7 +27,7 @@ return {
 			position = 'W 6:4 5:3 4:2 3:2 bar:1 off:3 / B 6:3 5:2 4:2 24:1 off:7',
 			controls = 'no',
 			coords = 'yes',
-			width = '34em',
+			width = '44em',
 			title = 'White to roll',
 			white = 'White',
 			black = 'Black',
@@ -36,7 +36,7 @@ return {
 		flipped = { 'moves', 'flip', 'width', 'caption', {
 			moves = '31: 8/5 6/5',
 			flip = 'yes',
-			width = '30em',
+			width = '40em',
 			caption = 'After 1) 31: 8/5 6/5, from Black\'s side.',
 		} },
 	},

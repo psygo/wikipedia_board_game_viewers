@@ -19,7 +19,7 @@ A position given as an SFEN, with the move of its solution.
 {{Shogi viewer
 |sfen=4k4/9/4G4/9/9/9/9/9/4K4 b G 1
 |moves=G*5b
-|width=27em
+|width=36em
 |title=Black to play and mate in one
 |caption=The gold on 5c backs the one that is dropped.
 }}
@@ -32,7 +32,7 @@ Without buttons, the position at the end of the game above, with the coordinates
 |controls=no
 |move=end
 |coords=yes
-|width=30em
+|width=40em
 |caption=The position after 22 moves.
 }}
 
@@ -53,7 +53,7 @@ Each board is one call of {{tl|Shogi viewer}}.
 {{Shogi viewer
 |sfen=4k4/9/4G4/9/9/9/9/9/4K4 b G 1
 |moves=G*5b
-|width=27em
+|width=36em
 |title=Black to play and mate in one
 |caption=The gold on 5c backs the one that is dropped.
 }}
@@ -64,7 +64,7 @@ Each board is one call of {{tl|Shogi viewer}}.
 |controls=no
 |move=end
 |coords=yes
-|width=30em
+|width=40em
 |caption=The position after 22 moves.
 }}
 </syntaxhighlight>

@@ -28,7 +28,7 @@ return {
 		problem = { 'sfen', 'moves', 'width', 'title', 'caption', {
 			sfen = '4k4/9/4G4/9/9/9/9/9/4K4 b G 1',
 			moves = 'G*5b',
-			width = '27em',
+			width = '36em',
 			title = 'Black to play and mate in one',
 			caption = 'The gold on 5c backs the one that is dropped.',
 		} },
@@ -37,7 +37,7 @@ return {
 			controls = 'no',
 			move = 'end',
 			coords = 'yes',
-			width = '30em',
+			width = '40em',
 			caption = 'The position after 22 moves.',
 		} },
 	},

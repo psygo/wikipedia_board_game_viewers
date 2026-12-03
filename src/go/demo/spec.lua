@@ -20,22 +20,24 @@ return {
 
 	-- name -> { parameters in display order, then the parameters }
 	boards = {
-		kisei = { 'sgf', 'align', {
+		kisei = { 'sgf', 'align', 'width', {
 			sgf = sgf( 'kisei_1983_game7' ),
+			width = '48em',
 			align = 'right',
 		} },
 		tsumego = { 'sgf', 'region', 'width', 'caption', {
 			sgf = sgf( 'tsumego' ),
 			region = 'K19:T9',
-			width = '30em',
+			width = '40em',
 			caption = 'The problem: step through the solution with the arrows.',
 		} },
-		figure = { 'sgf', 'controls', 'numbers', 'move', 'align', 'caption', {
+		figure = { 'sgf', 'controls', 'numbers', 'move', 'align', 'width', 'caption', {
 			sgf = sgf( 'honinbo_81_game4' ),
 			controls = 'no',
 			numbers = 'yes',
 			move = '50',
 			align = 'center',
+			width = '48em',
 			caption = 'Moves 1–50.',
 		} },
 		marks = { 'sgf', 'controls', 'region', 'coords', 'width', 'caption', {
@@ -43,12 +45,12 @@ return {
 			controls = 'no',
 			region = 'A10:K1',
 			coords = 'yes',
-			width = '24em',
+			width = '32em',
 			caption = 'The lower left corner after move 31, where the record marks two points, A and 1.',
 		} },
-		nine = { 'sgf', 'width', {
-			sgf = sgf( 'example_9x9' ),
-			width = '33em',
+		large = { 'sgf', 'width', {
+			sgf = sgf( 'example_19x19' ),
+			width = '48em',
 		} },
 	},
 }
