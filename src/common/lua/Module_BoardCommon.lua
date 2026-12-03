@@ -323,11 +323,29 @@ function C.stepper( o )
 	local before, after = extraButtons( jump, true, room )
 	if not before and jump then before, after = extraButtons( jump, false, o.jump and NEVER or room ) end
 
+	-- Room: the buttons (2 rem each, and the counter) and the pills of the widest position, with the loop arrow's place
+	-- on either side. Narrower than that, the stylesheet moves the pills to a row below the buttons (@container, by the
+	-- class bv-wN, N the width in rem, rounded up to an even number between 20 and 60; above, always below).
+	local wclass = ''
+	if o.flank then
+		local widest = 0
+		for s = 0, last do
+			for _, f in ipairs( { flanksL[ s ], flanksR[ s ] } ) do
+				for w in f:gmatch( 'data%-w="([%d.]+)"' ) do widest = math.max( widest, tonumber( w ) ) end
+			end
+		end
+		if widest > 0 then
+			local nb = 2 + ( before and 4 or 0 )
+			local need = nb * 2.25 + 2 + 2 * widest + 4.5 + 1
+			local n = math.max( 20, 2 * math.ceil( need / 2 ) )
+			wclass = n > 60 and ' bv-wx' or ( ' bv-w' .. n )
+		end
+	end
 	local navs = {}
 	for s = 0, last do
 		navs[ #navs + 1 ] = '<div class="bv-nav' .. collapsible( s == s0 ) .. '" id="' .. idp .. 'n' .. s ..
-			'"><div class="bv-bar">' .. ( flanksL[ s ] or '' ) .. ( before and before[ s ] or '' ) .. prevs[ s ] .. nexts[ s ] ..
-			( after and after[ s ] or '' ) .. ( flanksR[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
+			'"><div class="bv-bar' .. wclass .. '">' .. ( flanksL[ s ] or '' ) .. '<div class="bv-bc">' .. ( before and before[ s ] or '' ) ..
+			prevs[ s ] .. nexts[ s ] .. ( after and after[ s ] or '' ) .. '</div>' .. ( flanksR[ s ] or '' ) .. '</div>' .. rests[ s ] .. '</div>'
 	end
 	return table.concat( pieces ), table.concat( navs )
 end
@@ -356,11 +374,17 @@ function C.lost( start, now, side, order, spare )
 	return out
 end
 
-function C.pill( groups, draw )
+-- `cell` is the width in rem of one piece in the pill, from which the pill's own width is worked out (data-w, in rem):
+-- the stepper moves the pills below the buttons when the board is too narrow for both beside them.
+function C.pill( groups, draw, cell )
 	if #groups == 0 then return '' end
-	local out = {}
-	for _, g in ipairs( groups ) do out[ #out + 1 ] = draw( g[ 1 ], g[ 2 ] ) end
-	return '<span class="bv-cq">' .. table.concat( out ) .. '</span>'
+	local out, n = {}, 0
+	for _, g in ipairs( groups ) do
+		out[ #out + 1 ] = draw( g[ 1 ], g[ 2 ] )
+		n = n + g[ 2 ]
+	end
+	local w = 0.6 + n * ( cell or 1 ) + 0.2 * ( #groups - 1 )
+	return '<span class="bv-cq" data-w="' .. string.format( '%.2f', w ) .. '">' .. table.concat( out ) .. '</span>'
 end
 
 -- A fixed board: the items on it at state s.

@@ -560,7 +560,7 @@ local function build( args )
 				local g = GLYPH[ k ] .. VS
 				local cell = '<i class="cv-cx cv-' .. side .. '">' .. g .. '</i>'
 				return '<i class="cv-cx cv-g cv-' .. side .. '">' .. g .. '</i>' .. string.rep( cell, n - 1 )
-			end )
+			end, 0.55 )
 		end
 		flank = function( s )
 			local now = C.census( boards[ s ], colorOf, kind )

@@ -335,7 +335,7 @@ local function build( args )
 			return C.pill( C.lost( first, now, side, { 'R', 'C', 'N', 'B', 'A', 'P' } ), function( k, n )
 				local pc = side == 'c' and k or k:lower()
 				return '<i class="jv-cx ' .. ( side == 'c' and 'jv-ccho' or 'jv-chan' ) .. '">' .. string.rep( HAN[ pc ], n ) .. '</i>'
-			end )
+			end, 1.1 )
 		end
 		flank = function( s )
 			local now = C.census( boards[ s ], owner, kind )

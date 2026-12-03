@@ -73,7 +73,7 @@ function h.sim( html )
 		return found
 	end
 	function sim:buttons( n )
-		local bar = html:match( 'id="mw%-customcollapsible%-[%w%-]+%-n' .. n .. '"><div class="[%w%-]*bar">(.-)</div>' )
+		local bar = html:match( 'id="mw%-customcollapsible%-[%w%-]+%-n' .. n .. '"><div class="[%w%-]*bar[^"]*">(.-)</div>' )
 		local out = {}
 		for kind, rest in ( bar or '' ):gmatch( '<span class="[%w]+%-btn [%w]+%-(%a+) ([^"]*)"' ) do out[ kind ] = rest end
 		return out

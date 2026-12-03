@@ -1307,11 +1307,7 @@
 		'.bd-warn{font-weight:bold}' +
 		'.bd-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
 		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
-		'.bd-on .bv-bar{position:relative}' +
-		'.bv-bar .bd-back{position:absolute;right:0;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
-		// room for it at both ends of the bar, so that the move counter stays in the middle
-		'.bd-br .bv-cpl{padding-left:2.25rem}' +
-		'.bd-br .bv-cpr{padding-right:2.25rem}' +
+		'.bv-bc .bd-back{position:absolute;left:100%;margin-left:.25rem;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
 		'.bd-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
 		'.bd-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
 		'.bd-back svg{width:1.1rem;height:1.1rem}' +
@@ -1602,12 +1598,11 @@
 		}
 		// once a move has left the record (or the dice were rolled): the loop arrow back to it
 		if ( S.branched && !S.back ) {
-			bar = S.box.querySelector( '.bv-nav:not(.mw-collapsed) .bv-bar' ) || S.box.querySelector( '.bv-bar' );
+			bar = S.box.querySelector( '.bv-nav:not(.mw-collapsed) .bv-bc' ) || S.box.querySelector( '.bv-bc' );
 			if ( bar ) {
 				S.back = bar.appendChild( backButton( function () {
 					reset( S );
 				} ) );
-				S.box.className += ' bd-br';
 			}
 		}
 	}
@@ -1655,7 +1650,6 @@
 			S.back.parentNode.removeChild( S.back );
 		}
 		S.back = S.rec = null;
-		S.box.className = S.box.className.replace( /\s*\bbd-br\b/, '' );
 		if ( S.hands ) {
 			S.hands.parentNode.removeChild( S.hands );
 		}
