@@ -18,7 +18,7 @@
 -- the other side's checkers, a checker hit is sent to the bar, and bearing off needs every checker in the home
 -- board. The doubling cube: "double", "take" and "drop" (before the dice of the one who rolls next, or at the
 -- end), checked (the cube starts in the middle, goes to the one who takes, only its owner can double again, up to
--- 64) and drawn (64 in the middle of the tray while nobody owns it, then on its owner's side of the tray; ringed,
+-- 64) and drawn (64 in the middle of its column, at the left, while nobody owns it, then on its owner's side; ringed,
 -- with the value offered, between a double and the take or drop). A point shows five checkers at most, the fifth
 -- with the number on the point when there are more. That the dice must be played in full when they can be is not checked.
 --
@@ -51,7 +51,7 @@ local trim, esc, num, fail = C.trim, C.esc, C.num, C.fail
 local STYLES = { 'Module:BoardCommon/styles.css', 'Module:BackgammonViewer/styles.css' }
 local TILE = 2.4 -- default width of a point, in em of the viewer's text
 local PAD = 0.5 -- the wood around the points, in tiles
-local COLS, ROWS, STACK = 14, 12, 5 -- the grid: 6 points, the bar, 6 points and the tray; 5 checkers a stack
+local COLS, ROWS, STACK = 15, 12, 5 -- the grid: the cube's column, 6 points, the bar, 6 points and the tray; 5 checkers a stack
 local START = 'W 24:2 13:5 8:3 6:5 / B 24:2 13:5 8:3 6:5'
 local MSG = {
 	name = 'BackgammonViewer',
@@ -379,12 +379,12 @@ local function build( args )
 	local coords = C.flag( args.coords, false )
 	local gid = C.makeId( args )
 
-	-- cells: x 0..13 (the bar is 6, the tray 13), y 0..11, from the top left of White's view; the board
-	-- turned around for flip. A point's column and half, and its triangle:
+	-- cells: x 0..14 (the cube's column is 0, the bar 7, the tray of the checkers borne off 14), y 0..11, from the
+	-- top left of White's view; the board turned around for flip. A point's column and half, and its triangle:
 	local function xy( x, y ) if flip then return COLS - 1 - x, ROWS - 1 - y end return x, y end
 	local function pointCell( p ) -- the column and the half ( 'top' or 'bottom' ) of the point in White's view
-		if p >= 13 then local c = p - 13; return c < 6 and c or c + 1, 'top' end
-		local c = 12 - p; return c < 6 and c or c + 1, 'bottom'
+		if p >= 13 then local c = p - 13; return c < 6 and c + 1 or c + 2, 'top' end
+		local c = 12 - p; return c < 6 and c + 1 or c + 2, 'bottom'
 	end
 	local function style( x, y )
 		local X, Y = xy( x, y )
@@ -406,11 +406,11 @@ local function build( args )
 	for _, side in ipairs( { 'b', 'w' } ) do
 		for level = 1, STACK do
 			local key = 'r' .. side .. level
-			cellOf[ key ] = { 6, side == 'b' and 'top' or 'bottom', level }
+			cellOf[ key ] = { 7, side == 'b' and 'top' or 'bottom', level }
 			squares[ #squares + 1 ] = key
 		end
 	end
-	cellOf.ob, cellOf.ow = { 13, 'top', 1 }, { 13, 'bottom', 1 }
+	cellOf.ob, cellOf.ow = { 14, 'top', 1 }, { 14, 'bottom', 1 }
 	squares[ #squares + 1 ] = 'ob'
 	squares[ #squares + 1 ] = 'ow'
 	squares[ #squares + 1 ] = 'cube'
@@ -436,16 +436,16 @@ local function build( args )
 		boards[ s ] = b
 	end
 
-	-- the doubling cube: in the middle of the tray, with 64 on its face, while nobody owns it (the bar is for the
-	-- checkers that were hit); on its owner's side of the tray once taken; showing the value offered (with a ring)
-	-- from the double to the take
+	-- the doubling cube, in its column at the left (the bar is for the checkers that were hit, the tray at the right
+	-- for those borne off): in the middle, with 64 on its face, while nobody owns it; on its owner's side once
+	-- taken; showing the value offered (with a ring) from the double to the take
 	local function drawCube( v, classes, id )
 		local value, owner, offer = v:match( '^(%d+),([w%-b]),(%d*)$' )
 		value = tonumber( value )
-		local x, y, face = 13, 5.5, value == 1 and 64 or value
+		local x, y, face = 0, 5.5, value == 1 and 64 or value
 		if offer ~= '' then face = tonumber( offer )
-		elseif owner == 'w' then x, y = 13, ROWS - 2
-		elseif owner == 'b' then x, y = 13, 1 end
+		elseif owner == 'w' then y = ROWS - 2
+		elseif owner == 'b' then y = 1 end
 		return '<span class="gv-q' .. ( offer ~= '' and ' gv-qo' or '' ) .. attr( classes, id ) .. ' style="' .. style( x, y ) ..
 			'"><i>' .. face .. '</i></span>'
 	end
@@ -486,7 +486,7 @@ local function build( args )
 	for i = 1, #turns do
 		if turns[ i ].dice then
 			local st = states[ diceAt[ i ] ]
-			local dx = st.by == 'w' and 8.5 or 2.5
+			local dx = st.by == 'w' and 9.5 or 3.5
 			for k = 1, 2 do
 				local X, Y = xy( dx + ( k - 1 ) * 1.5, 5.5 )
 				items[ #items + 1 ] = { born = diceAt[ i ], died = ends[ i ] + 1 <= last and ends[ i ] + 1 or nil, draw = function( classes, id )
@@ -541,10 +541,12 @@ local function build( args )
 		grid[ #grid + 1 ] = '<span class="gv-t ' .. ( top and 'gv-tt' or 'gv-tb' ) .. ' gv-t' .. p % 2 ..
 			'" style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"></span>'
 	end
-	local bx = xy( 6, 0 )
+	local bx = xy( 7, 0 )
 	grid[ #grid + 1 ] = '<span class="gv-bar" style="left:' .. num( bx ) .. 'em"></span>'
-	local tx = xy( 13, 0 )
+	local tx = xy( 14, 0 )
 	grid[ #grid + 1 ] = '<span class="gv-tray" style="left:' .. num( tx ) .. 'em"></span>'
+	local qx = xy( 0, 0 )
+	grid[ #grid + 1 ] = '<span class="gv-tray" style="left:' .. num( qx ) .. 'em"></span>' -- the cube's column
 	if coords then
 		for p = 1, 24 do
 			local x, half = pointCell( p )
@@ -579,7 +581,7 @@ local function build( args )
 		}, meta, interactive and #turns or nil )
 	end
 	return C.viewer( {
-		game = 'gv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 13 * TILE ) .. 'em' ), align = C.align( args ),
+		game = 'gv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( ( COLS - 1 ) * TILE ) .. 'em' ), align = C.align( args ),
 		wood = COLS + 2 * PAD, boardClass = coords and 'gv-xy' or nil,
 		head = head, label = MSG.board, w = COLS, h = ROWS, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),

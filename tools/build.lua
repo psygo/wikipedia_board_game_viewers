@@ -27,7 +27,7 @@ local function basename( path ) return path:match( '[^/]+$' ) end
 
 -- the shared files of the demo pages
 os.execute( 'mkdir -p site/assets' )
-for _, f in ipairs( { 'collapsible-shim.js', 'theme-toggle.js', 'vector-stub.css', 'board-keys.js', 'board-animate.js', 'board-drag.js' } ) do
+for _, f in ipairs( { 'collapsible-shim.js', 'theme-toggle.js', 'vector-stub.css', 'board-keys.js', 'board-animate.js', 'board-drag.js', 'board-resize.js' } ) do
 	write( 'site/assets/' .. f, read( 'src/common/js/' .. f ) )
 end
 

@@ -120,8 +120,8 @@
  * Play: click a point of the board to play there, from the position shown, with the rules of Go: the stones
  * left without a liberty are taken, a move that would leave its own stones without one is not allowed
  * (suicide), nor one that takes back a single stone at once (ko). The turns alternate, a button passes, a faint
- * stone under the pointer shows where the next one would go, and a button of the viewer, an arrow key or Escape
- * goes back to the record.
+ * stone under the pointer shows where the next one would go, and a loop arrow (next to whose turn it is), a button of
+ * the viewer, an arrow key or Escape goes back to the record.
  *
  * What it reads from the page, written by Module:GobanViewer: on the grid, data-go="cols rows c0 r0 m" (the
  * size of the board, the first column and row drawn, a part of the board being possibly shown, and the margin of
@@ -209,12 +209,38 @@
 		'.gbv-grid[data-go]{cursor:pointer}' +
 		'.gpl-ghost{opacity:.45;pointer-events:none}' +
 		'.gpl-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
-		'.gpl-msg button{margin-left:.6em;font:inherit;cursor:pointer}';
+		'.gpl-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
+		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
+		'.gpl-msg .gpl-back{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:2rem;height:2rem;margin-left:.4em;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122)}' +
+		'.gpl-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
+		'.gpl-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
+		'.gpl-back svg{width:1.1rem;height:1.1rem}' +
+		'.gpl-back path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}' +
+		'.gpl-back path+path{fill:currentColor;stroke:none}';
 	document.head.appendChild( css );
 
 	var active = [];
 	function name( color ) {
 		return color === 'B' ? 'Black' : 'White';
+	}
+	// the button back to the record: a loop arrow (an open circle, clockwise), drawn in SVG
+	function backButton( onclick ) {
+		var NS = 'http://www.w3.org/2000/svg', b = document.createElement( 'button' ), svg = document.createElementNS( NS, 'svg' ), arc, head;
+		b.type = 'button';
+		b.className = 'gpl-back';
+		b.title = 'Back to the record';
+		b.setAttribute( 'aria-label', 'Back to the record' );
+		svg.setAttribute( 'viewBox', '0 0 24 24' );
+		svg.setAttribute( 'aria-hidden', 'true' );
+		arc = document.createElementNS( NS, 'path' );
+		arc.setAttribute( 'd', 'M18.06 8.5A7 7 0 1 1 12 5' );
+		head = document.createElementNS( NS, 'path' );
+		head.setAttribute( 'd', 'M11 1.6L15.6 5 11 8.4Z' );
+		svg.appendChild( arc );
+		svg.appendChild( head );
+		b.appendChild( svg );
+		b.onclick = onclick;
+		return b;
 	}
 	function el( tag, cls, parent ) {
 		var e = document.createElement( tag );
@@ -283,12 +309,10 @@
 			S.st.passes++;
 			draw( S );
 		};
-		b = el( 'button', '', S.msg );
-		b.type = 'button';
-		b.textContent = 'Back to the record';
-		b.onclick = function () {
+		// the play has left the record (a stone or a pass): the loop arrow back to it
+		S.msg.appendChild( backButton( function () {
 			reset( S );
-		};
+		} ) );
 	}
 	function start( S ) {
 		S.st = read( S );

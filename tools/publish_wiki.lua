@@ -6,7 +6,7 @@
 --   luajit tools/publish_wiki.lua              compare each page with its file
 --   luajit tools/publish_wiki.lua --save       log in, save the pages that differ, log out
 -- and with either:
---   --keys    the optional scripts too (arrow keys, piece animation): User:NAME/*.js, and the lines in User:NAME/common.js that load them
+--   --keys    the optional scripts too (arrow keys, piece animation, resizing, play): User:NAME/*.js, and the lines in User:NAME/common.js that load them
 --   --force   save a page even when someone else made its last edit (check that edit first)
 --
 -- The login is a bot password (Special:BotPasswords) with the grants "Edit existing pages" and "Create,
@@ -79,12 +79,13 @@ local PAGES = {
 	{ 'Template:Mahjong viewer', 'src/mahjong/wiki/Mahjong_viewer.wikitext' },
 	{ 'User:%s/Mahjong viewer demo', 'src/mahjong/wiki/Mahjong_viewer_demo.wikitext' },
 }
--- the optional scripts, as user scripts loaded from common.js: the arrow keys of the Go viewer and of the
--- others, and the animation of the pieces of the others
+-- the optional scripts, as user scripts loaded from common.js: the arrow keys (and play) of the Go viewer and of the
+-- others, the animation of the pieces of the others, resizing by the edges (all), and play (the others)
 local KEYS = {
 	{ 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' },
 	{ 'User:%s/BoardKeys.js', 'src/common/js/board-keys.js' },
 	{ 'User:%s/BoardAnimate.js', 'src/common/js/board-animate.js' },
+	{ 'User:%s/BoardResize.js', 'src/common/js/board-resize.js' },
 	{ 'User:%s/BoardDrag.js', 'src/common/js/board-drag.js' },
 }
 local COMMON = 'User:%s/common.js'

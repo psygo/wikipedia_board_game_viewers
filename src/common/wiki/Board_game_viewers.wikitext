@@ -41,15 +41,17 @@ A 19×19 game, written as SGF.
 }}
 
 === Chess ===
-The Ruy Lopez, written as PGN.
+The Ruy Lopez, Exchange Variation, written as PGN, shown at its last move: the pieces each side has taken are at the left (White's) and the right (Black's) of the buttons.
 <syntaxhighlight lang="wikitext">
 {{Chess game viewer
-|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
+|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1</nowiki>
+|move=end
 |width=40em
 }}
 </syntaxhighlight>
 {{Chess game viewer
-|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7</nowiki>
+|pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1</nowiki>
+|move=end
 |width=40em
 }}
 
@@ -110,12 +112,12 @@ Two turns, a checker at a time: the dice and then the moves.
 <syntaxhighlight lang="wikitext">
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
-|width=44em
+|width=47em
 }}
 </syntaxhighlight>
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
-|width=44em
+|width=47em
 }}
 
 === Mahjong ===
@@ -123,17 +125,20 @@ The start of a riichi round, from a log in the JSON of Tenhou's replays: a few d
 <syntaxhighlight lang="wikitext">
 {{Mahjong viewer
 |log=<nowiki>{"name":["East","South","West","North"],"log":[[[0,0,0],[25000,25000,25000,25000],[41],[],[11,12,13,22,23,24,33,34,35,41,41,45,46],[27,47],[46,60],[14,15,16,25,26,28,36,37,38,42,42,43,44],[],[],[17,18,19,21,21,46,46,31,32,39,43,44,47],["46p4646"],[21],[11,12,13,15,16,17,25,26,27,36,37,38,45],[39],[60]]]}</nowiki>
+|width=54em
 }}
 </syntaxhighlight>
 {{Mahjong viewer
 |log=<nowiki>{"name":["East","South","West","North"],"log":[[[0,0,0],[25000,25000,25000,25000],[41],[],[11,12,13,22,23,24,33,34,35,41,41,45,46],[27,47],[46,60],[14,15,16,25,26,28,36,37,38,42,42,43,44],[],[],[17,18,19,21,21,46,46,31,32,39,43,44,47],["46p4646"],[21],[11,12,13,15,16,17,25,26,27,36,37,38,45],[39],[60]]]}</nowiki>
+|width=54em
 }}
 
 == Optional scripts ==
-Without any script a viewer shows its first position and steps with the buttons. Three scripts add to it; each is a gadget or a user script (<code>mw.loader.load</code> from <code>common.js</code>):
+Without any script a viewer shows its first position and steps with the buttons. Four scripts add to it; each is a gadget or a user script (<code>mw.loader.load</code> from <code>common.js</code>):
 * the arrow keys: [[User:Fanaro009/GobanViewer.js]] for Go (the same script as its play), [[User:Fanaro009/BoardKeys.js]] for the others. Once a button has been clicked, ← and → step, and Shift with them moves ten.
+* resizing: [[User:Fanaro009/BoardResize.js]], for every game. Drag the left, right or bottom edge of a board to make the viewer bigger or smaller; a double click on an edge gives it its own size back.
 * the animation: [[User:Fanaro009/BoardAnimate.js]], for every game but Go. A piece that moves slides to its new square, forward and back (in mahjong, a tile to the hand, the discards or a called set); nothing moves for readers who prefer reduced motion.
-* play, in every game but mahjong: [[User:Fanaro009/GobanViewer.js]] for Go (click a point: captures, no suicide, ko, a button to pass; a faint stone shows where the next one goes), and [[User:Fanaro009/BoardDrag.js]] for chess, shogi, xiangqi, janggi, checkers and backgammon. Press a piece of the side to move (it says whose turn it is when the piece is the other side's: in checkers Black, at the top, moves first): the squares it can go to are marked, and only those can be chosen, by clicking one or by dropping the piece on it (the cursor is a pointer over what can be pressed, a grabbing hand while a piece is held). The turns alternate, a promotion asks what the piece becomes, shogi pieces in hand are dropped from the columns at the sides of the board, and in backgammon a button rolls the dice, then each checker moves by one die. A button, an arrow key or Escape goes back to the record. <code>play=no</code> turns it off for a viewer.
+* play, in every game but mahjong: [[User:Fanaro009/GobanViewer.js]] for Go (click a point: captures, no suicide, ko, a button to pass; a faint stone shows where the next one goes), and [[User:Fanaro009/BoardDrag.js]] for chess, shogi, xiangqi, janggi, checkers and backgammon. Press a piece of the side to move (it says whose turn it is when the piece is the other side's: in checkers Black, at the top, moves first): the squares it can go to are marked, and only those can be chosen, by clicking one or by dropping the piece on it (the cursor is a pointer over what can be pressed, a grabbing hand while a piece is held). The turns alternate, a promotion asks what the piece becomes, shogi pieces in hand are dropped from the columns at the sides of the board, and in backgammon a button rolls the dice, then each checker moves by one die. Once a move has left the record, a loop arrow (↻) next to whose turn it is goes back to it, as do the viewer's buttons, an arrow key or Escape. <code>play=no</code> turns it off for a viewer.
 
 == Notes ==
 * A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.

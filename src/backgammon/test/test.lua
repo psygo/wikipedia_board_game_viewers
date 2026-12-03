@@ -206,10 +206,10 @@ do
 	local fixed = build( { position = 'W 6:2 bar:1 off:12 / B 1:3 off:12', controls = 'no', coords = 'yes', play = 'no' } )
 	hasNot( 'a diagram has no buttons', fixed, 'bv-btn' )
 	eq( 'a diagram: checkers', countOf( fixed, 'class="gv-c ' ), 2 + 1 + 1 + 3 + 1 )
-	has( 'the numbers of the points', fixed, '<span class="gv-n" style="left:0em;top:-1em"><i>13</i></span>' )
+	has( 'the numbers of the points', fixed, '<span class="gv-n" style="left:1em;top:-1em"><i>13</i></span>' )
 	has( 'the coordinates class', fixed, 'gv-board gv-xy' )
 	has( 'the number on a tray', fixed, '<i>12</i>' )
-	has( 'the default width', build( { moves = GAME } ), 'style="width:31.2em;' )
+	has( 'the default width', build( { moves = GAME } ), 'style="width:33.6em;' )
 	has( 'players', build( { moves = GAME, white = 'Ann', black = 'Bo' } ), '<b>Ann</b>' )
 	has( 'turns with a position', build( { position = 'W 6:2 / B 1:2', moves = '31: 6/3 3/2' } ), '1. 31: 6/3 3/2' )
 	has( 'Black rolls first', build( { moves = '31: 8/5 6/5', turn = 'black' } ), '1… 31: 8/5 6/5' )
@@ -217,7 +217,14 @@ do
 	-- a stack of more than five shows its number
 	has( 'a tall stack shows its count', build( { position = 'W 6:8 / B 1:1', controls = 'no' } ), '<i>8</i>' )
 	-- flipped: the tray moves to the left
-	has( 'flipped: the tray', build( { position = 'W 6:1 off:3 / B 1:1', controls = 'no', flip = 'yes' } ), 'class="gv-tray" style="left:0em"' )
+	local flippedTray = build( { position = 'W 6:1 off:3 / B 1:1', controls = 'no', flip = 'yes' } )
+	has( 'flipped: the tray', flippedTray, 'class="gv-tray" style="left:0em"' )
+	has( "flipped: the cube's column at the right", flippedTray, 'class="gv-tray" style="left:14em"' )
+	-- the tray of the checkers borne off at the right, the cube's column at the left
+	local trays = build( { position = 'W 6:1 off:3 / B 1:1', controls = 'no' } )
+	has( 'the tray at the right', trays, 'class="gv-tray" style="left:14em"' )
+	has( "the cube's column at the left", trays, 'class="gv-tray" style="left:0em"' )
+	has( 'the bar in the middle', trays, 'class="gv-bar" style="left:7em"' )
 	-- a dance
 	has( 'a dance is shown', build( { position = 'W bar:1 / B 6:2 5:2 4:2 3:2 2:2 1:2', moves = '64: -' } ), '1. 64: –' )
 
@@ -241,7 +248,7 @@ do
 	has( 'a drop: the points', drops[ dl ].text, 'White wins 1 point' )
 	local _, drops2, dl2 = cubeOf( 'double take 31: 8/5 6/5 double take 41: 24/23 13/9 double drop' )
 	has( 'a drop of a 4: the points', drops2[ dl2 ].text, 'White wins 4 points' )
-	has( 'the cube on the board: in the middle', build( { moves = '31: 8/5 6/5' } ), 'class="gv-q" style="left:13em;top:5.5em"><i>64</i>' )
+	has( 'the cube on the board: in the middle', build( { moves = '31: 8/5 6/5' } ), 'class="gv-q" style="left:0em;top:5.5em"><i>64</i>' )
 	-- what the script that lets the reader play needs: the positions, the dice left in the middle of a turn, a palette
 	local played = build( { moves = '31: 8/5 6/5 41: 24/23 13/9' } )
 	has( 'play: the start', played, 'data-pos="w -2,0,0,0,0,5,0,3,0,0,0,-5,5,0,0,0,-3,0,-5,0,0,0,0,2 0,0 0,0 - -"' )
@@ -251,10 +258,10 @@ do
 	hasNot( 'play=no', build( { moves = '31: 8/5 6/5', play = 'no' } ), 'bv-pal' )
 	has( 'a stack of five: the level class', build( { position = 'W 6:7 / B 1:2' } ), 'gv-u5' )
 	has( 'more than five: the number on the fifth', build( { position = 'W 6:7 / B 1:2' } ), '<i>7</i>' )
-	has( 'the cube on the board: Black\'s side', build( { moves = 'double take 31: 8/5 6/5' } ), 'style="left:13em;top:1em"><i>2</i>' )
+	has( 'the cube on the board: Black\'s side', build( { moves = 'double take 31: 8/5 6/5' } ), 'style="left:0em;top:1em"><i>2</i>' )
 	has( 'the cube on the board: ringed while offered', build( { moves = 'double drop' } ), 'gv-q gv-qo' )
-	has( 'the cube from the start', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white' } ), 'style="left:13em;top:10em"><i>4</i>' )
-	has( 'flipped, the cube is turned too', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white', flip = 'yes' } ), 'style="left:0em;top:1em"><i>4</i>' )
+	has( 'the cube from the start', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white' } ), 'style="left:0em;top:10em"><i>4</i>' )
+	has( 'flipped, the cube is turned too', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white', flip = 'yes' } ), 'style="left:14em;top:1em"><i>4</i>' )
 	local function fails( name, args, needle )
 		local html, err = p._build( args )
 		check( name, html == nil and err and err:find( needle, 1, true ), tostring( err ) )

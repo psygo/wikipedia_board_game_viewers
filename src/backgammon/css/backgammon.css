@@ -3,8 +3,9 @@
  * Module:BackgammonViewer/styles.css (TemplateStyles). Every selector starts with .gv. Inside the board, 1em is
  * one cell (a point is one cell wide and five tall), a whole number of pixels (the module sets it inline: see
  * src/go/css/goban.css), and the checkers are discs of 2R + 1px at the middle of their cell as in the Go
- * viewer. The wood is the Go viewer's kaya; the points are triangles (clip-path) in two tones; the bar and the
- * tray for the borne-off checkers are darker strips. No image and no SVG.
+ * viewer. The wood is the Go viewer's kaya; the points are triangles (clip-path) in two tones; the bar, the
+ * tray for the borne-off checkers (at the right) and the column of the doubling cube (at the left) are darker
+ * strips. No image and no SVG.
  */
 .gv-board {
 	padding: 0.5em;
@@ -192,8 +193,8 @@
 	font-style: normal;
 	font-weight: bold;
 }
-/* the doubling cube: on the bar with 64 while nobody owns it, in the tray at its owner's side once taken; with a
-   ring while a double is offered */
+/* the doubling cube: in its column at the left, in the middle with 64 while nobody owns it, at its owner's side
+   once taken; with a ring while a double is offered */
 .gv-q {
 	position: absolute;
 	box-sizing: border-box;
