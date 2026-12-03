@@ -418,6 +418,7 @@ local function drawMarks( g, st, lastMove, skip, style )
 			local text = k.text and esc( k.text ) or GLYPH[ k.kind ]
 			local cls = 'gbv-k gbv-' .. k.kind .. ' gbv-on-' .. k.on
 			if k.text and mw.ustring.len( k.text ) > 2 then cls = cls .. ' gbv-long' end
+			if k.text == '1' then cls = cls .. ' gbv-one' end
 			out[ #out + 1 ] = '<span class="' .. cls .. '"' .. ( text and ' aria-hidden="true"' or '' ) .. ' style="' ..
 				at( g, k.c, k.r ) .. style .. '">' .. ( text and ( '<span>' .. text .. '</span>' ) or '' ) .. '</span>'
 		end

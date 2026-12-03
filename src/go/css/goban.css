@@ -440,6 +440,11 @@
 	font-size: 0.55em;
 	font-weight: bold;
 }
+/* the digit 1 has its flag on the left, so its ink is left of the middle of its box */
+.gbv-one > span {
+	position: relative;
+	left: 0.06em;
+}
 .gbv-long > span {
 	font-size: 0.38em;
 }
