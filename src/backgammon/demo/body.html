@@ -1,0 +1,40 @@
+<!--BOARD:opening-->
+
+<p>This mock article is used to judge how a backgammon board written as a Lua module looks inside an
+article. Every board on the page is the real output of <code>Module:BackgammonViewer</code>, made from a list of
+turns; under each one is the wikitext that produces it.</p>
+
+<p>The board on the right is an example opening made for this page. A turn is the two dice and the moves of the
+player who rolled them, <code>31: 8/5 6/5</code>. A move is <code>from/to</code>, the points counted from the
+mover's side (24 is the farthest, 1 the last before the edge); <code>bar/22</code> enters a checker from the bar,
+<code>3/off</code> bears one off, <code>*</code> marks a hit and <code>(2)</code> repeats a move. White moves first,
+downwards on the right half of the board. Step through the game with the buttons: <b>‹</b> and <b>›</b> go back
+and forward one turn, <b>«</b> and <b>»</b> ten, and <b>⏮</b> and <b>⏭</b> go to the first and the last
+position. Once a button has been clicked, the arrow keys <b>←</b> and <b>→</b> step as well, and with
+<b>Shift</b> they move ten turns. The points a turn touched are lit, its dice are shown on the player's half of
+the board, and the line under the buttons gives the turn and the pip counts.</p>
+
+<p>Each step is checked as it is read: the mover has a checker there, a checker on the bar enters first, the
+step is one of the dice, the point is not held by two checkers of the other side, a hit checker goes to the bar,
+and bearing off needs every checker at home, so a record that shows is a game that could be played. That the dice
+must be played in full when they can be, and the doubling cube, are not checked.</p>
+
+<p>Placeholder text, to see how the article flows around a board on the right. Drag the viewer's
+handles to make the page narrow: under 960 pixels the board stops floating and takes the width of the
+column, and the points shrink with it.</p>
+
+<h2>A position</h2>
+<p>A position given as <code>position</code>, each side's checkers as <code>point:count</code> in its own numbers,
+with the bar and the checkers borne off, without buttons (<code>controls=no</code>), with the numbers of the points
+(<code>coords=yes</code>; they are off by default) and the names of the players, which a list of turns does not
+have (<code>white</code> and <code>black</code>).</p>
+
+<!--BOARD:position-->
+
+<h2>From Black's side</h2>
+<p>The start of a game, with <code>flip=yes</code> to turn the board around.</p>
+
+<!--BOARD:flipped-->
+
+<p>Placeholder text after the boards, to compare the board's type size and spacing with ordinary
+paragraphs.</p>

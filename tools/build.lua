@@ -6,6 +6,7 @@
 -- <!--BOARD:name--> replaced by the whole call (the record inside <nowiki>), and each <!--CALL:name-->
 -- by the call shown with a long record cut short.
 -- Run from the project root:  luajit tools/build.lua [game ...]     (default: every game in src/)
+-- It also writes site/index.html, the list of the demos (the games in this order, those that have a spec).
 -- Started from the sibling project wikipedia_barchart.
 package.path = 'src/common/test/?.lua;' .. package.path
 require( 'mw_mock' )
@@ -123,3 +124,24 @@ for _, game in ipairs( games ) do
 		print( '  wrote ' .. spec.wikitext.out .. ' (' .. #draft .. ' bytes)' )
 	end
 end
+
+-- the front page: a list of links to each game's demo
+local ORDER = {
+	{ 'go', 'Go', 'SGF records and diagrams' },
+	{ 'chess', 'Chess', 'PGN and FEN' },
+	{ 'shogi', 'Shogi', 'USI and SFEN, with drops and hands' },
+	{ 'xiangqi', 'Xiangqi', 'Chinese chess: moves in ICCS and FEN' },
+	{ 'janggi', 'Janggi', 'Korean chess: moves in ICCS and FEN, with passes' },
+	{ 'checkers', 'Checkers', 'English draughts: PDN and FEN' },
+	{ 'backgammon', 'Backgammon', 'turns with the dice, and positions' },
+}
+local items = {}
+for _, g in ipairs( ORDER ) do
+	local f = io.open( 'src/' .. g[ 1 ] .. '/demo/spec.lua' )
+	if f then
+		f:close()
+		items[ #items + 1 ] = string.format( '<li><a href="%s/article.html">%s</a><br><span>%s</span></li>', g[ 1 ], g[ 2 ], g[ 3 ] )
+	end
+end
+write( 'site/index.html', ( read( 'src/common/demo/index.shell.html' ):gsub( '%%%%LIST%%%%', function() return table.concat( items, '\n' ) end ) ) )
+print( 'wrote site/index.html (' .. #items .. ' games)' )

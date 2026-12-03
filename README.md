@@ -1,19 +1,21 @@
-# Board game viewers for Wikipedia
+# Board Game Viewers for Wikipedia
 
 > See it live on [psygo.github.io/wikipedia_goban](https://psygo.github.io/wikipedia_goban/)
 
-Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Five games, one folder each in `src/`: Go, chess, shogi, xiangqi and checkers. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works.
+Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Seven games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers and backgammon. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and an optional gadget adds the arrow keys. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
 
 <table>
   <thead>
     <tr><th>Game</th><th>Record</th><th>Demo</th><th>On Wikipedia</th></tr>
   </thead>
   <tbody>
-    <tr><td>Go</td><td>SGF</td><td><a href="https://psygo.github.io/wikipedia_goban/?game=go">go</a></td><td>yes (<code>Module:GobanViewer</code>)</td></tr>
-    <tr><td>Chess</td><td>PGN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/?game=chess">chess</a></td><td>not yet</td></tr>
-    <tr><td>Shogi</td><td>USI, SFEN</td><td><a href="https://psygo.github.io/wikipedia_goban/?game=shogi">shogi</a></td><td>not yet</td></tr>
-    <tr><td>Xiangqi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/?game=xiangqi">xiangqi</a></td><td>not yet</td></tr>
-    <tr><td>Checkers</td><td>PDN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/?game=checkers">checkers</a></td><td>not yet</td></tr>
+    <tr><td>Go</td><td>SGF</td><td><a href="https://psygo.github.io/wikipedia_goban/go/article.html">go</a></td><td>yes (<code>Module:GobanViewer</code>)</td></tr>
+    <tr><td>Chess</td><td>PGN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/chess/article.html">chess</a></td><td>yes</td></tr>
+    <tr><td>Shogi</td><td>USI, SFEN</td><td><a href="https://psygo.github.io/wikipedia_goban/shogi/article.html">shogi</a></td><td>yes</td></tr>
+    <tr><td>Xiangqi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/xiangqi/article.html">xiangqi</a></td><td>yes</td></tr>
+    <tr><td>Janggi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/janggi/article.html">janggi</a></td><td>yes (<code>Module:JanggiViewer</code>)</td></tr>
+    <tr><td>Checkers</td><td>PDN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/checkers/article.html">checkers</a></td><td>yes</td></tr>
+    <tr><td>Backgammon</td><td>turns with dice, positions</td><td><a href="https://psygo.github.io/wikipedia_goban/backgammon/article.html">backgammon</a></td><td>yes (<code>Module:BackgammonViewer</code>)</td></tr>
   </tbody>
 </table>
 
@@ -36,17 +38,19 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
     |align=right
     }}
 
-Every parameter is listed in [src/go/wiki/Module_GobanViewer__doc.wikitext](src/go/wiki/Module_GobanViewer__doc.wikitext). The other games take `pgn=`/`fen=` (chess), `usi=`/`sfen=` (shogi), `iccs=`/`fen=` (xiangqi) and `pdn=`/`fen=` (checkers); each module's parameters are listed in the header of its file in `src/<game>/lua/`.
+Every parameter is listed in [src/go/wiki/Module_GobanViewer\_\_doc.wikitext](src/go/wiki/Module_GobanViewer__doc.wikitext). The other games take `pgn=`/`fen=` (chess), `usi=`/`sfen=` (shogi), `iccs=`/`fen=` (xiangqi), `moves=`/`fen=` (janggi), `pdn=`/`fen=` (checkers) and `moves=`/`position=` (backgammon); each module's parameters are listed in the header of its file in `src/<game>/lua/`.
 
 ## Try the demos
 
     open site/index.html
 
-`index.html` is a viewer: choose a game, drag the handles on the left and right edges to change the page width, and use the Theme button (system / light / dark). `site/<game>/article.html` is each game's mock article. The site is published with GitHub Pages on every push (see `.github/workflows/pages.yml`).
+`site/index.html` is a list of links to each game's demo; `site/<game>/article.html` is that game's mock article, with a Theme button (system / light / dark). The site is published with GitHub Pages on every push (see `.github/workflows/pages.yml`).
 
 ## The wiki pages (Go)
 
 Needs Scribunto and TemplateStyles. One paste-ready file per wiki page; the modules, the stylesheet, the template and the demo page were first saved on en.wiki in December 2026. The board is made by the Lua module alone; `Template:Goban viewer` is only a one-line wrapper around `{{#invoke:GobanViewer|main}}`, so that articles can write `{{Goban viewer|sgf=…}}`. The gadget is optional: it only adds the arrow keys.
+
+The same goes for the other six games, whose pages (module, stylesheet, documentation, template and a demo under the user's pages, with `Module:BoardCommon` for the six built on it) are in the list at the top of `tools/publish_wiki.lua`; the files are in `src/<game>/` and are listed in [docs/index.md](docs/index.md). The table below is the Go set.
 
 Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its file, and `--save` saves the ones that differ under your account, with a bot password (set up once; see the top of that file). `--keys` adds the arrow keys as a user script.
 

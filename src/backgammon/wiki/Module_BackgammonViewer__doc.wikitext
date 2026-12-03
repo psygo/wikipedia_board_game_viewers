@@ -1,0 +1,16 @@
+{{Module rating|alpha}}
+{{Lua|Module:BoardCommon}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css|Module:BackgammonViewer/styles.css}}
+A backgammon board drawn from a game as a list of turns (the dice and the moves, as in match files) or a position: a viewer that steps through the moves, or a fixed diagram. Plain HTML and TemplateStyles: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. A turn is the two dice and the moves, ''31: 8/5 6/5'', with ''bar'', ''off'', ''*'' for a hit and ''(2)'' for a repeated move. Each step is checked: the bar first, the dice, blocked points, hits, bearing off. That the dice must be played in full, and the doubling cube, are not checked.
+
+Used through {{tl|Backgammon viewer}}, or directly with <code><nowiki>{{#invoke:BackgammonViewer|main|…}}</nowiki></code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+{{Backgammon viewer
+|moves=1) 31: 8/5 6/5   41: 24/23 13/9
+|align=right
+}}
+</syntaxhighlight>
+
+The parameters are listed in the header of [[Module:BackgammonViewer]]; the main ones are <code>moves</code>, <code>page</code>, <code>position</code>, <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.

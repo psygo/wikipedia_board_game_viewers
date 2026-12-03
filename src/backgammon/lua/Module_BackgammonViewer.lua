@@ -1,0 +1,427 @@
+-- Module:BackgammonViewer
+-- A backgammon board for Wikipedia, drawn from a game written as a list of turns (the dice and the moves, as in
+-- books and match files) or from a position: a viewer that steps through the turns, or a fixed diagram. HTML and
+-- TemplateStyles only: no image, no SVG and no script of its own (an optional gadget adds the arrow keys). The
+-- stepping, the buttons and the box around the board come from Module:BoardCommon.
+--
+--   {{#invoke:BackgammonViewer|main |moves=1) 31: 8/5 6/5   52: 24/22 13/8 2) 43: 24/20 13/10 … }}
+--   {{#invoke:BackgammonViewer|main |position=W 6:2 5:3 bar:1 off:9 / B 19:3 22:2 off:10 |controls=no }}
+--
+-- A turn is the two dice and the moves of the player who rolled them: "31: 8/5 6/5". A move is "from/to", the
+-- points counted from the mover's side, 24 being the farthest point and 1 the one before the edge; "bar" is the
+-- bar (where a hit checker enters, "bar/22") and "off" is bearing off ("3/off"); a "*" after a move marks a hit
+-- ("13/11*"), "(2)" repeats a move ("13/11(2)": two checkers), and a chain "24/18/15" is one checker making
+-- two steps. White moves first (from the right half, downwards: 24 → 1, the way a book draws it), then the
+-- players alternate; a turn that cannot move is written without moves ("64: -"). The numbers "1)" are ignored.
+-- Each step is checked as it is read: the mover has a checker there, nothing waits on the bar before it enters,
+-- the step is one of the dice (or two dice, for doubles, up to four), the point is not held by two or more of
+-- the other side's checkers, a checker hit is sent to the bar, and bearing off needs every checker in the home
+-- board. That the dice must be played in full when they can be, and the doubling cube, are not checked or drawn.
+--
+-- Parameters (all optional but one of moves, page, position):
+--   moves     the turns. A "|" inside must be written {{!}}; <nowiki>...</nowiki> around it is fine.
+--   page      instead of moves: the title of a page whose whole text is the turns.
+--   position  the position the turns start from: the side, W or B, then its checkers as "point:count" in its own
+--             numbers, "bar:n" and "off:n"; then "/" and the other side. Default: the start.
+--   turn      who rolls first: white (default) or black.
+--   move      the position shown first: a number of turns, 0 or "end". Default 0 with controls, end without.
+--   controls  yes/no: the buttons. Default yes when there are turns.
+--   coords    yes/no: the numbers of the points, in White's numbering. Default no.
+--   flip      yes/no: the board turned around, as Black sees it. Default no.
+--   width     the size of the viewer: em, px (or just a number) or %. Default: 2.4em per point.
+--   align     none (default), left, right or center.
+--   jump      how many turns « and » skip, default 10; no: no « ».
+--   info      yes/no: the lines above the board, default yes.
+--   title, white, black, date, result   wikitext for the lines above the board (a list of turns has none).
+--   caption   wikitext under the board.
+--   id        letters and digits, to tell apart two boards made from identical calls on one page.
+
+local C = require( 'Module:BoardCommon' )
+local trim, esc, num, fail = C.trim, C.esc, C.num, C.fail
+
+local STYLES = { 'Module:BoardCommon/styles.css', 'Module:BackgammonViewer/styles.css' }
+local TILE = 2.4 -- default width of a point, in em of the viewer's text
+local PAD = 0.5 -- the wood around the points, in tiles
+local COLS, ROWS, STACK = 14, 12, 5 -- the grid: 6 points, the bar, 6 points and the tray; 5 checkers a stack
+local START = 'W 24:2 13:5 8:3 6:5 / B 24:2 13:5 8:3 6:5'
+local MSG = {
+	name = 'BackgammonViewer',
+	white = 'White', black = 'Black',
+	whiteToMove = 'White to roll', blackToMove = 'Black to roll',
+	board = 'Backgammon board',
+	pips = '%s %d · %s %d pips',
+	dance = '–',
+}
+
+---------------------------------------------------------------- the position
+
+-- A position: pts[ 1..24 ] in White's numbering, + for a White checker and - for a Black one (Black's own
+-- point p is 25 - p); bar and off count by side, 'w' or 'b'; turn is the side to roll.
+local function other( side ) return side == 'w' and 'b' or 'w' end
+local function absolute( side, p ) return side == 'w' and p or 25 - p end -- from the mover's numbering
+
+local function parsePosition( text )
+	local st = { pts = {}, bar = { w = 0, b = 0 }, off = { w = 0, b = 0 } }
+	for i = 1, 24 do st.pts[ i ] = 0 end
+	local seen = {}
+	for part in ( text .. '/' ):gmatch( '([^/]*)/' ) do
+		local words = {}
+		for w in part:gmatch( '%S+' ) do words[ #words + 1 ] = w end
+		if #words > 0 then
+			local side = words[ 1 ]:lower():match( '^([wb])' )
+			if not side or not words[ 1 ]:lower():match( '^[wb]%a*$' ) then return nil, 'position: "' .. esc( words[ 1 ] ):sub( 1, 20 ) .. '" is not a side (W or B)' end
+			if seen[ side ] then return nil, 'position: ' .. side:upper() .. ' twice' end
+			seen[ side ] = true
+			local total = 0
+			for k = 2, #words do
+				local where, n = words[ k ]:lower():match( '^(%w+):(%d+)$' )
+				n = tonumber( n )
+				if not where or n > 15 then return nil, 'position: "' .. esc( words[ k ] ):sub( 1, 20 ) .. '" is not point:count' end
+				total = total + n
+				if where == 'bar' then st.bar[ side ] = st.bar[ side ] + n
+				elseif where == 'off' then st.off[ side ] = st.off[ side ] + n
+				else
+					local p = tonumber( where )
+					if not p or p < 1 or p > 24 then return nil, 'position: "' .. esc( words[ k ] ):sub( 1, 20 ) .. '" is not a point' end
+					local a = absolute( side, p )
+					local v = side == 'w' and n or -n
+					if st.pts[ a ] ~= 0 and ( st.pts[ a ] > 0 ) ~= ( v > 0 ) then return nil, 'position: both sides on one point' end
+					st.pts[ a ] = st.pts[ a ] + v
+				end
+			end
+			if total > 15 then return nil, 'position: more than 15 checkers for ' .. side:upper() end
+		end
+	end
+	if not seen.w or not seen.b then return nil, 'position: give both sides, W … / B …' end
+	-- the same point counted twice from the two sides would have mixed colours: caught above
+	return st
+end
+
+local function copy( st )
+	local n = { pts = {}, bar = { w = st.bar.w, b = st.bar.b }, off = { w = st.off.w, b = st.off.b } }
+	for i = 1, 24 do n.pts[ i ] = st.pts[ i ] end
+	return n
+end
+
+-- how many checkers a side has on the absolute point a (0 when the other side holds it)
+local function held( st, side, a )
+	local v = st.pts[ a ]
+	if side == 'b' then v = -v end
+	return v > 0 and v or 0
+end
+
+local function pips( st, side )
+	local n = st.bar[ side ] * 25
+	for p = 1, 24 do n = n + held( st, side, absolute( side, p ) ) * p end
+	return n
+end
+
+local function allHome( st, side )
+	if st.bar[ side ] > 0 then return false end
+	for p = 7, 24 do
+		if held( st, side, absolute( side, p ) ) > 0 then return false end
+	end
+	return true
+end
+
+-- one step of a checker from -> to ( mover's numbers; 25 is the bar, 0 is off ), with the dice left
+local function step( st, side, from, to, dice, hit )
+	if st.bar[ side ] > 0 and from ~= 25 then return nil, 'a checker waits on the bar' end
+	if from == 25 then
+		if st.bar[ side ] == 0 then return nil, 'nothing on the bar' end
+	elseif from < 1 or from > 24 or held( st, side, absolute( side, from ) ) == 0 then
+		return nil, 'no checker on ' .. from
+	end
+	if to > from or to == from then return nil, 'a checker moves toward its home, not ' .. from .. '/' .. ( to == 0 and 'off' or to ) end
+	local dist, used = from - to, nil
+	if to == 0 then
+		if not allHome( st, side ) then return nil, 'cannot bear off before every checker is home' end
+		for i, d in ipairs( dice ) do if d == from then used = i; break end end
+		if not used then
+			for p = from + 1, 6 do
+				if held( st, side, absolute( side, p ) ) > 0 then return nil, 'a checker is farther back than ' .. from end
+			end
+			local best
+			for i, d in ipairs( dice ) do if d > from and ( not best or d < dice[ best ] ) then best = i end end
+			used = best
+		end
+	else
+		for i, d in ipairs( dice ) do if d == dist then used = i; break end end
+	end
+	if not used then return nil, 'no die for ' .. from .. '/' .. ( to == 0 and 'off' or to ) end
+	local nxt = copy( st )
+	if from == 25 then nxt.bar[ side ] = nxt.bar[ side ] - 1
+	else local a = absolute( side, from ); nxt.pts[ a ] = nxt.pts[ a ] + ( side == 'w' and -1 or 1 ) end
+	local hitNow = false
+	if to == 0 then nxt.off[ side ] = nxt.off[ side ] + 1
+	else
+		local a = absolute( side, to )
+		local foe = held( st, other( side ), a )
+		if foe >= 2 then return nil, 'the point ' .. to .. ' is blocked' end
+		if foe == 1 then
+			hitNow = true
+			nxt.pts[ a ] = 0
+			nxt.bar[ other( side ) ] = nxt.bar[ other( side ) ] + 1
+		end
+		nxt.pts[ a ] = nxt.pts[ a ] + ( side == 'w' and 1 or -1 )
+	end
+	if hit ~= nil and hit ~= hitNow then return nil, hit and 'no hit on ' .. to or 'this step hits' end
+	local rest = {}
+	for i, d in ipairs( dice ) do if i ~= used then rest[ #rest + 1 ] = d end end
+	return nxt, rest, hitNow
+end
+
+-- the turns of a record: { dice = { a, b }, text = '31: 8/5 6/5', steps = { { from, to, hit }, ... } }
+local function parseTurns( text )
+	local turns = {}
+	text = ( ' ' .. text ):gsub( '%s%d+%)', ' ' ) -- the numbers of the turns, "12)"
+	local marks = {}
+	local pos = 1
+	while true do
+		local s, e, a, b = text:find( '%f[%d]([1-6])%-?([1-6]):', pos )
+		if not s then break end
+		marks[ #marks + 1 ] = { s = s, e = e, a = tonumber( a ), b = tonumber( b ) }
+		pos = e + 1
+	end
+	if #marks == 0 and text:find( '%S' ) then return nil, 'no turn like "31: 8/5 6/5" found' end
+	local lead = text:sub( 1, marks[ 1 ] and marks[ 1 ].s - 1 or 0 )
+	if lead:find( '%S' ) then return nil, 'unexpected "' .. esc( trim( lead ):sub( 1, 30 ) ) .. '" before the first turn' end
+	for i, m in ipairs( marks ) do
+		local body = text:sub( m.e + 1, marks[ i + 1 ] and marks[ i + 1 ].s - 1 or #text )
+		local turn = { dice = { m.a, m.b }, steps = {}, text = m.a .. m.b .. ':' .. ( trim( body ) and ( ' ' .. trim( body ) ) or '' ) }
+		for word in body:gmatch( '%S+' ) do
+			local w = word:gsub( ',', '' )
+			if w ~= '-' and w:lower() ~= 'dance' and w ~= '–' and w ~= '' then
+				local count = 1
+				local c = w:match( '%((%d)%)%*?$' )
+				if c then count = tonumber( c ); w = w:gsub( '%(%d%)', '' ) end
+				local hit = nil
+				if w:sub( -1 ) == '*' then hit = true; w = w:sub( 1, -2 ) end
+				local pts = {}
+				for part in ( w .. '/' ):gmatch( '([^/]*)/' ) do
+					local lower = part:lower()
+					local v = lower == 'bar' and 25 or ( lower == 'off' and 0 ) or ( part:match( '^%d+$' ) and tonumber( part ) )
+					if not v then return nil, 'turn ' .. #turns + 1 .. ': "' .. esc( word ):sub( 1, 20 ) .. '" is not a move like 8/5' end
+					pts[ #pts + 1 ] = v
+				end
+				if #pts < 2 then return nil, 'turn ' .. #turns + 1 .. ': "' .. esc( word ):sub( 1, 20 ) .. '" is not a move like 8/5' end
+				for _ = 1, count do
+					for k = 1, #pts - 1 do
+						turn.steps[ #turn.steps + 1 ] = { pts[ k ], pts[ k + 1 ], k == #pts - 1 and hit or nil }
+					end
+				end
+			end
+		end
+		turns[ #turns + 1 ] = turn
+	end
+	return turns
+end
+
+-- play a record from a position: the states, 0 to #turns, each with the turn's text and the points it touched
+local function replay( start, turns, first )
+	local states = { [ 0 ] = { pos = start, turn = first } }
+	local st, side = start, first
+	for i, t in ipairs( turns ) do
+		local dice = { t.dice[ 1 ], t.dice[ 2 ] }
+		if dice[ 1 ] == dice[ 2 ] then dice = { dice[ 1 ], dice[ 1 ], dice[ 1 ], dice[ 1 ] } end
+		local touched = {}
+		for _, s in ipairs( t.steps ) do
+			local nxt, rest = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
+			if not nxt then fail( string.format( 'turn %d (%s): %s', i, esc( t.text:sub( 1, 40 ) ), rest ) ) end
+			st, dice = nxt, rest
+			for _, p in ipairs( { s[ 1 ], s[ 2 ] } ) do
+				if p >= 1 and p <= 24 then touched[ #touched + 1 ] = absolute( side, p ) end
+			end
+		end
+		local mark = side == 'w' and '.' or '…'
+		local text = esc( t.text )
+		if #t.steps == 0 then text = esc( t.dice[ 1 ] .. t.dice[ 2 ] ) .. ': ' .. MSG.dance end
+		states[ i ] = { pos = st, turn = other( side ), dice = t.dice, by = side, touched = touched,
+			text = ( math.floor( ( i - 1 + ( first == 'b' and 1 or 0 ) ) / 2 ) + 1 ) .. mark .. ' ' .. text }
+		side = other( side )
+	end
+	return states, #turns
+end
+
+local function describe( st )
+	local out = {}
+	for _, side in ipairs( { 'w', 'b' } ) do
+		local list = {}
+		for p = 24, 1, -1 do
+			local n = held( st, side, absolute( side, p ) )
+			if n > 0 then list[ #list + 1 ] = p .. ( n > 1 and ( '×' .. n ) or '' ) end
+		end
+		if st.bar[ side ] > 0 then list[ #list + 1 ] = 'bar×' .. st.bar[ side ] end
+		if st.off[ side ] > 0 then list[ #list + 1 ] = 'off×' .. st.off[ side ] end
+		out[ #out + 1 ] = ( side == 'w' and MSG.white or MSG.black ) .. ': ' .. table.concat( list, ', ' ) .. '.'
+	end
+	return table.concat( out, ' ' )
+end
+
+---------------------------------------------------------------- drawing
+
+local function build( args )
+	local record
+	if trim( args.moves ) or trim( args[ 1 ] ) or trim( args.page ) then record = C.record( args, 'moves' ) end
+	if not record and not trim( args.position ) then fail( 'no record: give moves=, page= or position=' ) end
+	local start, err = parsePosition( trim( args.position ) or START )
+	if not start then fail( err ) end
+	local first = ( trim( args.turn ) or 'white' ):lower():match( '^b' ) and 'b' or 'w'
+	local turns = {}
+	if record then
+		turns, err = parseTurns( record )
+		if not turns then fail( err ) end
+	end
+	local states, last = replay( start, turns, first )
+	local interactive = C.flag( args.controls, last > 0 ) and last > 0
+	local s0 = C.findState( args.move, last, interactive and '0' or 'end' )
+	local flip = C.flag( args.flip, false )
+	local coords = C.flag( args.coords, false )
+	local gid = C.makeId( args )
+
+	-- cells: x 0..13 (the bar is 6, the tray 13), y 0..11, from the top left of White's view; the board
+	-- turned around for flip. A point's column and half, and its triangle:
+	local function xy( x, y ) if flip then return COLS - 1 - x, ROWS - 1 - y end return x, y end
+	local function pointCell( p ) -- the column and the half ( 'top' or 'bottom' ) of the point in White's view
+		if p >= 13 then local c = p - 13; return c < 6 and c or c + 1, 'top' end
+		local c = 12 - p; return c < 6 and c or c + 1, 'bottom'
+	end
+	local function style( x, y )
+		local X, Y = xy( x, y )
+		return 'left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em'
+	end
+	local function attr( classes, id ) return classes .. '"' .. ( id and ( ' id="' .. id .. '"' ) or '' ) end
+
+	-- where each checker stands: a key for every cell that can hold one
+	local cellOf, squares = {}, {}
+	for p = 1, 24 do
+		local x, half = pointCell( p )
+		for level = 1, STACK do
+			local key = 'p' .. p .. '_' .. level
+			cellOf[ key ] = { x, half == 'top' and level - 1 or ROWS - level }
+			squares[ #squares + 1 ] = key
+		end
+	end
+	for _, side in ipairs( { 'b', 'w' } ) do
+		for level = 1, STACK do
+			local key = 'r' .. side .. level
+			cellOf[ key ] = { 6, side == 'b' and level - 1 or ROWS - level }
+			squares[ #squares + 1 ] = key
+		end
+	end
+	cellOf.ob, cellOf.ow = { 13, 0 }, { 13, ROWS - 1 }
+	squares[ #squares + 1 ] = 'ob'
+	squares[ #squares + 1 ] = 'ow'
+
+	local boards = {}
+	local function stack( b, keyOf, side, n )
+		for level = 1, math.min( n, STACK ) do
+			b[ keyOf( level ) ] = side .. ( level == STACK and n > STACK and n or '' )
+		end
+	end
+	for s = 0, last do
+		local st, b = states[ s ].pos, {}
+		for p = 1, 24 do
+			local v = st.pts[ p ]
+			if v ~= 0 then stack( b, function( l ) return 'p' .. p .. '_' .. l end, v > 0 and 'w' or 'b', math.abs( v ) ) end
+		end
+		for _, side in ipairs( { 'w', 'b' } ) do
+			stack( b, function( l ) return 'r' .. side .. l end, side, st.bar[ side ] )
+			if st.off[ side ] > 0 then b[ 'o' .. side ] = side .. st.off[ side ] end
+		end
+		boards[ s ] = b
+	end
+
+	local function drawChecker( key, v, classes, id )
+		local side, n = v:match( '^(%a)(%d*)$' )
+		local x, y = cellOf[ key ][ 1 ], cellOf[ key ][ 2 ]
+		return '<span class="gv-c ' .. ( side == 'w' and 'gv-w' or 'gv-b' ) .. ( key:sub( 1, 1 ) == 'o' and ' gv-o' or '' ) ..
+			attr( classes, id ) .. ' style="' .. style( x, y ) .. '">' .. ( n ~= '' and ( '<i>' .. n .. '</i>' ) or '' ) .. '</span>'
+	end
+
+	local items = {}
+	for s = 1, last do
+		local st = states[ s ]
+		local done = {}
+		for _, a in ipairs( st.touched ) do
+			if not done[ a ] then
+				done[ a ] = true
+				local x, half = pointCell( a )
+				local X = xy( x, 0 )
+				local top = ( half == 'top' ) ~= flip
+				local Y = top and 0 or ROWS - STACK
+				items[ #items + 1 ] = { born = s, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
+					return '<span class="gv-h ' .. ( top and 'gv-tt' or 'gv-tb' ) .. attr( classes, id ) ..
+						' style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"></span>'
+				end }
+			end
+		end
+		-- the dice that were rolled, in the half of the board of the one who rolled them
+		local dx = st.by == 'w' and 8.5 or 2.5
+		for k = 1, 2 do
+			local X, Y = xy( dx + ( k - 1 ) * 1.5, 5.5 )
+			items[ #items + 1 ] = { born = s, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
+				return '<span class="gv-d ' .. ( st.by == 'w' and 'gv-w' or 'gv-b' ) .. attr( classes, id ) ..
+					' style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"><i>' .. st.dice[ k ] .. '</i></span>'
+			end }
+		end
+	end
+	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawChecker ) ) do items[ #items + 1 ] = it end
+
+	-- the points, the bar and the trays; the numbers of the points with coords
+	local grid = { '<span class="gv-fr"></span>' }
+	for p = 1, 24 do
+		local x, half = pointCell( p )
+		local X = xy( x, 0 )
+		local top = ( half == 'top' ) ~= flip
+		local Y = top and 0 or ROWS - STACK
+		grid[ #grid + 1 ] = '<span class="gv-t ' .. ( top and 'gv-tt' or 'gv-tb' ) .. ' gv-t' .. p % 2 ..
+			'" style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"></span>'
+	end
+	local bx = xy( 6, 0 )
+	grid[ #grid + 1 ] = '<span class="gv-bar" style="left:' .. num( bx ) .. 'em"></span>'
+	local tx = xy( 13, 0 )
+	grid[ #grid + 1 ] = '<span class="gv-tray" style="left:' .. num( tx ) .. 'em"></span>'
+	if coords then
+		for p = 1, 24 do
+			local x, half = pointCell( p )
+			local X, Y = xy( x, half == 'top' and -1 or ROWS )
+			grid[ #grid + 1 ] = '<span class="gv-n" style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"><i>' .. p .. '</i></span>'
+		end
+	end
+	local function rest( s )
+		local st = states[ s ]
+		local left = st.text or ( st.turn == 'w' and MSG.whiteToMove or MSG.blackToMove )
+		return C.status( left, string.format( MSG.pips, MSG.white, pips( st.pos, 'w' ), MSG.black, pips( st.pos, 'b' ) ) ) ..
+			( s == s0 and C.screenReader( describe( st.pos ) ) or '' )
+	end
+
+	local navs, below, layers
+	local all = items
+	if interactive then
+		layers, navs = C.stepper( { gid = gid, last = last, start = s0, items = all, rest = rest, jump = C.jump( args ) } )
+	else
+		layers, below = C.fixed( all, s0 ), ''
+	end
+
+	local head = ''
+	if C.flag( args.info, true ) then
+		local meta = {}
+		if trim( args.date ) then meta[ #meta + 1 ] = trim( args.date ) end
+		if trim( args.result ) then meta[ #meta + 1 ] = trim( args.result ) end
+		head = C.header( trim( args.title ), {
+			{ dot = 'light', name = trim( args.white ), label = MSG.white },
+			{ dot = 'dark', name = trim( args.black ), label = MSG.black },
+		}, meta, interactive and last or nil )
+	end
+	return C.viewer( {
+		game = 'gv', width = C.width( args ) or ( num( 13 * TILE ) .. 'em' ), align = C.align( args ),
+		wood = COLS + 2 * PAD, boardClass = coords and 'gv-xy' or nil,
+		head = head, label = MSG.board, w = COLS, h = ROWS, grid = table.concat( grid ) .. layers,
+		navs = navs, below = below, caption = trim( args.caption ),
+	} )
+end
+
+local p = C.module( MSG.name, STYLES, build )
+p._parsePosition, p._parseTurns, p._replay, p._step, p._START, p._pips = parsePosition, parseTurns, replay, step, START, pips
+return p

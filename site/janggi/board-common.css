@@ -1,0 +1,285 @@
+/*
+ * Styles shared by the board viewers of src/ (chess, shogi, xiangqi, checkers): the viewer's box, the title,
+ * players and facts above the board, the bar of buttons and the rows under the board. On a wiki it is
+ * Module:BoardCommon/styles.css (TemplateStyles), loaded by every game's module next to its own sheet.
+ * Everything starts with .bv; a game's own rules start with its own prefix (.cv chess, .sv shogi, .xv
+ * xiangqi, .dv draughts). The colours of the page come from Codex tokens through var( --token, fallback ),
+ * and the stylesheet keeps to what the TemplateStyles sanitizer accepts (see src/go/css/goban.css and
+ * Docs.md). Copied from the Go viewer's sheet, which stays separate: each game is its own project.
+ *
+ * Interactivity: MediaWiki's jquery.makeCollapsible adds or removes the class mw-collapsed on the
+ * pieces and captions. Never use ::before on those elements: core sets content: none !important on
+ * ::before of custom collapsibles.
+ */
+.bv {
+	margin: 0.5em 0 1em;
+	max-width: 100%;
+	font-size: 90%;
+	line-height: 1.4;
+	color: var( --color-base, #202122 );
+}
+.bv-left {
+	float: left;
+	clear: left;
+	margin: 0.5em 1.4em 1em 0;
+}
+.bv-right {
+	float: right;
+	clear: right;
+	margin: 0.5em 0 1em 1.4em;
+}
+.bv-center {
+	margin-left: auto;
+	margin-right: auto;
+}
+@media ( max-width: 960px ) {
+	.bv-left,
+	.bv-right {
+		float: none;
+		margin-left: auto;
+		margin-right: auto;
+	}
+}
+
+/* What MediaWiki collapses is hidden; before its script runs, so is everything marked collapsed, which
+   gives the right first position (and the only one without JavaScript). display: none, unlike the
+   hidden="until-found" that MediaWiki sets, also keeps find-in-page from opening a hidden caption. */
+.bv .mw-collapsed {
+	display: none;
+}
+
+/* ---------------------------------------------------------------- title, players, facts */
+.bv-head {
+	margin-bottom: 0.5em;
+	font-size: 111%; /* the size of the article's text, as .bv is 90% */
+	text-align: center;
+}
+.bv-title {
+	margin-bottom: 0.4em;
+	font-weight: bold;
+}
+/* two columns, stone and name, so that the stones line up */
+.bv-players {
+	display: grid;
+	grid-template-columns: auto auto;
+	justify-content: center;
+	align-items: center;
+	column-gap: 0.4em;
+}
+.bv-players b {
+	font-weight: 600;
+	text-align: left;
+}
+.bv-meta {
+	margin-top: 0.4em;
+	color: var( --color-subtle, #54595d );
+}
+/* the dots before the players' names, in the colours of the pieces; the rim inside is a pixel where the
+   dot is the colour of the page and half a pixel where it stands out (the dark theme is Vector's or the
+   system's, as in the Go viewer) */
+.bv-dot {
+	display: inline-block;
+	width: 0.75em;
+	height: 0.75em;
+	border-radius: 50%;
+	justify-self: end;
+}
+.bv-dot-dark {
+	background: #161616;
+	box-shadow: inset 0 0 0 0.5px #fff;
+}
+.bv-dot-light {
+	background: #f5f5f5;
+	box-shadow: inset 0 0 0 1px #161616;
+}
+.bv-dot-red {
+	background: #c8312a;
+	box-shadow: inset 0 0 0 1px #7d1712;
+}
+.bv-dot-blue {
+	background: #2a5fc8;
+	box-shadow: inset 0 0 0 1px #14336e;
+}
+@media screen {
+	html.skin-theme-clientpref-night .bv-dot-dark {
+		box-shadow: inset 0 0 0 1px #fff;
+	}
+	html.skin-theme-clientpref-night .bv-dot-light {
+		box-shadow: inset 0 0 0 0.5px #161616;
+	}
+}
+@media screen and ( prefers-color-scheme: dark ) {
+	html.skin-theme-clientpref-os .bv-dot-dark {
+		box-shadow: inset 0 0 0 1px #fff;
+	}
+	html.skin-theme-clientpref-os .bv-dot-light {
+		box-shadow: inset 0 0 0 0.5px #161616;
+	}
+}
+
+/* ---------------------------------------------------------------- the frame: the board, then the
+   rows of the caption shown (its bar of buttons, status, comment). The frame is as wide as the board. */
+.bv-frame {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: fit-content;
+	margin: 0 auto;
+}
+.bv-nav {
+	display: contents;
+}
+
+
+/* ---------------------------------------------------------------- the controls: ⏮ « ‹ n › » ⏭, then # */
+.bv-bar {
+	order: 1;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25rem;
+	width: 0; /* adds nothing to the width of the frame, which is the board's */
+	min-width: 100%;
+	margin-top: 0.375rem;
+}
+.bv-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 1 2rem; /* narrower on a narrow board, down to 1.5rem */
+	box-sizing: border-box;
+	min-width: 1.5rem;
+	height: 2rem;
+	border-radius: 0.375rem;
+	color: var( --color-base, #202122 );
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	user-select: none;
+}
+.bv-btn:hover {
+	background: var( --background-color-interactive-subtle--hover, #eaecf0 );
+}
+.bv-btn:active {
+	background: var( --background-color-interactive-subtle--active, #dadde3 );
+}
+/* no focus ring after a click of the mouse: the optional key script marks the viewer bv-mouse, and
+   takes the mark away when the Tab key is used (TemplateStyles rejects :focus-visible) */
+.bv-mouse .bv-btn:focus {
+	outline: none;
+}
+.bv-btn.bv-off {
+	opacity: 0.4;
+	cursor: not-allowed;
+	background: none;
+}
+/* icons: triangles of 8px by 10px, bars of 2px by 10px; even widths, centred on whole pixels */
+.bv-first::before,
+.bv-first::after,
+.bv-back::before,
+.bv-back::after,
+.bv-prev::before,
+.bv-next::before,
+.bv-fwd::before,
+.bv-fwd::after,
+.bv-last::before,
+.bv-last::after {
+	content: '';
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+}
+.bv-first::after,
+.bv-back::before,
+.bv-back::after,
+.bv-prev::before {
+	border-right: 8px solid;
+}
+.bv-next::before,
+.bv-fwd::before,
+.bv-fwd::after,
+.bv-last::before {
+	border-left: 8px solid;
+}
+.bv-back::after,
+.bv-fwd::after {
+	margin-left: -2px;
+}
+.bv-first::before,
+.bv-last::after {
+	width: 2px;
+	height: 10px;
+	border: 0;
+	background: currentColor;
+}
+.bv-first::after,
+.bv-last::after {
+	margin-left: 2px;
+}
+/* the move number */
+.bv-bar > b {
+	min-width: 2rem;
+	padding: 0 0.25rem;
+	box-sizing: border-box;
+	text-align: center;
+	font-size: 0.875rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+@media ( max-width: 400px ) {
+	.bv-btn {
+		height: 1.75rem;
+	}
+}
+.bv-status {
+	order: 3;
+	display: flex;
+	justify-content: space-between;
+	gap: 0.5em;
+	width: 0;
+	min-width: 100%;
+	margin-top: 0.25rem;
+	color: var( --color-subtle, #54595d );
+}
+.bv-comment {
+	order: 4;
+	box-sizing: border-box;
+	width: 0;
+	min-width: 100%;
+	height: 6.5em;
+	overflow-y: auto;
+	margin-top: 0.4em;
+	padding: 0.25em 0.5em;
+	border: 1px solid var( --border-color-subtle, #c8ccd1 );
+	border-radius: 0.25rem;
+	background: var( --background-color-neutral-subtle, #f8f9fa );
+}
+.bv-caption {
+	margin-top: 0.4em;
+}
+.bv-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	white-space: nowrap;
+}
+
+/* Without JavaScript nothing can step: no buttons. */
+html.client-nojs .bv-bar {
+	display: none;
+}
+@media print {
+	.bv-bar {
+		display: none;
+	}
+	.bv-comment {
+		height: auto;
+	}
+}
+
+/* the grid of a board: its pieces and squares are placed in it, in em (a tile) */
+.bv-grid {
+	position: relative;
+}

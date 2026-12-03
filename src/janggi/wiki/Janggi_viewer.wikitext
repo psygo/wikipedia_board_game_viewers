@@ -1,0 +1,1 @@
+<includeonly>{{#invoke:JanggiViewer|main}}</includeonly><noinclude>{{Documentation|Module:JanggiViewer/doc}}</noinclude>

@@ -1,0 +1,16 @@
+{{Module rating|alpha}}
+{{Lua|Module:BoardCommon}}
+{{Uses TemplateStyles|Module:BoardCommon/styles.css|Module:JanggiViewer/styles.css}}
+A janggi (Korean chess) board drawn from a game as a list of moves in the coordinates of ICCS, with an optional FEN: a viewer that steps through the moves, or a fixed diagram. Plain HTML and TemplateStyles: no image, no SVG and no script of its own. Stepping uses MediaWiki's own collapsible elements, so a reader without JavaScript sees the first position and no buttons. Moves are checked by the way each piece moves (the palace and its diagonals, the elephant's straight-then-diagonal step, the horse's leg, the cannon that must jump exactly one piece, never a cannon). Passes are written ''pass''. Check and bikjang are not checked.
+
+Used through {{tl|Janggi viewer}}, or directly with <code><nowiki>{{#invoke:JanggiViewer|main|…}}</nowiki></code>.
+
+== Usage ==
+<syntaxhighlight lang="wikitext">
+{{Janggi viewer
+|moves=e3e4 e6e5 b0c2 b9c7
+|align=right
+}}
+</syntaxhighlight>
+
+The parameters are listed in the header of [[Module:JanggiViewer]]; the main ones are <code>moves</code>, <code>page</code>, <code>fen</code>, <code>move</code>, <code>controls</code>, <code>coords</code>, <code>flip</code>, <code>width</code>, <code>align</code>, <code>jump</code>, <code>info</code>, <code>title</code>, <code>caption</code> and <code>id</code>.

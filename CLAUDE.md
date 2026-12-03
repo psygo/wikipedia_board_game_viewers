@@ -1,6 +1,6 @@
 # Working in this repository
 
-Board game viewers for Wikipedia: Lua modules (Scribunto) that draw a game record as a board that steps through the game, with TemplateStyles sheets, in `src/<game>/` for Go, chess, shogi, xiangqi and checkers (the code of a game does not use another game's; what the last four share is `src/common/`, and Go keeps its own copy of the same ideas), a demo site published with GitHub Pages (`site/`), and Lua build tools (`tools/`) that write the demo articles from the real module output. `README.md` lists the wiki pages and the file to paste into each; `Docs.md` has the design notes.
+Board game viewers for Wikipedia: Lua modules (Scribunto) that draw a game record as a board that steps through the game, with TemplateStyles sheets, in `src/<game>/` for Go, chess, shogi, xiangqi, janggi, checkers and backgammon (the code of a game does not use another game's; what the last six share is `src/common/`, and Go keeps its own copy of the same ideas), a demo site published with GitHub Pages (`site/`), and Lua build tools (`tools/`) that write the demo articles from the real module output. `README.md` lists the wiki pages and the file to paste into each; `Docs.md` has the design notes; `docs/index.md` lists every file (add a new file there: `luajit tools/check_docs.lua`, run by `tools/test.lua`, fails otherwise).
 
 ## Conventions
 

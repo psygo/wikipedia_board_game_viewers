@@ -1,0 +1,155 @@
+/*
+ * Stylesheet for Module:BackgammonViewer, with Module:BoardCommon/styles.css. On a wiki it is
+ * Module:BackgammonViewer/styles.css (TemplateStyles). Every selector starts with .gv. Inside the board, 1em is
+ * one cell (a point is one cell wide and five tall), a whole number of pixels (the module sets it inline: see
+ * src/go/css/goban.css), and the checkers are discs of 2R + 1px at the middle of their cell as in the Go
+ * viewer. The wood is the Go viewer's kaya; the points are triangles (clip-path) in two tones; the bar and the
+ * tray for the borne-off checkers are darker strips. No image and no SVG.
+ */
+.gv-board {
+	padding: 0.5em;
+	padding: round( down, 0.5em, 1px );
+	border-radius: 0.25rem;
+	background-color: #cd9a5a;
+	background-image:
+		radial-gradient( ellipse 22% 50% at 48% 62%, rgba( 200, 115, 45, 0.16 ), rgba( 200, 115, 45, 0 ) ),
+		radial-gradient( ellipse 14% 30% at 50% 22%, rgba( 200, 120, 50, 0.08 ), rgba( 200, 120, 50, 0 ) ),
+		radial-gradient( ellipse 30% 40% at 12% 20%, rgba( 240, 205, 140, 0.18 ), rgba( 240, 205, 140, 0 ) ),
+		repeating-linear-gradient( 90deg, rgba( 120, 65, 20, 0 ), rgba( 120, 65, 20, 0.045 ) 1px, rgba( 120, 65, 20, 0 ) 2px, rgba( 120, 65, 20, 0 ) 7px ),
+		repeating-linear-gradient( 90deg, rgba( 120, 65, 20, 0 ), rgba( 120, 65, 20, 0.04 ) 1.5px, rgba( 120, 65, 20, 0 ) 3px, rgba( 120, 65, 20, 0 ) 11px ),
+		repeating-linear-gradient( 90deg, rgba( 255, 236, 190, 0 ), rgba( 255, 236, 190, 0.09 ) 3px, rgba( 255, 236, 190, 0 ) 6px, rgba( 255, 236, 190, 0 ) 23px ),
+		repeating-linear-gradient( 90deg, rgba( 150, 80, 25, 0 ), rgba( 150, 80, 25, 0.05 ) 5px, rgba( 150, 80, 25, 0 ) 10px, rgba( 150, 80, 25, 0 ) 41px ),
+		linear-gradient( 90deg, #d2a86d, #d1a366 10%, #cd9d5f 15%, #cc9958 25%, #ca9657 35%, #c79052 48%, #cb9555 53%, #cf9b56 60%, #d09e5a 72%, #cc9856 85%, #cf9c5b 92%, #cd9b5c );
+	font-family: sans-serif;
+	line-height: 1;
+	user-select: none;
+}
+/* with the numbers of the points: room above and below the board */
+.gv-xy {
+	padding-top: 1.5em;
+	padding-top: round( down, 1.5em, 1px );
+	padding-bottom: 1.5em;
+	padding-bottom: round( down, 1.5em, 1px );
+}
+/* the frame: as thick as the edge of the Go board */
+.gv-fr {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	border: 3px solid #1a1208;
+	margin: -3px;
+	border-radius: 2px;
+}
+/* a point: a triangle one cell wide and five tall, pointing to the middle of the board */
+.gv-t,
+.gv-h {
+	position: absolute;
+	width: 1em;
+	height: 5em;
+}
+.gv-tt {
+	clip-path: polygon( 0 0, 100% 0, 50% 100% );
+}
+.gv-tb {
+	clip-path: polygon( 50% 0, 100% 100%, 0 100% );
+}
+.gv-t0 {
+	background: #7b3c20;
+}
+.gv-t1 {
+	background: #ecd3a0;
+}
+/* the last turn: the points it touched */
+.gv-h {
+	background: rgba( 255, 214, 51, 0.5 );
+}
+.gv-bar,
+.gv-tray {
+	position: absolute;
+	top: 0;
+	width: 1em;
+	height: 12em;
+	box-shadow: inset 1px 0 0 #1a1208, inset -1px 0 0 #1a1208;
+}
+.gv-bar {
+	background: #a56f36;
+}
+.gv-tray {
+	background: #8f5d2b;
+}
+/* a checker: a disc of 2R + 1px, R = round( 0.44em - 0.5px, 1px ), centred in its cell */
+.gv-c {
+	position: absolute;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 0.88em;
+	height: 0.88em;
+	margin: 0.06em;
+	width: calc( 2 * round( 0.44em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.44em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.44em - 0.5px, 1px ) );
+	border-radius: 50%;
+	border: 1px solid #1a1208;
+}
+.gv-c.gv-w {
+	background: #f4f1e8;
+	box-shadow: inset 0 0 0 0.12em #e1dccb;
+	color: #1a1208;
+}
+.gv-c.gv-b {
+	background: #24201b;
+	box-shadow: inset 0 0 0 0.12em #3a342d;
+	color: #f4f1e8;
+}
+.gv-c i {
+	font-size: 0.5em;
+	font-style: normal;
+	font-weight: bold;
+	line-height: 1;
+}
+/* the dice of a turn, in the half of the board of the player who rolled them */
+.gv-d {
+	position: absolute;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 0.9em;
+	height: 0.9em;
+	margin: 0.05em;
+	border: 1px solid #1a1208;
+	border-radius: 0.18em;
+}
+.gv-d.gv-w {
+	background: #fffdf5;
+	color: #1a1208;
+}
+.gv-d.gv-b {
+	background: #24201b;
+	color: #f4f1e8;
+}
+.gv-d i {
+	font-size: 0.6em;
+	font-style: normal;
+	font-weight: bold;
+	line-height: 1;
+}
+/* the numbers of the points, above and below the board */
+.gv-n {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1em;
+	height: 1em;
+	color: #1a1208;
+}
+.gv-n i {
+	font-size: 0.42em;
+	font-style: normal;
+	font-weight: bold;
+}

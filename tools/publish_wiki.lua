@@ -62,6 +62,16 @@ local PAGES = {
 	{ 'Module:CheckersViewer/doc', 'src/checkers/wiki/Module_CheckersViewer__doc.wikitext' },
 	{ 'Template:Checkers viewer', 'src/checkers/wiki/Checkers_viewer.wikitext' },
 	{ 'User:%s/Checkers viewer demo', 'src/checkers/wiki/Checkers_viewer_demo.wikitext' },
+	{ 'Module:JanggiViewer/styles.css', 'src/janggi/css/janggi.css' },
+	{ 'Module:JanggiViewer', 'src/janggi/lua/Module_JanggiViewer.lua' },
+	{ 'Module:JanggiViewer/doc', 'src/janggi/wiki/Module_JanggiViewer__doc.wikitext' },
+	{ 'Template:Janggi viewer', 'src/janggi/wiki/Janggi_viewer.wikitext' },
+	{ 'User:%s/Janggi viewer demo', 'src/janggi/wiki/Janggi_viewer_demo.wikitext' },
+	{ 'Module:BackgammonViewer/styles.css', 'src/backgammon/css/backgammon.css' },
+	{ 'Module:BackgammonViewer', 'src/backgammon/lua/Module_BackgammonViewer.lua' },
+	{ 'Module:BackgammonViewer/doc', 'src/backgammon/wiki/Module_BackgammonViewer__doc.wikitext' },
+	{ 'Template:Backgammon viewer', 'src/backgammon/wiki/Backgammon_viewer.wikitext' },
+	{ 'User:%s/Backgammon viewer demo', 'src/backgammon/wiki/Backgammon_viewer_demo.wikitext' },
 }
 local KEYS = { 'User:%s/GobanViewer.js', 'src/go/js/goban-keys.js' }
 local COMMON = 'User:%s/common.js'

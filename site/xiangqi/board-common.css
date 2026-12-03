@@ -96,6 +96,10 @@
 	background: #c8312a;
 	box-shadow: inset 0 0 0 1px #7d1712;
 }
+.bv-dot-blue {
+	background: #2a5fc8;
+	box-shadow: inset 0 0 0 1px #14336e;
+}
 @media screen {
 	html.skin-theme-clientpref-night .bv-dot-dark {
 		box-shadow: inset 0 0 0 1px #fff;
