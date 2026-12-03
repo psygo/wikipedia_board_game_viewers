@@ -59,7 +59,7 @@
 		};
 		var a = el.animate(
 			[ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ],
-			{ duration: duration, easing: 'ease-out' }
+			{ duration: duration, easing: 'ease-in-out' }
 		);
 		a.onfinish = done;
 		a.oncancel = done;

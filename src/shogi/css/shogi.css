@@ -127,23 +127,23 @@
 	height: 0.8em;
 	margin: 0.1em 0.14em;
 }
-.sv-z1 i {
+.sv-p.sv-z1 i {
 	font-size: 0.62em;
 }
-.sv-z2 i {
+.sv-p.sv-z2 i {
 	font-size: 0.6em;
 }
-.sv-z4 i {
+.sv-p.sv-z4 i {
 	font-size: 0.55em;
 }
-.sv-z5 i {
+.sv-p.sv-z5 i {
 	font-size: 0.53em;
 }
-.sv-z6 i {
+.sv-p.sv-z6 i {
 	font-size: 0.51em;
 }
-.sv-z7 i {
-	font-size: 0.45em;
+.sv-p.sv-z7 i {
+	font-size: 0.42em;
 }
 .sv-p i {
 	position: relative;
