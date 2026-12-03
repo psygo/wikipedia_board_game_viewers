@@ -23,7 +23,7 @@ jobs:
           persist-credentials: false
       - name: Install LuaJIT
         run: sudo apt-get update -q && sudo apt-get install -y -q luajit
-      - name: Versions (node is required here: tools/test.lua skips the play tests without it)
+      - name: Versions (node is required, since tools/test.lua skips the play tests without it)
         run: luajit -v && node --version
       - name: Tests
         run: luajit tools/test.lua
