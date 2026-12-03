@@ -80,6 +80,45 @@ counts( 'dv', 'start', 'B:W21,22,23,24,25,26,27,28,29,30,31,32:B1,2,3,4,5,6,7,8,
 	} ).length, 8 - 0 );
 }() );
 
+// backgammon: the dice, the bar, bearing off, and as many dice as can be played (the larger when only one)
+(function () {
+	var eng = G.gv;
+	function pos( turn, pts, bar, off, rolled, left ) {
+		var v = [], a;
+		for ( a = 1; a <= 24; a++ ) {
+			v.push( pts[ a ] || 0 );
+		}
+		return eng.parse( turn + ' ' + v.join( ',' ) + ' ' + bar + ' ' + off + ' ' + ( rolled || '-' ) + ' ' + ( left || '-' ) );
+	}
+	function list( mv ) {
+		return mv.map( function ( m ) {
+			return m.from + '/' + m.to;
+		} ).sort().join( ' ' );
+	}
+	var start = pos( 'w', { 24: 2, 13: 5, 8: 3, 6: 5, 1: -2, 12: -5, 17: -3, 19: -5 }, '0,0', '0,0' );
+	eq( 'gv the start: roll first', eng.moves( start ).length, 0 );
+	eq( 'gv the start: the button', eng.actions( start ).length, 1 );
+	eq( 'gv 31 at the start: seven steps', list( eng.moves( eng.roll( start, 3, 1 ) ) ), '13/10 24/21 24/23 6/3 6/5 8/5 8/7' );
+	var r = eng.roll( start, 3, 1 ), after = eng.apply( r, { from: 8, to: 5, die: 3, cap: false } );
+	eq( 'gv a die played: the other left', after.dice.join(), '1' );
+	after = eng.apply( after, { from: 6, to: 5, die: 1, cap: false } );
+	eq( 'gv both played: Black rolls', after.turn + ( after.dice === null ), 'btrue' );
+	// a checker on the bar enters first; a hit sends one there
+	var bar = pos( 'w', { 13: 1, 22: -1, 23: -2 }, '1,0', '13,12', '31', '31' );
+	eq( 'gv the bar enters first', list( eng.moves( bar ) ), '25/22 25/24' );
+	var hit = eng.apply( bar, { from: 25, to: 22, die: 3, cap: true } );
+	eq( 'gv a hit: to the bar', hit.bar.b, 1 );
+	// only one of 6 and 5 can be played: the 6
+	var one = pos( 'w', { 13: 1, 2: -2 }, '0,0', '14,13', '65', '65' );
+	eq( 'gv only one die: the larger', list( eng.moves( one ) ), '13/7' );
+	// bearing off with more than the point: only from the farthest
+	var off = pos( 'w', { 5: 1, 3: 2, 20: -2 }, '0,0', '12,13', '61', '61' );
+	eq( 'gv bearing off: not from 3 with a 6 while 5 is held', list( eng.moves( off ) ), '3/2 5/0 5/4' );
+	// a roll with no move passes the turn
+	var stuck = eng.roll( pos( 'w', { 13: 1, 7: -2, 8: -2, 2: -2 }, '0,0', '14,9' ), 6, 5 );
+	eq( 'gv no move: the turn passes', stuck.turn, 'b' );
+}() );
+
 console.log( checks + ' checks' );
 if ( failed ) {
 	console.log( 'FAILED: ' + failed );

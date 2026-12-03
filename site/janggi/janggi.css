@@ -77,12 +77,18 @@
 		linear-gradient( to top right, transparent calc( 50% - 0.75px ), #1a1208 calc( 50% - 0.75px ), #1a1208 calc( 50% + 0.75px ), transparent calc( 50% + 0.75px ) ),
 		linear-gradient( to bottom right, transparent calc( 50% - 0.75px ), #1a1208 calc( 50% - 0.75px ), #1a1208 calc( 50% + 0.75px ), transparent calc( 50% + 0.75px ) );
 }
-/* the last move */
+/* the last move: an octagon of the piece's shape, a little wider than the piece (2R + 1px, R = round( 0.56em - 0.5px, 1px )), centred on
+   the intersection, so that it shows round the piece that moved and where it came from */
 .jv-h {
 	position: absolute;
-	width: 1em;
-	height: 1em;
-	background: rgba( 255, 214, 51, 0.42 );
+	width: 1.12em;
+	height: 1.12em;
+	margin: -0.06em;
+	width: calc( 2 * round( 0.56em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.56em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.56em - 0.5px, 1px ) );
+	clip-path: polygon( 29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29% );
+	background: rgba( 255, 214, 51, 0.6 );
 }
 /* a piece: an octagon of 2R + 1px, R = round( 0.46em - 0.5px, 1px ), centred on its intersection: a coloured
    octagon with a lighter one inside */

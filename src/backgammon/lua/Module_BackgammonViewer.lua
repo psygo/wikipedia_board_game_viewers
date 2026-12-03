@@ -18,8 +18,9 @@
 -- the other side's checkers, a checker hit is sent to the bar, and bearing off needs every checker in the home
 -- board. The doubling cube: "double", "take" and "drop" (before the dice of the one who rolls next, or at the
 -- end), checked (the cube starts in the middle, goes to the one who takes, only its owner can double again, up to
--- 64) and drawn (64 on the bar while nobody owns it, then on its owner's side of the tray; ringed, with the value
--- offered, between a double and the take or drop). That the dice must be played in full when they can be is not checked.
+-- 64) and drawn (64 in the middle of the tray while nobody owns it, then on its owner's side of the tray; ringed,
+-- with the value offered, between a double and the take or drop). A point shows five checkers at most, the fifth
+-- with the number on the point when there are more. That the dice must be played in full when they can be is not checked.
 --
 -- Parameters (all optional but one of moves, page, position):
 --   moves     the turns. A "|" inside must be written {{!}}; <nowiki>...</nowiki> around it is fine.
@@ -37,6 +38,8 @@
 --   jump      how many checker moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
+--   play      play=no leaves out what the optional script board-drag.js needs to let the reader play on from the board
+--             (rolling the dice; the rules are in the script).
 --   info      yes/no: the lines above the board, default yes.
 --   title, white, black, date, result   wikitext for the lines above the board (a list of turns has none).
 --   caption   wikitext under the board.
@@ -254,7 +257,7 @@ local function sideName( side ) return side == 'w' and MSG.white or MSG.black en
 
 -- play a record from a position, one state for each checker moved and each action on the cube (a turn that
 -- cannot move is one state): the states 0 to #states, each with the move so far in its turn, the points it
--- touched and a label for the counter between the buttons, the number of turns done (1.5 when the second
+-- touched, the dice of its turn and those left to play (left, while the turn goes on) and a label for the counter between the buttons, the number of turns done (1.5 when the second
 -- checker of a turn of two has moved, so that the counter goes 1, 1.5, 2); ends[ i ], the last state of
 -- turn i; and diceAt[ i ], the state where its dice appear (after the cube's actions before them).
 local function replay( start, turns, first )
@@ -314,7 +317,7 @@ local function replay( start, turns, first )
 					if p >= 1 and p <= 24 then touched[ #touched + 1 ] = absolute( side, p ) end
 				end
 				words[ #words + 1 ] = ( s[ 1 ] == 25 and 'bar' or s[ 1 ] ) .. '/' .. ( s[ 2 ] == 0 and 'off' or s[ 2 ] ) .. ( hit and '*' or '' )
-				push( { turn = j == m and other( side ) or side, dice = t.dice, touched = touched } )
+				push( { turn = j == m and other( side ) or side, dice = t.dice, touched = touched, left = j < m and rest or nil } )
 			end
 			if m == 0 then
 				push( { turn = other( side ), dice = t.dice, text = head .. ' ' .. table.concat( words, ' ' ) .. ' ' .. MSG.dance } )
@@ -388,24 +391,25 @@ local function build( args )
 	end
 	local function attr( classes, id ) return classes .. '"' .. ( id and ( ' id="' .. id .. '"' ) or '' ) end
 
-	-- where each checker stands: a key for every cell that can hold one
+	-- where each checker stands: a key for every place that can hold one, its column, its half of the board (in
+	-- White's view) and its place in the stack, from the edge of the board
 	local cellOf, squares = {}, {}
 	for p = 1, 24 do
 		local x, half = pointCell( p )
 		for level = 1, STACK do
 			local key = 'p' .. p .. '_' .. level
-			cellOf[ key ] = { x, half == 'top' and level - 1 or ROWS - level }
+			cellOf[ key ] = { x, half, level }
 			squares[ #squares + 1 ] = key
 		end
 	end
 	for _, side in ipairs( { 'b', 'w' } ) do
 		for level = 1, STACK do
 			local key = 'r' .. side .. level
-			cellOf[ key ] = { 6, side == 'b' and level - 1 or ROWS - level }
+			cellOf[ key ] = { 6, side == 'b' and 'top' or 'bottom', level }
 			squares[ #squares + 1 ] = key
 		end
 	end
-	cellOf.ob, cellOf.ow = { 13, 0 }, { 13, ROWS - 1 }
+	cellOf.ob, cellOf.ow = { 13, 'top', 1 }, { 13, 'bottom', 1 }
 	squares[ #squares + 1 ] = 'ob'
 	squares[ #squares + 1 ] = 'ow'
 	squares[ #squares + 1 ] = 'cube'
@@ -431,12 +435,13 @@ local function build( args )
 		boards[ s ] = b
 	end
 
-	-- the doubling cube: on the bar, with 64 on its face, while nobody owns it; on its owner's side of the tray
-	-- once taken; showing the value offered (with a ring) from the double to the take
+	-- the doubling cube: in the middle of the tray, with 64 on its face, while nobody owns it (the bar is for the
+	-- checkers that were hit); on its owner's side of the tray once taken; showing the value offered (with a ring)
+	-- from the double to the take
 	local function drawCube( v, classes, id )
 		local value, owner, offer = v:match( '^(%d+),([w%-b]),(%d*)$' )
 		value = tonumber( value )
-		local x, y, face = 6, 5.5, value == 1 and 64 or value
+		local x, y, face = 13, 5.5, value == 1 and 64 or value
 		if offer ~= '' then face = tonumber( offer )
 		elseif owner == 'w' then x, y = 13, ROWS - 2
 		elseif owner == 'b' then x, y = 13, 1 end
@@ -444,12 +449,18 @@ local function build( args )
 			'"><i>' .. face .. '</i></span>'
 	end
 
+	-- a checker: in the cell at the edge of the board (top or bottom on the screen), moved into its stack by the
+	-- class of its level (gv-a from the top, gv-u from the bottom)
+	local function checkerHTML( side, x, half, level, off, n, classes, id )
+		local top = ( half == 'top' ) ~= flip
+		return '<span class="gv-c ' .. ( side == 'w' and 'gv-w' or 'gv-b' ) .. ( off and ' gv-o' or '' ) .. ( top and ' gv-a' or ' gv-u' ) .. level ..
+			attr( classes, id ) .. ' style="' .. style( x, half == 'top' and 0 or ROWS - 1 ) .. '">' .. ( n and n ~= '' and ( '<i>' .. n .. '</i>' ) or '' ) .. '</span>'
+	end
 	local function drawChecker( key, v, classes, id )
 		if key == 'cube' then return drawCube( v, classes, id ) end
 		local side, n = v:match( '^(%a)(%d*)$' )
-		local x, y = cellOf[ key ][ 1 ], cellOf[ key ][ 2 ]
-		return '<span class="gv-c ' .. ( side == 'w' and 'gv-w' or 'gv-b' ) .. ( key:sub( 1, 1 ) == 'o' and ' gv-o' or '' ) ..
-			attr( classes, id ) .. ' style="' .. style( x, y ) .. '">' .. ( n ~= '' and ( '<i>' .. n .. '</i>' ) or '' ) .. '</span>'
+		local c = cellOf[ key ]
+		return checkerHTML( side, c[ 1 ], c[ 2 ], c[ 3 ], key:sub( 1, 1 ) == 'o', n, classes, id )
 	end
 
 	local items = {}
@@ -485,6 +496,39 @@ local function build( args )
 		end
 	end
 	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawChecker ) ) do items[ #items + 1 ] = it end
+
+	-- the positions and the pieces for the script that lets the reader play (board-drag.js): play=no leaves them out.
+	-- A position is "turn, the 24 points in White's numbering (+ White, - Black), bar W,B, off W,B, the dice rolled,
+	-- the dice left to play", separated by spaces, the dice "-" when the one to move has not rolled yet. The palette: a checker of
+	-- each side for each level of a stack at the top and at the bottom of the screen (wt1 ... bb5), the two that
+	-- have borne off (wo, bo), a die of each side (dw, db) and the mark of a point of the last move (ht, hb).
+	local pal = ''
+	if C.flag( args.play, true ) then
+		local payloads = {}
+		for s = 0, last do
+			local st = states[ s ]
+			local pos = st.pos
+			local left = st.left and table.concat( st.left ) or ''
+			payloads[ s ] = st.turn .. ' ' .. table.concat( pos.pts, ',' ) .. ' ' .. pos.bar.w .. ',' .. pos.bar.b .. ' ' ..
+				pos.off.w .. ',' .. pos.off.b .. ' ' .. ( left ~= '' and st.dice and ( st.dice[ 1 ] .. st.dice[ 2 ] ) or '-' ) .. ' ' .. ( left ~= '' and left or '-' )
+		end
+		for _, it in ipairs( C.playItems( payloads, last ) ) do items[ #items + 1 ] = it end
+		local entries = {}
+		for _, side in ipairs( { 'w', 'b' } ) do
+			for _, half in ipairs( { 't', 'b' } ) do
+				for level = 1, STACK do
+					-- the half on the screen: checkerHTML turns White's half for flip, so it is given the other one
+					local white = ( ( half == 't' ) ~= flip ) and 'top' or 'bottom'
+					entries[ #entries + 1 ] = { side .. half .. level, checkerHTML( side, 0, white, level, false, nil, '', nil ) }
+				end
+			end
+			entries[ #entries + 1 ] = { side .. 'o', checkerHTML( side, 0, side == 'w' and 'bottom' or 'top', 1, true, nil, '', nil ) }
+			entries[ #entries + 1 ] = { 'd' .. side, '<span class="gv-d ' .. ( side == 'w' and 'gv-w' or 'gv-b' ) .. '"><i></i></span>' }
+		end
+		entries[ #entries + 1 ] = { 'ht', '<span class="gv-h gv-tt"></span>' }
+		entries[ #entries + 1 ] = { 'hb', '<span class="gv-h gv-tb"></span>' }
+		pal = C.palette( flip, entries )
+	end
 
 	-- the points, the bar and the trays; the numbers of the points with coords
 	local grid = { '<span class="gv-fr"></span>' }
@@ -536,7 +580,7 @@ local function build( args )
 	return C.viewer( {
 		game = 'gv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 13 * TILE ) .. 'em' ), align = C.align( args ),
 		wood = COLS + 2 * PAD, boardClass = coords and 'gv-xy' or nil,
-		head = head, label = MSG.board, w = COLS, h = ROWS, grid = table.concat( grid ) .. layers,
+		head = head, label = MSG.board, w = COLS, h = ROWS, grid = table.concat( grid ) .. layers .. pal,
 		navs = navs, below = below, caption = trim( args.caption ),
 	} )
 end

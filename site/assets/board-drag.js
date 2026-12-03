@@ -1,13 +1,15 @@
 /*
- * Lets the reader play on the boards of the viewers of src/ (chess, shogi, xiangqi, janggi, checkers), with
- * the rules of each game. Optional, like the arrow keys and the slide: the viewer works without it. On a
- * wiki it is a gadget (MediaWiki:Gadget-BoardDrag.js) or a user script; see README.md. The Go viewer has no
- * moving pieces and does not use it; backgammon needs dice, and is not played yet.
+ * Lets the reader play on the boards of the viewers of src/ (chess, shogi, xiangqi, janggi, checkers and
+ * backgammon), with the rules of each game. Optional, like the arrow keys and the slide: the viewer works without
+ * it. On a wiki it is a gadget (MediaWiki:Gadget-BoardDrag.js) or a user script; see README.md. The Go viewer is
+ * played by its own script (src/go/js/goban-keys.js).
  *
  * Press a piece of the side to move (or touch it): the squares it can go to are marked, and only those can be
  * chosen, by dropping the piece on one (drag) or by clicking one. The turns alternate, a promotion asks
- * what it should be (shogi: promote or not), shogi pieces in hand are dropped from the tray over the board.
- * A move slides, as in the record. A button of the viewer, an arrow key or Escape goes back to the record.
+ * what it should be (shogi: promote or not), shogi pieces in hand are dropped from the columns at the sides of
+ * the board (or from rows under it, when the viewer shows the hands as text). Pressing a piece of the other side
+ * starts the play too, and says whose turn it is. In backgammon a button rolls the dice. A move slides, as in the
+ * record. A button of the viewer, an arrow key or Escape goes back to the record.
  *
  * What it reads from the page, written by the modules (Module:BoardCommon, C.playItems and C.palette): the
  * position after each move of the record, as the game's notation in the attribute data-pos of a hidden
@@ -16,7 +18,8 @@
  * game draws its pieces. The pieces it draws are in a layer over the board, which hides those of the record.
  *
  * The rules are in GAMES, one engine each: parse( notation ), moves( state ), apply( state, move ), and what
- * the page needs to draw (cell, sqAt, pieces...). They are tested in node (tools/test_play.js, perft).
+ * the page needs to draw (cell, sqAt, pieces...); an engine whose pieces are not one to a square (backgammon's
+ * stacks) draws its layer itself (draw), and one with buttons of its own (the dice) lists them (actions). They are tested in node (tools/test_play.js, perft).
  * ES5, as gadgets are by default.
  */
 ( function () {
@@ -874,6 +877,381 @@
 		};
 	}() );
 
+	/* ------------------------------------------------------------------------------------- backgammon
+	 * The points 1 to 24 in White's numbering (White moves down to 1, Black up to 24), 25 the bar (of the side to
+	 * move) and 0 off. The position is "w -2,0,...,2 0,0 0,0 31 1" (Module:BackgammonViewer): the side to move, the
+	 * 24 points (+ White, - Black), the bar and the checkers off (White, Black), the dice rolled and those left
+	 * ("-" until the dice are rolled). A move is one checker by one die: { from, to, die, cap }. As many dice must
+	 * be played as can be, and when only one of two can, the larger. The roll is a button (actions); the board is
+	 * drawn by draw, as the module draws it: the checkers stacked from the edge, five to a point at most. */
+	GAMES.gv = ( function () {
+		var W = 14, H = 12, STACK = 5;
+		function other( s ) {
+			return s === 'w' ? 'b' : 'w';
+		}
+		function name( s ) {
+			return s === 'w' ? 'White' : 'Black';
+		}
+		// a point of the mover's numbering (24 farthest, 1 last) as a point of White's, and the other way: the same
+		function abs( side, p ) {
+			return side === 'w' ? p : 25 - p;
+		}
+		function held( st, side, a ) {
+			var v = side === 'w' ? st.pts[ a ] : -st.pts[ a ];
+			return v > 0 ? v : 0;
+		}
+		// what stands where a reader can press: the side on each point, and on the bar
+		function index( st ) {
+			var b = [], a;
+			for ( a = 1; a <= 24; a++ ) {
+				if ( st.pts[ a ] ) {
+					b[ a ] = st.pts[ a ] > 0 ? 'w' : 'b';
+				}
+			}
+			if ( st.bar[ st.turn ] ) {
+				b[ 25 ] = st.turn;
+			} else if ( st.bar[ other( st.turn ) ] ) {
+				b[ 25 ] = other( st.turn );
+			}
+			st.b = b;
+			return st;
+		}
+		function clone( st ) {
+			return {
+				pts: st.pts.slice(), bar: { w: st.bar.w, b: st.bar.b }, off: { w: st.off.w, b: st.off.b }, turn: st.turn,
+				dice: st.dice ? st.dice.slice() : null, rolled: st.rolled, note: ''
+			};
+		}
+		function home( st, side ) {
+			if ( st.bar[ side ] ) {
+				return false;
+			}
+			for ( var p = 7; p <= 24; p++ ) {
+				if ( held( st, side, abs( side, p ) ) ) {
+					return false;
+				}
+			}
+			return true;
+		}
+		// the steps of one die
+		function steps( st, d ) {
+			var side = st.turn, foe = other( side ), out = [], p, q, to, a, t, back, all;
+			if ( st.bar[ side ] ) {
+				t = abs( side, 25 - d );
+				if ( held( st, foe, t ) < 2 ) {
+					out.push( { from: 25, to: t, die: d, cap: held( st, foe, t ) === 1 } );
+				}
+				return out;
+			}
+			all = home( st, side );
+			for ( p = 1; p <= 24; p++ ) {
+				a = abs( side, p );
+				if ( !held( st, side, a ) ) {
+					continue;
+				}
+				to = p - d;
+				if ( to >= 1 ) {
+					t = abs( side, to );
+					if ( held( st, foe, t ) < 2 ) {
+						out.push( { from: a, to: t, die: d, cap: held( st, foe, t ) === 1 } );
+					}
+				} else if ( all ) {
+					// off: with the number of the point, or with more from the farthest point
+					back = false;
+					for ( q = p + 1; to < 0 && q <= 6; q++ ) {
+						back = back || held( st, side, abs( side, q ) ) > 0;
+					}
+					if ( !back ) {
+						out.push( { from: a, to: 0, die: d, cap: false } );
+					}
+				}
+			}
+			return out;
+		}
+		function step( st, m ) {
+			var n = clone( st ), side = st.turn, foe = other( side );
+			n.rolled = st.rolled;
+			if ( m.from === 25 ) {
+				n.bar[ side ]--;
+			} else {
+				n.pts[ m.from ] += side === 'w' ? -1 : 1;
+			}
+			if ( m.to === 0 ) {
+				n.off[ side ]++;
+			} else {
+				if ( m.cap ) {
+					n.pts[ m.to ] = 0;
+					n.bar[ foe ]++;
+				}
+				n.pts[ m.to ] += side === 'w' ? 1 : -1;
+			}
+			n.dice.splice( n.dice.indexOf( m.die ), 1 );
+			return n;
+		}
+		function distinct( dice ) {
+			var out = [];
+			dice.forEach( function ( d ) {
+				if ( out.indexOf( d ) < 0 ) {
+					out.push( d );
+				}
+			} );
+			return out;
+		}
+		// how many of the dice left can be played, at most
+		function most( st ) {
+			var best = 0, ds = distinct( st.dice ), i, j, ss, k;
+			for ( i = 0; i < ds.length && best < st.dice.length; i++ ) {
+				ss = steps( st, ds[ i ] );
+				for ( j = 0; j < ss.length && best < st.dice.length; j++ ) {
+					k = 1 + ( st.dice.length > 1 ? most( step( st, ss[ j ] ) ) : 0 );
+					best = k > best ? k : best;
+				}
+			}
+			return best;
+		}
+		function won( st ) {
+			return st.off.w === 15 ? 'w' : ( st.off.b === 15 ? 'b' : null );
+		}
+		function moves( st ) {
+			if ( !st.dice || !st.dice.length || won( st ) ) {
+				return [];
+			}
+			var max = most( st ), ds = distinct( st.dice ), out = [], seen = {}, cands = [], big, withBig;
+			if ( !max ) {
+				return [];
+			}
+			ds.forEach( function ( d ) {
+				steps( st, d ).forEach( function ( m ) {
+					if ( max === 1 || 1 + most( step( st, m ) ) === max ) {
+						cands.push( m );
+					}
+				} );
+			} );
+			if ( max === 1 && ds.length === 2 ) {
+				big = Math.max( ds[ 0 ], ds[ 1 ] );
+				withBig = cands.filter( function ( m ) {
+					return m.die === big;
+				} );
+				cands = withBig.length ? withBig : cands;
+			}
+			// one move for a from and a to: the smaller die, when two would bear the same checker off
+			cands.sort( function ( x, y ) {
+				return x.die - y.die;
+			} );
+			cands.forEach( function ( m ) {
+				if ( !seen[ m.from + '-' + m.to ] ) {
+					seen[ m.from + '-' + m.to ] = true;
+					out.push( m );
+				}
+			} );
+			return out;
+		}
+		// the turn passes: the other side rolls next
+		function end( st, note ) {
+			st.turn = other( st.turn );
+			st.dice = st.rolled = null;
+			st.note = note || '';
+			return index( st );
+		}
+		function parse( s ) {
+			var f = s.split( ' ' ), st = { pts: [ 0 ], turn: f[ 0 ], note: '' }, v = f[ 1 ].split( ',' ), bar = f[ 2 ].split( ',' ), off = f[ 3 ].split( ',' ), i;
+			for ( i = 0; i < 24; i++ ) {
+				st.pts.push( +v[ i ] );
+			}
+			st.bar = { w: +bar[ 0 ], b: +bar[ 1 ] };
+			st.off = { w: +off[ 0 ], b: +off[ 1 ] };
+			st.rolled = f[ 4 ] && f[ 4 ] !== '-' ? [ +f[ 4 ].charAt( 0 ), +f[ 4 ].charAt( 1 ) ] : null;
+			st.dice = f[ 5 ] && f[ 5 ] !== '-' ? f[ 5 ].split( '' ).map( Number ) : null;
+			index( st );
+			if ( st.dice && !moves( st ).length ) {
+				end( st, name( st.turn ) + ' cannot play the ' + st.dice.join( ' ' ) );
+			}
+			return st;
+		}
+		function apply( st, m ) {
+			var n = step( st, m );
+			index( n );
+			if ( won( n ) ) {
+				n.dice = [];
+				return n;
+			}
+			if ( !n.dice.length ) {
+				return end( n );
+			}
+			if ( !moves( n ).length ) {
+				return end( n, name( n.turn ) + ' cannot play the ' + n.dice.join( ' ' ) );
+			}
+			return n;
+		}
+		function roll( st, a, b ) {
+			var n = clone( st );
+			a = a || 1 + Math.floor( Math.random() * 6 );
+			b = b || 1 + Math.floor( Math.random() * 6 );
+			n.rolled = [ a, b ];
+			n.dice = a === b ? [ a, a, a, a ] : [ a, b ];
+			index( n );
+			if ( !moves( n ).length ) {
+				return end( n, name( n.turn ) + ' rolled ' + a + ' ' + b + ': no move' );
+			}
+			return n;
+		}
+		// the column and the half (in White's view) of a point, as the module places it
+		function point( a ) {
+			var c = a >= 13 ? a - 13 : 12 - a;
+			return [ c < 6 ? c : c + 1, a >= 13 ];
+		}
+		// a place for a checker, for the slide: a point and its level (10 a + level), the bar (250 + level for
+		// Black, 260 + level for White), off (270 White, 280 Black); its cell in White's view, roughly
+		function cell( slot ) {
+			var lv = slot % 10, a = ( slot / 10 ) | 0, pc;
+			if ( slot >= 250 ) {
+				return slot >= 270 ? [ 13, slot === 270 ? H - 1 : 0 ] : [ 6, slot < 260 ? ( lv - 1 ) * 0.9 : H - 1 - ( lv - 1 ) * 0.9 ];
+			}
+			pc = point( a );
+			return [ pc[ 0 ], pc[ 1 ] ? ( lv - 1 ) * 0.9 : H - 1 - ( lv - 1 ) * 0.9 ];
+		}
+		function pieces( st ) {
+			var out = [], a, n, lv;
+			for ( a = 1; a <= 24; a++ ) {
+				n = Math.abs( st.pts[ a ] );
+				for ( lv = 1; lv <= n && lv <= STACK; lv++ ) {
+					out.push( { sq: a * 10 + lv, key: st.pts[ a ] > 0 ? 'w' : 'b' } );
+				}
+			}
+			[ 'b', 'w' ].forEach( function ( side, k ) {
+				for ( lv = 1; lv <= st.bar[ side ] && lv <= STACK; lv++ ) {
+					out.push( { sq: 250 + 10 * k + lv, key: side } );
+				}
+				if ( st.off[ side ] ) {
+					out.push( { sq: side === 'w' ? 270 : 280, key: side } );
+				}
+			} );
+			return out;
+		}
+		// the layer: the checkers (the top one of each point, and of the bar for the side to move, can be pressed:
+		// data-sq), the dice of the turn, the points of the last move, the checker chosen and where it can go
+		function draw( S, api ) {
+			var st = S.st, L = S.layer, flip = S.flip, chosen = S.sel && S.sel.sq, a, n, lv, pc, side, k, d, used;
+			function sx( x ) {
+				return flip ? W - 1 - x : x;
+			}
+			function onTop( top ) { // the half of White's view, on the screen
+				return top !== flip;
+			}
+			function checker( side, top, lv, x, label, slot, sq ) {
+				var c = api.sample( side + ( onTop( top ) ? 't' : 'b' ) + lv );
+				c.style.left = sx( x ) + 'em';
+				c.style.top = ( onTop( top ) ? 0 : H - 1 ) + 'em';
+				if ( label ) {
+					c.appendChild( document.createElement( 'i' ) ).textContent = label;
+				}
+				c.setAttribute( 'data-slot', slot );
+				if ( sq !== undefined ) {
+					c.setAttribute( 'data-sq', sq );
+					if ( sq === chosen ) {
+						c.className += ' bd-sel';
+					}
+				}
+				L.appendChild( c );
+			}
+			if ( S.last ) {
+				[ S.last.from, S.last.to ].forEach( function ( a ) {
+					if ( a >= 1 && a <= 24 ) {
+						var pt = point( a ), h = api.sample( onTop( pt[ 1 ] ) ? 'ht' : 'hb' );
+						h.style.left = sx( pt[ 0 ] ) + 'em';
+						h.style.top = ( onTop( pt[ 1 ] ) ? 0 : H - STACK ) + 'em';
+						L.appendChild( h );
+					}
+				} );
+			}
+			for ( a = 1; a <= 24; a++ ) {
+				n = Math.abs( st.pts[ a ] );
+				side = st.pts[ a ] > 0 ? 'w' : 'b';
+				pc = point( a );
+				for ( lv = 1; lv <= n && lv <= STACK; lv++ ) {
+					checker( side, pc[ 1 ], lv, pc[ 0 ], lv === STACK && n > STACK ? n : '', a * 10 + lv, lv === Math.min( n, STACK ) ? a : undefined );
+				}
+			}
+			[ 'b', 'w' ].forEach( function ( side, k ) {
+				var n = st.bar[ side ];
+				for ( var lv = 1; lv <= n && lv <= STACK; lv++ ) {
+					checker( side, side === 'b', lv, 6, lv === STACK && n > STACK ? n : '', 250 + 10 * k + lv, lv === Math.min( n, STACK ) && side === st.turn ? 25 : undefined );
+				}
+				if ( st.off[ side ] ) {
+					var o = api.sample( side + 'o' );
+					o.style.left = sx( 13 ) + 'em';
+					o.style.top = ( onTop( side === 'b' ) ? 0 : H - 1 ) + 'em';
+					o.appendChild( document.createElement( 'i' ) ).textContent = st.off[ side ];
+					o.setAttribute( 'data-slot', side === 'w' ? 270 : 280 );
+					L.appendChild( o );
+				}
+			} );
+			// the dice, in the half of the one who rolled them; those played fade
+			if ( st.rolled ) {
+				for ( k = 0; k < 2; k++ ) {
+					d = api.sample( 'd' + st.turn );
+					d.firstChild.textContent = st.rolled[ k ];
+					used = st.rolled[ 0 ] === st.rolled[ 1 ] ? st.dice.length <= ( k === 0 ? 2 : 0 ) :
+						st.dice.indexOf( st.rolled[ k ] ) < 0;
+					if ( used ) {
+						d.className += ' bd-used';
+					}
+					d.style.left = sx( ( st.turn === 'w' ? 8.5 : 2.5 ) + k * 1.5 ) + 'em';
+					d.style.top = '5.5em';
+					L.appendChild( d );
+				}
+			}
+			// where the checker chosen can go: a dot where it would stand
+			S.tg.forEach( function ( m ) {
+				var t = api.mk( 'bd-t' + ( m.cap ? ' bd-tc' : '' ), L ), x, y, top, lv;
+				t.setAttribute( 'data-to', m.to );
+				if ( m.to === 0 ) {
+					x = 13;
+					top = st.turn === 'b';
+					lv = 2;
+				} else {
+					x = point( m.to )[ 0 ];
+					top = point( m.to )[ 1 ];
+					lv = Math.min( m.cap ? 1 : held( st, st.turn, m.to ) + 1, STACK );
+				}
+				y = ( lv - 1 ) * 0.9;
+				t.style.left = sx( x ) + 'em';
+				t.style.top = ( onTop( top ) ? y : H - 1 - y ) + 'em';
+			} );
+		}
+		return {
+			W: W, H: H, parse: parse, moves: moves, apply: apply, cell: cell, pieces: pieces, draw: draw, roll: roll,
+			sqAt: function ( x, y ) {
+				if ( x === 6 ) {
+					return 25;
+				}
+				if ( x === 13 ) {
+					return 0;
+				}
+				var c = x < 6 ? x : x - 1;
+				return y < H / 2 ? 13 + c : 12 - c;
+			},
+			owner: function ( key ) {
+				return key;
+			},
+			actions: function ( st ) {
+				return st.dice || won( st ) ? [] : [ { label: 'Roll', run: function ( s ) {
+					return roll( s );
+				} } ];
+			},
+			status: function ( st, mv ) {
+				var w = won( st );
+				if ( w ) {
+					return name( w ) + ' wins';
+				}
+				if ( !st.dice ) {
+					return ( st.note ? st.note + '. ' : '' ) + name( st.turn ) + ' to roll';
+				}
+				return name( st.turn ) + ' to move: ' + st.dice.join( ' ' ) + ( mv.length ? '' : ', no move' );
+			}
+		};
+	}() );
+
 	if ( typeof module !== 'undefined' && module.exports ) {
 		module.exports = GAMES;
 	}
@@ -882,17 +1260,26 @@
 	}
 
 	/* -------------------------------------------------------------------------------------------- page */
-	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p';
-	var MARKS = PIECE + ', .cv-h, .sv-h, .xv-h, .jv-h, .dv-h, .cv-k, .sv-hw';
+	var PIECE = '.cv-p, .sv-p, .xv-p, .jv-p, .dv-p, .gv-c';
+	var MARKS = PIECE + ', .cv-h, .sv-h, .xv-h, .jv-h, .dv-h, .gv-h, .gv-d, .cv-k, .sv-hw';
+	var OCTAGON = 'polygon(29% 0,71% 0,100% 29%,100% 71%,71% 100%,29% 100%,0 71%,0 29%)';
 	var css = document.createElement( 'style' );
 	css.textContent =
 		'.bd-on .bv-grid :is(' + MARKS + '){visibility:hidden}' +
 		'.bd-on .bv-grid .bd-layer :is(' + MARKS + '){visibility:visible}' +
 		'.bd-on .sv-hands{display:none}' +
-		'.bd-layer{position:absolute;left:0;top:0;width:100%;height:100%;z-index:3;touch-action:none;-webkit-user-select:none;user-select:none}' +
+		// no z-index: what the layer holds is stacked with the board's own lines, the marks under them, the pieces over
+		'.bd-layer{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-user-select:none;user-select:none}' +
+		'.bd-on .bv-grid{touch-action:none}' +
 		'.bd-s,.bd-t,.bd-chc{position:absolute;width:1em;height:1em}' +
 		'.bd-s{background:rgba(255,214,51,.55)}' +
-		'.bd-t{cursor:pointer}' +
+		'.xv .bd-s,.jv .bd-s{width:1.12em;height:1.12em;margin:-.06em}' +
+		'.xv .bd-s{border-radius:50%}' +
+		'.jv .bd-s{clip-path:' + OCTAGON + '}' +
+		'.bd-t{z-index:3;cursor:pointer}' +
+		'.bd-sel{outline:.09em solid #d8a800;outline-offset:0}' +
+		'.bd-used{opacity:.35}' +
+		'.gv-c.bd-held{margin-top:.05em!important;margin-top:calc(round(down,.5em,1px) - round(.45em - .5px,1px))!important}' +
 		'.bd-t:after{content:"";position:absolute;left:50%;top:50%;width:.34em;height:.34em;margin:-.17em;border-radius:50%;background:rgba(20,85,30,.55)}' +
 		'.bd-tc:after{width:.84em;height:.84em;margin:-.42em;background:none;box-shadow:inset 0 0 0 .09em rgba(20,85,30,.6)}' +
 		'.bd-chc{background:rgba(255,255,255,.85);border-radius:.2em;box-shadow:0 0 .3em rgba(0,0,0,.4)}' +
@@ -907,7 +1294,9 @@
 		'.bd-hc>b{font-size:.5em;margin-left:.1em;font-weight:bold}' +
 		'.bd-hp{cursor:pointer}' +
 		'.bd-hs{outline:.08em solid #d8a800;outline-offset:.05em}' +
+		'.bd-hp-on{background:rgba(255,214,51,.55);border-radius:.1em}' +
 		'.bd-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
+		'.bd-warn{font-weight:bold}' +
 		'.bd-msg button{margin-left:.6em;font:inherit;cursor:pointer}';
 	document.head.appendChild( css );
 
@@ -936,7 +1325,7 @@
 		if ( box.__bd !== undefined ) {
 			return box.__bd;
 		}
-		var m = /(?:^|\s)(cv|sv|xv|jv|dv)(?:\s|$)/.exec( box.className ), pal = box.querySelector( '.bv-pal' ), grid = box.querySelector( '.bv-grid' );
+		var m = /(?:^|\s)(cv|sv|xv|jv|dv|gv)(?:\s|$)/.exec( box.className ), pal = box.querySelector( '.bv-pal' ), grid = box.querySelector( '.bv-grid' );
 		if ( !m || !pal || !grid || !GAMES[ m[ 1 ] ] ) {
 			box.__bd = null;
 			return null;
@@ -1015,6 +1404,13 @@
 	function draw( S ) {
 		var L = S.layer, eng = S.eng, mv = moves( S ), sq, chk, i, n, seen = {};
 		L.textContent = '';
+		if ( eng.draw ) {
+			eng.draw( S, { moves: mv, mk: mk, sample: function ( key ) {
+				return sample( S, key );
+			} } );
+			message( S, mv );
+			return;
+		}
 		if ( S.last ) {
 			[ S.last.from, S.last.to ].forEach( function ( q ) {
 				if ( q >= 0 ) {
@@ -1029,7 +1425,7 @@
 		if ( chk >= 0 && S.g === 'cv' ) {
 			put( S, mk( 'cv-k', L ), chk );
 		}
-		eng.pieces( S.st ).forEach( function ( p ) {
+		eng.pieces( S.st, S.flip ).forEach( function ( p ) {
 			n = sample( S, p.key );
 			n.setAttribute( 'data-sq', p.sq );
 			put( S, n, p.sq );
@@ -1070,10 +1466,37 @@
 		} );
 	}
 
-	// the pieces in hand (shogi), in two rows under the board, so that the board does not move when the play starts
+	// the pieces in hand (shogi): in the two columns at the sides of the board when the viewer draws them (hands=pieces,
+	// its default), with the classes of its own columns; else in two rows under the board, so that the board does
+	// not move when the play starts
 	function drawHands( S ) {
 		var hand = S.eng.hand && S.eng.hand( S.st ), board = S.box.querySelector( '.bv-board' ), order, k, n, wrap, i, row;
 		if ( !hand ) {
+			return;
+		}
+		var rec = S.grid.querySelector( '.sv-hw' ), cols = rec ? rec.querySelectorAll( '.sv-hd' ) : []; // the record's first, before the layer
+		if ( cols.length === 2 ) {
+			var hw = mk( 'sv-hw', S.layer );
+			[ [ cols[ 0 ], S.flip ? 'b' : 'w', 'PLNSGBR' ], [ cols[ 1 ], S.flip ? 'w' : 'b', 'RBGSNLP' ] ].forEach( function ( c ) {
+				var col = c[ 0 ].cloneNode( false ), side = c[ 1 ];
+				hw.appendChild( col );
+				c[ 2 ].split( '' ).forEach( function ( k ) {
+					var count = hand[ side ][ k ] || 0, slot = mk( 'sv-hs' + ( count ? '' : ' sv-hf' ), col ), pc = sample( S, side === 'b' ? k : k.toLowerCase() );
+					if ( count ) {
+						pc.className += ' bd-hp';
+						if ( S.sel && S.sel.hand === k && side === S.st.turn ) {
+							slot.className += ' bd-hp-on';
+						}
+						pc.setAttribute( 'data-hand', k );
+						pc.setAttribute( 'data-side', side );
+					}
+					slot.appendChild( pc );
+					if ( count > 1 ) {
+						slot.appendChild( document.createElement( 'b' ) ).className = 'sv-hn';
+						slot.lastChild.textContent = count;
+					}
+				} );
+			} );
 			return;
 		}
 		if ( !S.hands ) {
@@ -1113,6 +1536,18 @@
 			S.box.querySelector( '.bv-frame' ).appendChild( S.msg );
 		}
 		S.msg.textContent = text;
+		( S.eng.actions ? S.eng.actions( S.st, mv ) : [] ).forEach( function ( a ) {
+			b = document.createElement( 'button' );
+			b.type = 'button';
+			b.textContent = a.label;
+			b.onclick = function () {
+				S.st = a.run( S.st );
+				S.mv = null;
+				select( S, null );
+				draw( S );
+			};
+			S.msg.appendChild( b );
+		} );
 		if ( S.eng.pass && mv.length && S.eng.check( S.st ) < 0 ) {
 			b = document.createElement( 'button' );
 			b.type = 'button';
@@ -1129,6 +1564,20 @@
 			reset( S );
 		};
 		S.msg.appendChild( b );
+	}
+
+	// the message in bold for a moment: a piece that cannot move now was pressed
+	function warn( S ) {
+		if ( !S.msg ) {
+			return;
+		}
+		S.msg.className = 'bd-msg bd-warn';
+		clearTimeout( S.warned );
+		S.warned = setTimeout( function () {
+			if ( S.msg ) {
+				S.msg.className = 'bd-msg';
+			}
+		}, 1500 );
 	}
 
 	function start( S ) {
@@ -1161,13 +1610,14 @@
 	}
 
 	// the pieces that moved slide from where they were (the same kind, the nearest)
-	function slide( S, before, after ) {
+	function slide( S, before, after, rects ) {
 		var ms = parseInt( S.box.getAttribute( 'data-anim' ), 10 ), reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 		var had = {}, has = {}, gone = [], added = [], pairs = [], usedG = [], usedA = [], sz = size( S );
-		ms = isNaN( ms ) ? 500 : ms;
+		ms = isNaN( ms ) ? 300 : ms;
 		if ( !ms || reduce || !document.documentElement.animate ) {
 			return;
 		}
+		var attr = S.eng.draw ? 'data-slot' : 'data-sq';
 		before.forEach( function ( p ) {
 			had[ p.sq + '|' + p.key ] = true;
 		} );
@@ -1198,10 +1648,16 @@
 				return;
 			}
 			usedA[ p.i ] = usedG[ p.j ] = true;
-			var node = S.layer.querySelector( '[data-sq="' + added[ p.i ].sq + '"]' );
+			var node = S.layer.querySelector( '[' + attr + '="' + added[ p.i ].sq + '"]' ), was = rects && rects[ gone[ p.j ].sq ], now, dx = p.dx * sz, dy = p.dy * sz;
 			if ( node ) {
+				if ( was ) {
+					now = node.getBoundingClientRect();
+					dx = was.left - now.left;
+					dy = was.top - now.top;
+				}
 				node.style.zIndex = '4';
-				node.animate( [ { translate: p.dx * sz + 'px ' + p.dy * sz + 'px' }, { translate: '0px 0px' } ], { duration: ms, easing: 'ease-in-out' } ).onfinish = function () {
+				// as board-animate.js slides the pieces of the record: 300 ms by default, ease-in-out cubic
+				node.animate( [ { translate: dx + 'px ' + dy + 'px' }, { translate: '0px 0px' } ], { duration: ms, easing: 'cubic-bezier(0.645, 0.045, 0.355, 1)' } ).onfinish = function () {
 					node.style.zIndex = '';
 				};
 			}
@@ -1209,7 +1665,13 @@
 	}
 
 	function play( S, m, dragged ) {
-		var before = S.eng.pieces( S.st );
+		var before = S.eng.pieces( S.st, S.flip ), rects = {};
+		if ( S.eng.draw ) {
+			// its pieces are not on whole cells (stacks): they slide from where they were drawn
+			Array.prototype.forEach.call( S.layer.querySelectorAll( '[data-slot]' ), function ( n ) {
+				rects[ n.getAttribute( 'data-slot' ) ] = n.getBoundingClientRect();
+			} );
+		}
 		S.st = S.eng.apply( S.st, m );
 		S.mv = null;
 		S.last = { from: m.from, to: m.to };
@@ -1218,7 +1680,7 @@
 		S.choice = null;
 		draw( S );
 		if ( !dragged ) {
-			slide( S, before, S.eng.pieces( S.st ) );
+			slide( S, before, S.eng.pieces( S.st, S.flip ), rects );
 		}
 	}
 	function choose( S, ms, dragged ) {
@@ -1287,6 +1749,16 @@
 			draw( S );
 			node = S.layer.querySelector( '[data-sq="' + sq + '"]' );
 			S.drag = { sq: sq, el: node, x: e.clientX, y: e.clientY, moved: false, was: was, id: e.pointerId };
+			return;
+		}
+		// a piece that cannot move now (most often one of the other side), or the dice to roll: the play starts all
+		// the same, and the message says whose turn it is
+		if ( pieceAt( S, sq ) || ( S.eng.actions && S.eng.actions( S.st, moves( S ) ).length ) ) {
+			e.preventDefault();
+			start( S );
+			select( S, null );
+			draw( S );
+			warn( S );
 			return;
 		}
 		if ( S.sel ) {

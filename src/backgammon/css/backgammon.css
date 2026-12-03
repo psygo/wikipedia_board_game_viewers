@@ -79,20 +79,60 @@
 .gv-tray {
 	background: #8f5d2b;
 }
-/* a checker: a disc of 2R + 1px, R = round( 0.5em - 0.5px, 1px ): as wide as its cell, so that the checkers of a stack touch */
+/* a checker: a disc of S = 2R + 1px, R = round( 0.45em - 0.5px, 1px ), a little narrower than its column and centred in it. Its
+   cell's top is the edge of the board: the checkers of a point stack from there, each S below the one before
+   (gv-a1 to gv-a5, from the top edge) or above it (gv-u1 to gv-u5, from the bottom edge, the cell's top being
+   1em above it), so that they touch one another and not the checkers of the next point */
 .gv-c {
 	position: absolute;
 	box-sizing: border-box;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	width: 1em;
-	height: 1em;
-	width: calc( 2 * round( 0.5em - 0.5px, 1px ) + 1px );
-	height: calc( 2 * round( 0.5em - 0.5px, 1px ) + 1px );
-	margin: calc( round( down, 0.5em, 1px ) - round( 0.5em - 0.5px, 1px ) );
+	width: 0.9em;
+	height: 0.9em;
+	margin-left: 0.05em;
+	width: calc( 2 * round( 0.45em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.45em - 0.5px, 1px ) + 1px );
+	margin-left: calc( round( down, 0.5em, 1px ) - round( 0.45em - 0.5px, 1px ) );
 	border-radius: 50%;
 	border: 1px solid #1a1208;
+}
+.gv-u1 {
+	margin-top: 0.1em;
+	margin-top: calc( 1em - 2 * round( 0.45em - 0.5px, 1px ) - 1px );
+}
+.gv-a2 {
+	margin-top: 0.9em;
+	margin-top: calc( 2 * round( 0.45em - 0.5px, 1px ) + 1px );
+}
+.gv-u2 {
+	margin-top: -0.8em;
+	margin-top: calc( 1em - 4 * round( 0.45em - 0.5px, 1px ) - 2px );
+}
+.gv-a3 {
+	margin-top: 1.8em;
+	margin-top: calc( 4 * round( 0.45em - 0.5px, 1px ) + 2px );
+}
+.gv-u3 {
+	margin-top: -1.7em;
+	margin-top: calc( 1em - 6 * round( 0.45em - 0.5px, 1px ) - 3px );
+}
+.gv-a4 {
+	margin-top: 2.7em;
+	margin-top: calc( 6 * round( 0.45em - 0.5px, 1px ) + 3px );
+}
+.gv-u4 {
+	margin-top: -2.6em;
+	margin-top: calc( 1em - 8 * round( 0.45em - 0.5px, 1px ) - 4px );
+}
+.gv-a5 {
+	margin-top: 3.6em;
+	margin-top: calc( 8 * round( 0.45em - 0.5px, 1px ) + 4px );
+}
+.gv-u5 {
+	margin-top: -3.5em;
+	margin-top: calc( 1em - 10 * round( 0.45em - 0.5px, 1px ) - 5px );
 }
 .gv-c.gv-w {
 	background: #f4f1e8;
