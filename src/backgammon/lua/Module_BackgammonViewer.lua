@@ -16,7 +16,10 @@
 -- Each step is checked as it is read: the mover has a checker there, nothing waits on the bar before it enters,
 -- the step is one of the dice (or two dice, for doubles, up to four), the point is not held by two or more of
 -- the other side's checkers, a checker hit is sent to the bar, and bearing off needs every checker in the home
--- board. That the dice must be played in full when they can be, and the doubling cube, are not checked or drawn.
+-- board. The doubling cube: "double", "take" and "drop" (before the dice of the one who rolls next, or at the
+-- end), checked (the cube starts in the middle, goes to the one who takes, only its owner can double again, up to
+-- 64) and drawn (64 on the bar while nobody owns it, then on its owner's side of the tray; ringed, with the value
+-- offered, between a double and the take or drop). That the dice must be played in full when they can be is not checked.
 --
 -- Parameters (all optional but one of moves, page, position):
 --   moves     the turns. A "|" inside must be written {{!}}; <nowiki>...</nowiki> around it is fine.
@@ -24,6 +27,7 @@
 --   position  the position the turns start from: the side, W or B, then its checkers as "point:count" in its own
 --             numbers, "bar:n" and "off:n"; then "/" and the other side. Default: the start.
 --   turn      who rolls first: white (default) or black.
+--   cube      the cube at the start: its value, 1 2 4 ... 64, and white or black if a side owns it ("2 black"). Default 1, in the middle.
 --   move      the position shown first: after this many turns, 0 or "end". Default 0 with controls, end without.
 --   controls  yes/no: the buttons. Default yes when there are turns.
 --   coords    yes/no: the numbers of the points, in White's numbering. Default no.
@@ -62,7 +66,7 @@ local function other( side ) return side == 'w' and 'b' or 'w' end
 local function absolute( side, p ) return side == 'w' and p or 25 - p end -- from the mover's numbering
 
 local function parsePosition( text )
-	local st = { pts = {}, bar = { w = 0, b = 0 }, off = { w = 0, b = 0 } }
+	local st = { pts = {}, bar = { w = 0, b = 0 }, off = { w = 0, b = 0 }, cube = { value = 1 } }
 	for i = 1, 24 do st.pts[ i ] = 0 end
 	local seen = {}
 	for part in ( text .. '/' ):gmatch( '([^/]*)/' ) do
@@ -99,7 +103,7 @@ local function parsePosition( text )
 end
 
 local function copy( st )
-	local n = { pts = {}, bar = { w = st.bar.w, b = st.bar.b }, off = { w = st.off.w, b = st.off.b } }
+	local n = { pts = {}, bar = { w = st.bar.w, b = st.bar.b }, off = { w = st.off.w, b = st.off.b }, cube = st.cube }
 	for i = 1, 24 do n.pts[ i ] = st.pts[ i ] end
 	return n
 end
@@ -172,7 +176,13 @@ local function step( st, side, from, to, dice, hit )
 	return nxt, rest, hitNow
 end
 
--- the turns of a record: { dice = { a, b }, text = '31: 8/5 6/5', steps = { { from, to, hit }, ... } }
+-- The cube's words in a record: "double" ("redouble" and "doubles" too), "take", "drop".
+local CUBE = { double = 'double', doubles = 'double', redouble = 'double', redoubles = 'double',
+	take = 'take', takes = 'take', drop = 'drop', drops = 'drop' }
+
+-- the turns of a record: { dice = { a, b }, text = '31: 8/5 6/5', steps = { { from, to, hit }, ... },
+-- events = { 'double', 'take', ... } }. The cube's words that come after a turn's moves belong to the next
+-- turn, which rolls after them; those at the end of the record make a turn of their own, without dice.
 local function parseTurns( text )
 	local turns = {}
 	text = ( ' ' .. text ):gsub( '%s%d+%)', ' ' ) -- the numbers of the turns, "12)"
@@ -184,13 +194,33 @@ local function parseTurns( text )
 		marks[ #marks + 1 ] = { s = s, e = e, a = tonumber( a ), b = tonumber( b ) }
 		pos = e + 1
 	end
-	if #marks == 0 and text:find( '%S' ) then return nil, 'no turn like "31: 8/5 6/5" found' end
-	local lead = text:sub( 1, marks[ 1 ] and marks[ 1 ].s - 1 or 0 )
-	if lead:find( '%S' ) then return nil, 'unexpected "' .. esc( trim( lead ):sub( 1, 30 ) ) .. '" before the first turn' end
+	-- the words of a stretch of text: the moves, then the cube's events
+	local function words( chunk, where )
+		local moves, events = {}, {}
+		for word in chunk:gmatch( '%S+' ) do
+			local cube = CUBE[ word:lower():gsub( ',', '' ) ]
+			if cube then
+				events[ #events + 1 ] = cube
+			elseif #events > 0 then
+				return nil, nil, 'unexpected "' .. esc( word ):sub( 1, 20 ) .. '" after the cube ' .. where
+			else
+				moves[ #moves + 1 ] = word
+			end
+		end
+		return moves, events
+	end
+	local lead = text:sub( 1, marks[ 1 ] and marks[ 1 ].s - 1 or #text )
+	local moves0, pending, err = words( lead, 'before the first turn' )
+	if err then return nil, err end
+	if #marks == 0 and #moves0 > 0 then return nil, 'no turn like "31: 8/5 6/5" found' end
+	if #moves0 > 0 then return nil, 'unexpected "' .. esc( moves0[ 1 ]:sub( 1, 30 ) ) .. '" before the first turn' end
 	for i, m in ipairs( marks ) do
 		local body = text:sub( m.e + 1, marks[ i + 1 ] and marks[ i + 1 ].s - 1 or #text )
-		local turn = { dice = { m.a, m.b }, steps = {}, text = m.a .. m.b .. ':' .. ( trim( body ) and ( ' ' .. trim( body ) ) or '' ) }
-		for word in body:gmatch( '%S+' ) do
+		local moves, events, err2 = words( body, 'in turn ' .. i )
+		if err2 then return nil, err2 end
+		local turn = { dice = { m.a, m.b }, steps = {}, events = pending, text = m.a .. m.b .. ':' .. ( #moves > 0 and ( ' ' .. table.concat( moves, ' ' ) ) or '' ) }
+		pending = events
+		for _, word in ipairs( moves ) do
 			local w = word:gsub( ',', '' )
 			if w ~= '-' and w:lower() ~= 'dance' and w ~= '–' and w ~= '' then
 				local count = 1
@@ -215,45 +245,85 @@ local function parseTurns( text )
 		end
 		turns[ #turns + 1 ] = turn
 	end
+	if #pending > 0 then turns[ #turns + 1 ] = { steps = {}, events = pending, text = '' } end
 	return turns
 end
 
--- play a record from a position: the states, 0 to #turns, each with the turn's text and the points it touched
--- play a record from a position, one state for each checker moved (a turn that cannot move is one state):
--- the states 0 to #states, each with the move so far in its turn, the points it touched and a label for the
--- counter between the buttons, the number of turns done (1.5 when the second checker of a turn of two has
--- moved, so that the counter goes 1, 1.5, 2); and ends[ i ], the last state of turn i.
+local function sideName( side ) return side == 'w' and MSG.white or MSG.black end
+
+-- play a record from a position, one state for each checker moved and each action on the cube (a turn that
+-- cannot move is one state): the states 0 to #states, each with the move so far in its turn, the points it
+-- touched and a label for the counter between the buttons, the number of turns done (1.5 when the second
+-- checker of a turn of two has moved, so that the counter goes 1, 1.5, 2); ends[ i ], the last state of
+-- turn i; and diceAt[ i ], the state where its dice appear (after the cube's actions before them).
 local function replay( start, turns, first )
 	local states = { [ 0 ] = { pos = start, turn = first, label = '0' } }
-	local ends = { [ 0 ] = 0 }
+	local ends, diceAt = { [ 0 ] = 0 }, {}
 	local st, side = start, first
+	local played, over = 0, false -- the turns with dice so far; a dropped double
 	for i, t in ipairs( turns ) do
-		local dice = { t.dice[ 1 ], t.dice[ 2 ] }
-		if dice[ 1 ] == dice[ 2 ] then dice = { dice[ 1 ], dice[ 1 ], dice[ 1 ], dice[ 1 ] } end
-		local head = ( math.floor( ( i - 1 + ( first == 'b' and 1 or 0 ) ) / 2 ) + 1 ) .. ( side == 'w' and '.' or '…' ) ..
-			' ' .. t.dice[ 1 ] .. t.dice[ 2 ] .. ':'
-		local words, n = {}, #t.steps
-		for k, s in ipairs( t.steps ) do
-			local nxt, rest, hit = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
-			if not nxt then fail( string.format( 'turn %d (%s): %s', i, esc( t.text:sub( 1, 40 ) ), rest ) ) end
-			st, dice = nxt, rest
-			local touched = {}
-			for _, p in ipairs( { s[ 1 ], s[ 2 ] } ) do
-				if p >= 1 and p <= 24 then touched[ #touched + 1 ] = absolute( side, p ) end
-			end
-			words[ #words + 1 ] = ( s[ 1 ] == 25 and 'bar' or s[ 1 ] ) .. '/' .. ( s[ 2 ] == 0 and 'off' or s[ 2 ] ) .. ( hit and '*' or '' )
-			states[ #states + 1 ] = { pos = st, turn = k == n and other( side ) or side, dice = t.dice, by = side, touched = touched,
-				text = head .. ' ' .. table.concat( words, ' ' ),
-				label = k == n and tostring( i ) or num( math.floor( ( i - 1 + k / n ) * 100 + 0.5 ) / 100 ) }
+		if over then fail( string.format( 'turn %d: the game is over, a double was dropped', i ) ) end
+		local head = ( math.floor( ( played + ( first == 'b' and 1 or 0 ) ) / 2 ) + 1 ) .. ( side == 'w' and '.' or '…' )
+		local words = {}
+		local n = #t.events + #t.steps + ( t.dice and #t.steps == 0 and 1 or 0 )
+		local k = 0
+		local function push( fields )
+			k = k + 1
+			fields.pos, fields.by, fields.touched = st, side, fields.touched or {}
+			fields.label = k == n and tostring( i ) or num( math.floor( ( i - 1 + k / n ) * 100 + 0.5 ) / 100 )
+			fields.text = fields.text or ( head .. ' ' .. table.concat( words, ' ' ) )
+			states[ #states + 1 ] = fields
 		end
-		if n == 0 then
-			states[ #states + 1 ] = { pos = st, turn = other( side ), dice = t.dice, by = side, touched = {},
-				text = head .. ' ' .. MSG.dance, label = tostring( i ) }
+		for _, e in ipairs( t.events ) do
+			local cube = st.cube
+			local nxt = copy( st )
+			if e == 'double' then
+				if cube.offer then fail( string.format( 'turn %d: a double is already offered', i ) ) end
+				if cube.owner and cube.owner ~= side then fail( string.format( 'turn %d: %s cannot double, the cube is on the other side', i, sideName( side ) ) ) end
+				if cube.value >= 64 then fail( string.format( 'turn %d: the cube is at 64', i ) ) end
+				nxt.cube = { value = cube.value, owner = cube.owner, offer = cube.value * 2 }
+				words[ #words + 1 ] = 'double ' .. cube.value * 2
+			elseif e == 'take' then
+				if not cube.offer then fail( string.format( 'turn %d: take, but no double was offered', i ) ) end
+				nxt.cube = { value = cube.offer, owner = other( side ) } -- the cube goes to the one who took it
+				words[ #words + 1 ] = 'take'
+			else
+				if not cube.offer then fail( string.format( 'turn %d: drop, but no double was offered', i ) ) end
+				nxt.cube = { value = cube.value, owner = cube.owner }
+				words[ #words + 1 ] = 'drop · ' .. sideName( side ) .. ' wins ' .. cube.value .. ( cube.value == 1 and ' point' or ' points' )
+				over = true
+			end
+			st = nxt
+			push( { turn = side } )
+		end
+		if over and t.dice then fail( string.format( 'turn %d: the game is over, a double was dropped', i ) ) end
+		if t.dice then
+			diceAt[ i ] = #states + 1
+			words[ #words + 1 ] = t.dice[ 1 ] .. t.dice[ 2 ] .. ':'
+			if st.cube.offer then fail( string.format( 'turn %d: rolling with a double still offered', i ) ) end
+			local dice = { t.dice[ 1 ], t.dice[ 2 ] }
+			if dice[ 1 ] == dice[ 2 ] then dice = { dice[ 1 ], dice[ 1 ], dice[ 1 ], dice[ 1 ] } end
+			local m = #t.steps
+			for j, s in ipairs( t.steps ) do
+				local nxt, rest, hit = step( st, side, s[ 1 ], s[ 2 ], dice, s[ 3 ] )
+				if not nxt then fail( string.format( 'turn %d (%s): %s', i, esc( t.text:sub( 1, 40 ) ), rest ) ) end
+				st, dice = nxt, rest
+				local touched = {}
+				for _, p in ipairs( { s[ 1 ], s[ 2 ] } ) do
+					if p >= 1 and p <= 24 then touched[ #touched + 1 ] = absolute( side, p ) end
+				end
+				words[ #words + 1 ] = ( s[ 1 ] == 25 and 'bar' or s[ 1 ] ) .. '/' .. ( s[ 2 ] == 0 and 'off' or s[ 2 ] ) .. ( hit and '*' or '' )
+				push( { turn = j == m and other( side ) or side, dice = t.dice, touched = touched } )
+			end
+			if m == 0 then
+				push( { turn = other( side ), dice = t.dice, text = head .. ' ' .. table.concat( words, ' ' ) .. ' ' .. MSG.dance } )
+			end
+			side = other( side )
+			played = played + 1
 		end
 		ends[ i ] = #states
-		side = other( side )
 	end
-	return states, #states, ends
+	return states, #states, ends, diceAt
 end
 
 local function describe( st )
@@ -268,6 +338,9 @@ local function describe( st )
 		if st.off[ side ] > 0 then list[ #list + 1 ] = 'off×' .. st.off[ side ] end
 		out[ #out + 1 ] = ( side == 'w' and MSG.white or MSG.black ) .. ': ' .. table.concat( list, ', ' ) .. '.'
 	end
+	local cube = st.cube
+	out[ #out + 1 ] = 'Cube: ' .. cube.value .. ( cube.owner and ( ', ' .. ( cube.owner == 'w' and MSG.white or MSG.black ) .. ' owns it' ) or ', in the middle' ) ..
+		( cube.offer and ( '; a double to ' .. cube.offer .. ' is offered' ) or '' ) .. '.'
 	return table.concat( out, ' ' )
 end
 
@@ -279,13 +352,22 @@ local function build( args )
 	if not record and not trim( args.position ) then fail( 'no record: give moves=, page= or position=' ) end
 	local start, err = parsePosition( trim( args.position ) or START )
 	if not start then fail( err ) end
+	local cubeArg = trim( args.cube )
+	if cubeArg then
+		local v, who = cubeArg:lower():match( '^(%d+)%s*(%a*)$' )
+		v = tonumber( v )
+		local okValue = v and ( { [ 1 ] = true, [ 2 ] = true, [ 4 ] = true, [ 8 ] = true, [ 16 ] = true, [ 32 ] = true, [ 64 ] = true } )[ v ]
+		local owner = who:match( '^w' ) and 'w' or ( who:match( '^b' ) and 'b' ) or nil
+		if not okValue or ( who ~= '' and not owner ) then fail( 'cube=' .. esc( cubeArg ):sub( 1, 20 ) .. ': 1, 2, 4 ... 64, then white or black if the cube is on a side' ) end
+		start.cube = { value = v, owner = owner }
+	end
 	local first = ( trim( args.turn ) or 'white' ):lower():match( '^b' ) and 'b' or 'w'
 	local turns = {}
 	if record then
 		turns, err = parseTurns( record )
 		if not turns then fail( err ) end
 	end
-	local states, last, ends = replay( start, turns, first )
+	local states, last, ends, diceAt = replay( start, turns, first )
 	local interactive = C.flag( args.controls, last > 0 ) and last > 0
 	local s0 = ends[ C.findState( args.move, #turns, interactive and '0' or 'end' ) ] -- move= counts turns
 	local flip = C.flag( args.flip, false )
@@ -325,6 +407,7 @@ local function build( args )
 	cellOf.ob, cellOf.ow = { 13, 0 }, { 13, ROWS - 1 }
 	squares[ #squares + 1 ] = 'ob'
 	squares[ #squares + 1 ] = 'ow'
+	squares[ #squares + 1 ] = 'cube'
 
 	local boards = {}
 	local function stack( b, keyOf, side, n )
@@ -342,10 +425,26 @@ local function build( args )
 			stack( b, function( l ) return 'r' .. side .. l end, side, st.bar[ side ] )
 			if st.off[ side ] > 0 then b[ 'o' .. side ] = side .. st.off[ side ] end
 		end
+		local cube = st.cube
+		b.cube = cube.value .. ',' .. ( cube.owner or '-' ) .. ',' .. ( cube.offer or '' )
 		boards[ s ] = b
 	end
 
+	-- the doubling cube: on the bar, with 64 on its face, while nobody owns it; on its owner's side of the tray
+	-- once taken; showing the value offered (with a ring) from the double to the take
+	local function drawCube( v, classes, id )
+		local value, owner, offer = v:match( '^(%d+),([w%-b]),(%d*)$' )
+		value = tonumber( value )
+		local x, y, face = 6, 5.5, value == 1 and 64 or value
+		if offer ~= '' then face = tonumber( offer )
+		elseif owner == 'w' then x, y = 13, ROWS - 2
+		elseif owner == 'b' then x, y = 13, 1 end
+		return '<span class="gv-q' .. ( offer ~= '' and ' gv-qo' or '' ) .. attr( classes, id ) .. ' style="' .. style( x, y ) ..
+			'"><i>' .. face .. '</i></span>'
+	end
+
 	local function drawChecker( key, v, classes, id )
+		if key == 'cube' then return drawCube( v, classes, id ) end
 		local side, n = v:match( '^(%a)(%d*)$' )
 		local x, y = cellOf[ key ][ 1 ], cellOf[ key ][ 2 ]
 		return '<span class="gv-c ' .. ( side == 'w' and 'gv-w' or 'gv-b' ) .. ( key:sub( 1, 1 ) == 'o' and ' gv-o' or '' ) ..
@@ -372,14 +471,16 @@ local function build( args )
 	end
 	-- the dice that were rolled stay on the board during the whole turn, in the half of the one who rolled them
 	for i = 1, #turns do
-		local first, st = ends[ i - 1 ] + 1, states[ ends[ i - 1 ] + 1 ]
-		local dx = st.by == 'w' and 8.5 or 2.5
-		for k = 1, 2 do
-			local X, Y = xy( dx + ( k - 1 ) * 1.5, 5.5 )
-			items[ #items + 1 ] = { born = first, died = ends[ i ] + 1 <= last and ends[ i ] + 1 or nil, draw = function( classes, id )
-				return '<span class="gv-d ' .. ( st.by == 'w' and 'gv-w' or 'gv-b' ) .. attr( classes, id ) ..
-					' style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"><i>' .. st.dice[ k ] .. '</i></span>'
-			end }
+		if turns[ i ].dice then
+			local st = states[ diceAt[ i ] ]
+			local dx = st.by == 'w' and 8.5 or 2.5
+			for k = 1, 2 do
+				local X, Y = xy( dx + ( k - 1 ) * 1.5, 5.5 )
+				items[ #items + 1 ] = { born = diceAt[ i ], died = ends[ i ] + 1 <= last and ends[ i ] + 1 or nil, draw = function( classes, id )
+					return '<span class="gv-d ' .. ( st.by == 'w' and 'gv-w' or 'gv-b' ) .. attr( classes, id ) ..
+						' style="left:' .. num( X ) .. 'em;top:' .. num( Y ) .. 'em"><i>' .. st.dice[ k ] .. '</i></span>'
+				end }
+			end
 		end
 	end
 	for _, it in ipairs( C.itemsFromBoards( boards, last, squares, drawChecker ) ) do items[ #items + 1 ] = it end

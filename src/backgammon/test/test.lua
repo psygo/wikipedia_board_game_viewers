@@ -106,8 +106,8 @@ do
 	local turns = assert( p._parseTurns( GAME ) )
 	eq( 'the game has 7 turns', #turns, 7 )
 	local states, last, ends = p._replay( START, turns, 'w' )
-	eq( 'replay: a state for each checker moved', last, 14 )
-	eq( 'replay: turn 7 ends at the last state', ends[ 7 ], 14 )
+	eq( 'replay: a state for each checker moved and each cube action', last, 16 )
+	eq( 'replay: turn 7 ends at the last state', ends[ 7 ], 16 )
 	eq( 'replay: the first checker', states[ 1 ].text, '1. 31: 8/5' )
 	eq( 'replay: the second checker', states[ 2 ].text, '1. 31: 8/5 6/5' )
 	eq( 'replay: a Black turn', states[ 4 ].text, '1… 41: 24/23 13/9' )
@@ -119,6 +119,13 @@ do
 	eq( 'the hit sent a checker to the bar', states[ 9 ].pos.bar.b, 1 )
 	eq( 'Black entered', states[ 11 ].pos.bar.b, 0 )
 	eq( 'sides alternate', states[ 13 ].by, 'w' )
+	eq( 'the double', states[ 13 ].text, '4. double 2' )
+	eq( 'the double is offered', states[ 13 ].pos.cube.offer, 2 )
+	eq( 'the take', states[ 14 ].text, '4. double 2 take' )
+	eq( 'Black owns the cube after taking', states[ 14 ].pos.cube.owner, 'b' )
+	eq( 'the cube value', states[ 14 ].pos.cube.value, 2 )
+	eq( 'the roll after the take', states[ 15 ].text, '4. double 2 take 51: 14/9' )
+	eq( 'the whole turn', states[ 16 ].text, '4. double 2 take 51: 14/9 6/5' )
 	eq( 'the turn to roll mid-turn is the same side', states[ 1 ].turn, 'w' )
 	eq( 'and after the turn the other', states[ 2 ].turn, 'b' )
 	for s = 0, last do
@@ -136,9 +143,10 @@ do
 	check( 'balanced HTML', ok, why )
 	has( 'first caption', html, 'White to roll' )
 	has( 'the pips', html, 'White 167 · Black 167 pips' )
-	eq( 'every state has a caption', countOf( html, 'class="bv-nav' ), 15 )
+	eq( 'every state has a caption', countOf( html, 'class="bv-nav' ), 17 )
 	has( 'the counter goes 1, 1.5, 2', html, '<b>1.5</b>' )
 	eq( 'the points', countOf( html, 'class="gv-t ' ), 24 )
+	has( 'the cube is on the bar with 64', html, '<i>64</i>' )
 
 	local function expected( st )
 		local n = { w = 0, b = 0 }
@@ -167,7 +175,7 @@ do
 	local function matches( sim, s )
 		local n, dice = shown( sim )
 		local e = expected( states[ s ].pos )
-		local want = s == 0 and '' or ( states[ s ].dice[ 1 ] .. ',' .. states[ s ].dice[ 2 ] )
+		local want = ( s == 0 or not states[ s ].dice ) and '' or ( states[ s ].dice[ 1 ] .. ',' .. states[ s ].dice[ 2 ] )
 		return n.w == e.w and n.b == e.b and dice == want, string.format( 'state %d: %d/%d checkers, dice "%s"', s, n.w, n.b, dice )
 	end
 	local sim = h.sim( html )
@@ -213,11 +221,42 @@ do
 	-- a dance
 	has( 'a dance is shown', build( { position = 'W bar:1 / B 6:2 5:2 4:2 3:2 2:2 1:2', moves = '64: -' } ), '1. 64: –' )
 
+	-- the doubling cube
+	local function cubeOf( moves, extra )
+		local args = { moves = moves }
+		for k, v in pairs( extra or {} ) do args[ k ] = v end
+		local states, last = p._replay( START, assert( p._parseTurns( moves ) ), 'w' )
+		return states[ last ].pos.cube, states, last
+	end
+	local c1 = cubeOf( '31: 8/5 6/5' )
+	eq( 'the cube starts at 1 in the middle', c1.value, 1 )
+	check( 'and nobody owns it', c1.owner == nil )
+	local c2 = cubeOf( 'double take 31: 8/5 6/5' )
+	eq( 'a taken double: 2', c2.value, 2 )
+	eq( 'to the one who took it', c2.owner, 'b' )
+	local c3 = cubeOf( 'double take 31: 8/5 6/5 double take 41: 24/23 13/9' )
+	eq( 'a redouble: 4', c3.value, 4 )
+	eq( 'back to White', c3.owner, 'w' )
+	local _, drops, dl = cubeOf( 'double drop' )
+	has( 'a drop: the points', drops[ dl ].text, 'White wins 1 point' )
+	local _, drops2, dl2 = cubeOf( 'double take 31: 8/5 6/5 double take 41: 24/23 13/9 double drop' )
+	has( 'a drop of a 4: the points', drops2[ dl2 ].text, 'White wins 4 points' )
+	has( 'the cube on the board: in the middle', build( { moves = '31: 8/5 6/5' } ), 'class="gv-q" style="left:6em;top:5.5em"><i>64</i>' )
+	has( 'the cube on the board: Black\'s side', build( { moves = 'double take 31: 8/5 6/5' } ), 'style="left:13em;top:1em"><i>2</i>' )
+	has( 'the cube on the board: ringed while offered', build( { moves = 'double drop' } ), 'gv-q gv-qo' )
+	has( 'the cube from the start', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white' } ), 'style="left:13em;top:10em"><i>4</i>' )
+	has( 'flipped, the cube is turned too', build( { position = 'W 6:1 / B 1:1', controls = 'no', cube = '4 white', flip = 'yes' } ), 'style="left:0em;top:1em"><i>4</i>' )
 	local function fails( name, args, needle )
 		local html, err = p._build( args )
 		check( name, html == nil and err and err:find( needle, 1, true ), tostring( err ) )
 	end
 	fails( 'no record', {}, 'no record' )
+	fails( 'a take without a double', { moves = 'take 31: 8/5' }, 'no double was offered' )
+	fails( 'a double that is not offered to roll', { moves = 'double 31: 8/5' }, 'double still offered' )
+	fails( 'a double of the one who does not own the cube', { moves = 'double take double take 31: 8/5' }, 'the cube is on the other side' )
+	fails( 'a turn after a drop', { moves = 'double drop 31: 8/5' }, 'the game is over' )
+	fails( 'a bad cube', { moves = GAME, cube = '3' }, 'cube=3' )
+	fails( 'a cube on nobody', { moves = GAME, cube = '2 red' }, 'cube=2 red' )
 	fails( 'an illegal step', { moves = '31: 8/4' }, 'turn 1' )
 	fails( 'a bad position', { position = 'nonsense' }, 'position' )
 	fails( 'a bad width', { moves = GAME, width = 'wide' }, 'width=wide' )

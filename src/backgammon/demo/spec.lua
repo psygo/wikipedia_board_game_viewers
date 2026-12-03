@@ -20,7 +20,7 @@ return {
 	boards = {
 		opening = { 'moves', 'title', 'align', {
 			moves = turns( 'opening_game' ),
-			title = 'An opening, with a hit',
+			title = 'An opening, with a hit and a double',
 			align = 'right',
 		} },
 		position = { 'position', 'controls', 'coords', 'width', 'title', 'white', 'black', 'caption', {

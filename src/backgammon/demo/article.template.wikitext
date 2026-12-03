@@ -4,7 +4,7 @@ This page tries out '''[[Module:BackgammonViewer]]''', a [[backgammon]] board dr
 
 The board on the right is an example opening made for this page. A turn is the two dice and the moves of the player who rolled them, <code>31: 8/5 6/5</code>; a move is <code>from/to</code> with the points counted from the mover's side, <code>bar/22</code> enters from the bar, <code>3/off</code> bears off, <code>*</code> marks a hit. Step through the game with the buttons: '''‹''' and '''›''' go back and forward one checker (the counter goes 1, 1.5, 2), '''«''' and '''»''' ten checkers, '''⏮''' and '''⏭''' to the first and the last position. With the optional gadget, the arrow keys step as well once a button has been clicked.
 
-Each step is checked as it is read, so a record that shows is a game that could be played (that the dice must be played in full, and the doubling cube, aside).
+Each step is checked as it is read, so a record that shows is a game that could be played (that the dice must be played in full aside). The doubling cube is written <code>double</code>, <code>take</code> and <code>drop</code> before the dice of the one who rolls next, and drawn on the bar, or on its owner's side once taken.
 
 == A position ==
 A position given as <code>position</code>, without buttons, with the numbers of the points.

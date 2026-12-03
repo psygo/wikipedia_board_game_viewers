@@ -51,6 +51,8 @@ local KING2 = '玉' -- the king of White, as in a game: the other character
 local RANKS = { '一', '二', '三', '四', '五', '六', '七', '八', '九' }
 local NAMES = { K = 'king', R = 'rook', B = 'bishop', G = 'gold', S = 'silver', N = 'knight', L = 'lance', P = 'pawn' }
 local ORDER = { 'R', 'B', 'G', 'S', 'N', 'L', 'P' }
+-- the size class of a piece, as in a real set: the king's tile is the biggest, the pawn's the smallest
+local SIZE = { K = 1, R = 2, B = 2, G = 3, S = 4, N = 5, L = 6, P = 7 }
 local PROMOTES = { R = true, B = true, S = true, N = true, L = true, P = true }
 local MSG = {
 	name = 'ShogiViewer',
@@ -298,7 +300,7 @@ local function build( args )
 	local function attr( classes, id ) return classes .. '"' .. ( id and ( ' id="' .. id .. '"' ) or '' ) end
 	local function drawPiece( i, pc, classes, id )
 		local rotated = ( owner( pc ) == 'w' ) ~= flip
-		return '<span class="sv-p' .. ( rotated and ' sv-g' or '' ) .. ( promoted( pc ) and ' sv-n' or '' ) .. attr( classes, id ) ..
+		return '<span class="sv-p sv-z' .. SIZE[ kind( pc ) ] .. ( rotated and ' sv-g' or '' ) .. ( promoted( pc ) and ' sv-n' or '' ) .. attr( classes, id ) ..
 			' style="' .. xy( i ) .. '"><i>' .. KANJI[ ( promoted( pc ) and '+' or '' ) .. kind( pc ) ] .. '</i></span>'
 	end
 	local function drawPieceK( i, pc, classes, id )

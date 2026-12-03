@@ -195,7 +195,7 @@ do
 	has( 'rank kanji', fixed, '<span class="sv-c sv-cr" style="top:2em"><i>三</i></span>' )
 	has( 'the coordinates class', fixed, 'sv-board sv-xy' )
 	local flipped = build( { sfen = '4k4/9/9/9/9/9/9/9/4K4 b - 1', controls = 'no', flip = 'yes' } )
-	has( 'flipped: Black\'s king is at the top and upright', flipped, 'class="sv-p sv-g" style="left:4em;top:0em"><i>王' )
+	has( 'flipped: Black\'s king is at the top and upright', flipped, 'class="sv-p sv-z1 sv-g" style="left:4em;top:0em"><i>王' )
 	has( 'default width: 3.1em a square', build( { usi = GAME } ), 'style="width:27.9em;' )
 	has( 'moves with sfen', build( { sfen = '4k4/9/9/9/9/9/9/9/4K4 b - 1', moves = '5i5h' } ), '1. ☗ 5i5h' )
 	has( 'players from the call', build( { usi = GAME, black = 'Ann', white = 'Bo' } ), '<b>Ann</b>' )
