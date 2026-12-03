@@ -31,7 +31,7 @@ local res, raw = wiki.post( API, {
 	'prop=text|limitreportdata', 'text@' .. DIR .. '/page.wikitext',
 	'templatesandboxtitle=Module:GobanViewer', 'templatesandboxcontentmodel=Scribunto',
 	'templatesandboxtext@' .. DIR .. '/module.lua',
-}, { out = DIR .. '/answer.json', agent = 'wikipedia_goban-preview/1.0' } )
+}, { out = DIR .. '/answer.json', agent = 'wikipedia_board_game_viewers-preview/1.0' } )
 if not res or not res.parse then
 	print( 'no page in the answer: ' .. tostring( raw ):sub( 1, 400 ) )
 	os.exit( 2 )

@@ -2,7 +2,7 @@
 
 Every file of the project, by game. The design notes are in [Docs.md](../Docs.md) (how the viewers work and why),
 the overview, the wiki pages and the commands are in [README.md](../README.md), and the working rules of the
-repository are in [CLAUDE.md](../CLAUDE.md). The demos are at [psygo.github.io/wikipedia_goban](https://psygo.github.io/wikipedia_goban/).
+repository are in [CLAUDE.md](../CLAUDE.md). The demos are at [psygo.github.io/wikipedia_board_game_viewers](https://psygo.github.io/wikipedia_board_game_viewers/).
 
 Files described as generated are written by `luajit tools/build.lua` from the others: change their sources and
 rebuild, never edit them. `luajit tools/check_docs.lua` checks that every file of `src/`, `tools/` and `.github/`
@@ -15,13 +15,13 @@ is listed on this page.
     <tr><th>Game</th><th>Record</th><th>Module</th><th>Demo</th><th>Files</th></tr>
   </thead>
   <tbody>
-    <tr><td>Go</td><td>SGF</td><td><code>Module:GobanViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/go/article.html">demo</a></td><td><a href="#go">src/go/</a></td></tr>
-    <tr><td>Chess</td><td>PGN and FEN</td><td><code>Module:ChessViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/chess/article.html">demo</a></td><td><a href="#chess">src/chess/</a></td></tr>
-    <tr><td>Shogi</td><td>USI and SFEN</td><td><code>Module:ShogiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/shogi/article.html">demo</a></td><td><a href="#shogi">src/shogi/</a></td></tr>
-    <tr><td>Xiangqi</td><td>ICCS moves and FEN</td><td><code>Module:XiangqiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/xiangqi/article.html">demo</a></td><td><a href="#xiangqi">src/xiangqi/</a></td></tr>
-    <tr><td>Janggi</td><td>ICCS moves and FEN</td><td><code>Module:JanggiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/janggi/article.html">demo</a></td><td><a href="#janggi">src/janggi/</a></td></tr>
-    <tr><td>Checkers</td><td>PDN and FEN</td><td><code>Module:CheckersViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/checkers/article.html">demo</a></td><td><a href="#checkers">src/checkers/</a></td></tr>
-    <tr><td>Backgammon</td><td>turns with dice, and positions</td><td><code>Module:BackgammonViewer</code></td><td><a href="https://psygo.github.io/wikipedia_goban/backgammon/article.html">demo</a></td><td><a href="#backgammon">src/backgammon/</a></td></tr>
+    <tr><td>Go</td><td>SGF</td><td><code>Module:GobanViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/go/article.html">demo</a></td><td><a href="#go">src/go/</a></td></tr>
+    <tr><td>Chess</td><td>PGN and FEN</td><td><code>Module:ChessViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/chess/article.html">demo</a></td><td><a href="#chess">src/chess/</a></td></tr>
+    <tr><td>Shogi</td><td>USI and SFEN</td><td><code>Module:ShogiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/shogi/article.html">demo</a></td><td><a href="#shogi">src/shogi/</a></td></tr>
+    <tr><td>Xiangqi</td><td>ICCS moves and FEN</td><td><code>Module:XiangqiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/xiangqi/article.html">demo</a></td><td><a href="#xiangqi">src/xiangqi/</a></td></tr>
+    <tr><td>Janggi</td><td>ICCS moves and FEN</td><td><code>Module:JanggiViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/janggi/article.html">demo</a></td><td><a href="#janggi">src/janggi/</a></td></tr>
+    <tr><td>Checkers</td><td>PDN and FEN</td><td><code>Module:CheckersViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/checkers/article.html">demo</a></td><td><a href="#checkers">src/checkers/</a></td></tr>
+    <tr><td>Backgammon</td><td>turns with dice, and positions</td><td><code>Module:BackgammonViewer</code></td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/backgammon/article.html">demo</a></td><td><a href="#backgammon">src/backgammon/</a></td></tr>
   </tbody>
 </table>
 

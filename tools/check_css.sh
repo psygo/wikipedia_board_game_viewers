@@ -6,7 +6,7 @@
 # Run from the project root:  sh tools/check_css.sh [file]
 set -eu
 css="${1:-src/go/css/goban.css}"
-out=$(curl -sS -m 60 -A "wikipedia_goban-css-check/1.0" "https://en.wikipedia.org/w/api.php" \
+out=$(curl -sS -m 60 -A "wikipedia_board_game_viewers-css-check/1.0" "https://en.wikipedia.org/w/api.php" \
 	--data-urlencode "action=parse" --data-urlencode "format=json" --data-urlencode "formatversion=2" \
 	--data-urlencode "title=Sandbox" --data-urlencode "contentmodel=wikitext" --data-urlencode "prop=text" \
 	--data-urlencode 'text=<templatestyles src="Module:GobanViewerCheck/styles.css" />' \

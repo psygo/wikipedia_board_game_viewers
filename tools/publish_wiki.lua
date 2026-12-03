@@ -27,7 +27,7 @@ local read, write = wiki.read, wiki.write
 local API = 'https://en.wikipedia.org/w/api.php'
 local WIKI = 'https://en.wikipedia.org'
 local DIR = 'sandbox/publish' -- ignored by git
-local AGENT = 'wikipedia_goban-publish/1.0'
+local AGENT = 'wikipedia_board_game_viewers-publish/1.0'
 local SERVICE = 'wikipedia_goban' -- the Keychain item
 
 -- in the order of saving; %s is the user name
@@ -227,7 +227,7 @@ if theirs > 0 and not opts.force then
 	print( 'not saved: someone else made the last edit of a page above; check it (the diff), then --force' )
 	os.exit( 1 )
 end
-local summary = 'Update from github.com/psygo/wikipedia_goban, commit ' .. rtrim( shell( 'git rev-parse --short HEAD' ) )
+local summary = 'Update from github.com/psygo/wikipedia_board_game_viewers, commit ' .. rtrim( shell( 'git rev-parse --short HEAD' ) )
 
 local jar = DIR .. '/cookies.txt'
 local answer = DIR .. '/answer.json'

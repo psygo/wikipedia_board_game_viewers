@@ -1,4 +1,4 @@
-Board game viewers for Wikipedia: Lua modules (Scribunto) and TemplateStyles that draw a game record as a board that steps through the game, or as a fixed diagram. No image, no SVG and no JavaScript of their own: the buttons are MediaWiki's collapsible elements. Source and design notes: [https://github.com/psygo/wikipedia_goban github.com/psygo/wikipedia_goban].
+Board game viewers for Wikipedia: Lua modules (Scribunto) and TemplateStyles that draw a game record as a board that steps through the game, or as a fixed diagram. No image, no SVG and no JavaScript of their own: the buttons are MediaWiki's collapsible elements. Source and design notes: [https://github.com/psygo/wikipedia_board_game_viewers github.com/psygo/wikipedia_board_game_viewers].
 
 == The viewers ==
 {| class="wikitable"

@@ -1,6 +1,6 @@
 # Board Game Viewers for Wikipedia
 
-> See it live on [psygo.github.io/wikipedia_goban](https://psygo.github.io/wikipedia_goban/)
+> See it live on [psygo.github.io/wikipedia_board_game_viewers](https://psygo.github.io/wikipedia_board_game_viewers/)
 
 Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles sheets: the game record goes in, a board that steps through the game, or a fixed diagram, comes out. Seven games, one folder each in `src/`: Go, chess, shogi, xiangqi, janggi, checkers and backgammon. No image, no SVG and no JavaScript of its own: the buttons use MediaWiki's own collapsible elements, and optional gadgets add the arrow keys and, for every game but Go, a slide of the pieces when they move. The look copies the viewer of [neofanaro.io](https://neofanaro.io): the kaya wood, the thin edge, the buttons ⏮ « ‹ › » ⏭, every line and piece on whole pixels. See [Docs.md](Docs.md) for how it works, and [docs/index.md](docs/index.md) for every file.
 
@@ -9,13 +9,13 @@ Board game viewers for Wikipedia, as Lua modules (Scribunto) and TemplateStyles 
     <tr><th>Game</th><th>Record</th><th>Demo</th><th>On Wikipedia</th></tr>
   </thead>
   <tbody>
-    <tr><td>Go</td><td>SGF</td><td><a href="https://psygo.github.io/wikipedia_goban/go/article.html">go</a></td><td>yes (<code>Module:GobanViewer</code>)</td></tr>
-    <tr><td>Chess</td><td>PGN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/chess/article.html">chess</a></td><td>yes</td></tr>
-    <tr><td>Shogi</td><td>USI, SFEN</td><td><a href="https://psygo.github.io/wikipedia_goban/shogi/article.html">shogi</a></td><td>yes</td></tr>
-    <tr><td>Xiangqi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/xiangqi/article.html">xiangqi</a></td><td>yes</td></tr>
-    <tr><td>Janggi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/janggi/article.html">janggi</a></td><td>yes (<code>Module:JanggiViewer</code>)</td></tr>
-    <tr><td>Checkers</td><td>PDN, FEN</td><td><a href="https://psygo.github.io/wikipedia_goban/checkers/article.html">checkers</a></td><td>yes</td></tr>
-    <tr><td>Backgammon</td><td>turns with dice, positions</td><td><a href="https://psygo.github.io/wikipedia_goban/backgammon/article.html">backgammon</a></td><td>yes (<code>Module:BackgammonViewer</code>)</td></tr>
+    <tr><td>Go</td><td>SGF</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/go/article.html">go</a></td><td>yes (<code>Module:GobanViewer</code>)</td></tr>
+    <tr><td>Chess</td><td>PGN, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/chess/article.html">chess</a></td><td>yes</td></tr>
+    <tr><td>Shogi</td><td>USI, SFEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/shogi/article.html">shogi</a></td><td>yes</td></tr>
+    <tr><td>Xiangqi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/xiangqi/article.html">xiangqi</a></td><td>yes</td></tr>
+    <tr><td>Janggi</td><td>ICCS moves, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/janggi/article.html">janggi</a></td><td>yes (<code>Module:JanggiViewer</code>)</td></tr>
+    <tr><td>Checkers</td><td>PDN, FEN</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/checkers/article.html">checkers</a></td><td>yes</td></tr>
+    <tr><td>Backgammon</td><td>turns with dice, positions</td><td><a href="https://psygo.github.io/wikipedia_board_game_viewers/backgammon/article.html">backgammon</a></td><td>yes (<code>Module:BackgammonViewer</code>)</td></tr>
   </tbody>
 </table>
 
