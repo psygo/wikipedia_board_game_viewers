@@ -48,6 +48,10 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>numbers</code> || With buttons: whether the move numbers start shown (the # button switches them). Without: a numbered figure, the position before move <code>from</code> and every move up to <code>move</code> with its number; a move on a point already used is listed under the board ("12 at 7"). || no
 |-
+| <code>autoplay</code> || A number of times, 1 to 9 (with the buttons): the game plays by itself from the first move to the last, so many times, then stops, and a button plays it again. It needs the optional script [[User:Fanaro009/GobanViewer.js]]; without it, or for a reader who prefers reduced motion, nothing plays by itself (a click on any button of the viewer also stops it). || no
+|-
+| <code>delay</code> || With <code>autoplay</code>: the milliseconds between two moves, 200 to 5000. || 700
+|-
 | <code>from</code> || First numbered move of a figure. || 1
 |-
 | <code>coords</code> || <code>yes</code> or <code>no</code>: coordinates (A–T, 1–19) on the left and bottom. || no

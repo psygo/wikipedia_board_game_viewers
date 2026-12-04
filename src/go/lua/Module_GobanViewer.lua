@@ -40,6 +40,10 @@
 --   comments  yes/no: the record's comments (C) under the board, default yes.
 --   play      play=no leaves out what the optional script goban-keys.js needs to let the reader play on from the board
 --             (the size of the board and who plays next).
+--   autoplay  a number of times, 1 to 9: with the optional script goban-keys.js the game plays by itself from the first
+--             move to the last, so many times, and stops with a button to play it again (nothing plays for readers
+--             who prefer reduced motion, who get the button). Only with the buttons. Default: no.
+--   delay     milliseconds between the moves of autoplay, 200 to 5000, default 700.
 --   info      yes/no: the players line above the board, default yes.
 --   title, black, white, date, result   wikitext that replaces what the record says (GN or EV+RO,
 --             PB+BR, PW+WR, DT, RE): e.g. black=[[Honinbo Shusaku]].
@@ -833,13 +837,23 @@ local function build( args )
 	end
 
 	-- the board's classes: coordinates, and the cut sides
+	-- autoplay: a number of runs and the pause between moves, validated, for the script (data-autoplay, data-delay)
+	local autoplay = ''
+	local runs = trim( args.autoplay )
+	if runs and not NO[ runs:lower() ] then
+		runs = tonumber( runs )
+		if not runs or runs < 1 or runs > 9 or runs ~= math.floor( runs ) then fail( 'autoplay=' .. args.autoplay .. ': a number from 1 to 9, or no' ) end
+		local delay = tonumber( trim( args.delay ) or '700' )
+		if not delay or delay < 200 or delay > 5000 or delay ~= math.floor( delay ) then fail( 'delay=' .. tostring( args.delay ) .. ': milliseconds, 200 to 5000' ) end
+		if interactive then autoplay = ' data-autoplay="' .. runs .. '" data-delay="' .. delay .. '"' end
+	end
 	local boardClass = 'gbv-board' .. ( g.m > 0 and ' gbv-xy' or '' )
 	for _, side in ipairs( { 'l', 'r', 't', 'b' } ) do
 		if g.cut[ side ] then boardClass = boardClass .. ' gbv-cut' .. side end
 	end
 	local caption = trim( args.caption )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', ' style="width:', width, ';', g.size, '">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, ' style="width:', width, ';', g.size, '">',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',
 		numbersFlag or '',

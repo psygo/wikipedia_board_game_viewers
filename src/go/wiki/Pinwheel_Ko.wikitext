@@ -32,9 +32,11 @@ Both sides are committed to the pinwheel here, because if either deviates to kil
 |move=0
 |info=no
 |play=no
+|autoplay=2
+|delay=700
 |width=182px
 }}
-<div class="thumbcaption">Superko violating cycle: in the absence of any superko rules, the 36 moves lead back to the first position. Step through them with the buttons.</div></div></div>
+<div class="thumbcaption">Superko violating cycle: in the absence of any superko rules, the 36 moves lead back to the first position. It plays twice by itself, then stops; the buttons step through it.</div></div></div>
 
 {{clear}}
 

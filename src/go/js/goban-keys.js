@@ -73,7 +73,9 @@
 		if ( frame && e.detail > 0 ) { // a click of the mouse (or a tap), not one from a key
 			frame.classList.add( 'gbv-mouse' );
 		}
-		refocusLater( button );
+		if ( e.isTrusted ) { // not a click made by the autoplay (below), which must not move the focus or the page
+			refocusLater( button );
+		}
 	}, true );
 
 	document.addEventListener( 'keydown', function ( e ) {
@@ -418,4 +420,138 @@
 			resetAll();
 		}
 	}, true );
+}() );
+
+/*
+ * Autoplay, for a viewer written with autoplay=n (Module:GobanViewer writes data-autoplay="n" and data-delay="ms"
+ * on its .gbv): once the viewer is on the screen, the game plays by itself from the first move to the last, a
+ * pause at the end, then again from the first, n times in all. Then it stops and a button, Play again, starts it
+ * over. A click of the reader on any button of the viewer stops it at once (the reader has taken over, the
+ * button stays). Readers who prefer reduced motion get no autoplay, only the button. It steps with the viewer's
+ * own buttons (the first move, then next, as a click), so what is drawn is what the reader's clicks would draw.
+ * ES5.
+ */
+( function () {
+	if ( typeof document === 'undefined' ) {
+		return;
+	}
+	var PAUSE = 2000; // ms at the end of a run, before the next one
+	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+	var css = document.createElement( 'style' );
+	css.textContent =
+		'.gbv-replay{display:block;margin:.3em auto;padding:.25em .9em;font:inherit;font-size:.875rem;cursor:pointer}' +
+		'.gbv-replay[hidden]{display:none}';
+	document.head.appendChild( css );
+
+	function press( frame, kind ) {
+		var nav = frame.querySelector( '.gbv-nav:not(.mw-collapsed)' );
+		var b = nav && nav.querySelector( '.gbv-' + kind + ':not(.gbv-off)' );
+		if ( b ) {
+			b.click();
+		}
+		return !!b;
+	}
+
+	// back to the first position: by ⏮, or by ‹ where a long game has no ⏮
+	function rewind( frame ) {
+		var n = 0;
+		if ( !press( frame, 'first' ) ) {
+			while ( n++ < 5000 && press( frame, 'prev' ) ) { /* step back */ }
+		}
+	}
+
+	function setup( box ) {
+		var frame = box.querySelector( '.gbv-frame' ), runs = parseInt( box.getAttribute( 'data-autoplay' ), 10 ),
+			delay = parseInt( box.getAttribute( 'data-delay' ), 10 ) || 700, timer = 0, left = 0, again, started = false;
+		if ( !frame || !( runs > 0 ) || box.getAttribute( 'data-ap' ) ) {
+			return;
+		}
+		box.setAttribute( 'data-ap', '1' );
+		again = document.createElement( 'button' );
+		again.type = 'button';
+		again.className = 'gbv-replay';
+		again.textContent = '▶ Play again';
+		again.hidden = true;
+		frame.parentNode.insertBefore( again, frame.nextSibling );
+
+		function stop( showButton ) {
+			clearTimeout( timer );
+			timer = 0;
+			again.hidden = !showButton;
+		}
+		function step() {
+			timer = 0;
+			if ( press( frame, 'next' ) ) {
+				timer = setTimeout( step, delay );
+			} else if ( --left > 0 ) { // at the end: a pause, then the first move again
+				timer = setTimeout( function () {
+					rewind( frame );
+					timer = setTimeout( step, delay );
+				}, PAUSE );
+			} else {
+				stop( true );
+			}
+		}
+		function run() {
+			again.hidden = true;
+			left = runs;
+			rewind( frame );
+			clearTimeout( timer );
+			timer = setTimeout( step, delay );
+		}
+		again.addEventListener( 'click', run );
+		// the reader's own click on a button of the viewer (not ours: those are not trusted) ends the autoplay
+		frame.addEventListener( 'click', function ( e ) {
+			if ( e.isTrusted && timer && e.target.closest && e.target.closest( '.gbv-btn' ) ) {
+				stop( true );
+			}
+		}, true );
+
+		if ( reduce ) {
+			again.hidden = false;
+			return;
+		}
+		function begin() {
+			if ( !started ) {
+				started = true;
+				timer = setTimeout( function () {
+					left = runs;
+					step();
+				}, delay );
+			}
+		}
+		if ( window.IntersectionObserver ) {
+			var io = new IntersectionObserver( function ( entries ) {
+				for ( var i = 0; i < entries.length; i++ ) {
+					if ( entries[ i ].isIntersecting ) {
+						io.disconnect();
+						begin();
+					}
+				}
+			}, { threshold: 0.6 } );
+			io.observe( box );
+		} else {
+			begin();
+		}
+	}
+
+	function scan( root ) {
+		var list = ( root || document ).querySelectorAll( '.gbv[data-autoplay]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			setup( list[ i ] );
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			scan();
+		} );
+	} else {
+		scan();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			scan( $c && $c[ 0 ] );
+		} );
+	}
 }() );
