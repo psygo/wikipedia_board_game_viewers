@@ -48,7 +48,7 @@
    left, or at the right of a viewer floated right, or in the middle. The caption wraps at the board's width. */
 .gbv-boxed > .gbv-box {
 	box-sizing: border-box;
-	width: fit-content;
+	width: min-content; /* the board's (a caption is wrapped to it, not made the frame wider) */
 	max-width: 100%;
 	padding: 3px;
 	border: 1px solid var( --border-color-base, #a2a9b1 );
