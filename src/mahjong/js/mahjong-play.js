@@ -492,7 +492,8 @@
 			return box.__mjp;
 		}
 		var grid = box.querySelector( '.bv-grid' );
-		box.__mjp = grid && box.querySelector( '.bv-pos' ) ? { box: box, grid: grid, st: null, layer: null, msg: null, back: null, sel: null, last: null, payload: null } : null;
+		// only a mahjong viewer (the other games' viewers have a .bv-pos too: board-drag.js plays those)
+		box.__mjp = grid && /(?:^|\s)mj(?:\s|$)/.test( box.className ) && box.querySelector( '.bv-pos' ) ? { box: box, grid: grid, st: null, layer: null, msg: null, back: null, sel: null, last: null, payload: null } : null;
 		return box.__mjp;
 	}
 	// the step shown by the record
