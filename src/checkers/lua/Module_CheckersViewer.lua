@@ -28,6 +28,7 @@
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.pdn). Default no.
 --   history   yes/no: the moves as a column of nodes (a tree in one line) beside the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
+--   toolbar   yes/no: the second row of buttons, under those that step: the loop arrow back to the record (with the optional script that lets the reader play). Needs the buttons. Default yes.
 --   treesize  a number from 0.5 to 3: the scale of the tree of history. Default 1.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
@@ -361,6 +362,7 @@ local function build( args )
 		layers, below = C.fixed( items, s0 ), ''
 	end
 	return C.viewer( {
+		tools = C.tools( args, interactive ),
 		history = C.history( args, { gid = gid, last = last, start = s0, states = states, interactive = interactive, first = 'dark' } ),
 		download = C.download( args, text or trim( args.fen ), text and 'pdn' or 'fen' ),
 		game = 'dv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 8 * TILE ) .. 'em' ), align = C.align( args ), wood = 8 + 2 * PAD,

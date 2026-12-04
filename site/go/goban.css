@@ -618,13 +618,19 @@
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
 }
-/* the one # button, on a row of its own under the bar; darker while the numbers are shown */
-.gbv-numbtn {
+/* the second row, under the bar (toolbar=yes): the # button, darker while the numbers are shown, and, with the optional
+   script, the Pass button and the loop arrow back to the record */
+.gbv-tools {
 	order: 2;
-	align-self: center;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25rem;
+	width: 0;
+	min-width: 100%;
 	margin-top: 0.25rem;
 }
-.gbv-flag:not( .mw-collapsed ) ~ .gbv-numbtn {
+.gbv-flag:not( .mw-collapsed ) ~ .gbv-tools > .gbv-numbtn {
 	background: var( --background-color-interactive-subtle--active, #dadde3 );
 }
 .gbv-numbtn {
@@ -689,12 +695,12 @@
 
 /* Without JavaScript nothing can step: no buttons. */
 html.client-nojs .gbv-bar,
-html.client-nojs .gbv-numbtn {
+html.client-nojs .gbv-tools {
 	display: none;
 }
 @media print {
 	.gbv-bar,
-	.gbv-numbtn {
+	.gbv-tools {
 		display: none;
 	}
 	.gbv-comment {

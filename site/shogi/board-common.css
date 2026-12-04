@@ -239,6 +239,21 @@
 		height: 1.75rem;
 	}
 }
+/* the second row, under the bar (toolbar=yes): empty, until the optional play script puts the loop arrow back to the
+   record in it */
+.bv-tools {
+	order: 2;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25rem;
+	width: 0;
+	min-width: 100%;
+	margin-top: 0.25rem;
+}
+.bv-tools:empty {
+	display: none;
+}
 /* what the optional script board-drag.js reads: the positions and the palette of pieces (see C.playItems) */
 .bv-pos,
 .bv-pal {
@@ -280,11 +295,13 @@
 }
 
 /* Without JavaScript nothing can step: no buttons. */
-html.client-nojs .bv-bar {
+html.client-nojs .bv-bar,
+html.client-nojs .bv-tools {
 	display: none;
 }
 @media print {
-	.bv-bar {
+	.bv-bar,
+	.bv-tools {
 		display: none;
 	}
 	.bv-comment {

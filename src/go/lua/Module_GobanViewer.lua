@@ -35,6 +35,7 @@
 --   download  yes/no: the record as given is kept in the page (data-record) and, with the optional script goban-keys.js, a button saves it as a .sgf file. Default no.
 --   history   yes/no: the moves as a column of nodes (a tree in one line) beside the board (with the optional script goban-keys.js, buttons that go to their position). Needs the buttons. Default no.
 --   treesize  a number from 0.5 to 3: the scale of the tree of history. Default 1.
+--   toolbar   yes/no: the second row of buttons, under those that step: the # button (move numbers), and with the optional script goban-keys.js the Pass button and the loop arrow back to the record. Needs the buttons. Default yes.
 --   frame     yes/no: a frame like an image thumbnail's (border, padding, background) around the board and its caption. Default no.
 --   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
@@ -930,7 +931,7 @@ local function build( args )
 		opts.play and ( ' data-go="' .. cols .. ' ' .. rows .. ' ' .. g.c0 .. ' ' .. g.r0 .. ' ' .. g.m .. '"' ..
 			( interactive and '' or ( ' data-pl="' .. nextPlayer( game, s0 ) .. '"' ) ) ) or '', '>',
 		drawGrid( g ), layers, '</div></div>',
-		interactive and ( numbersButton .. below ) or '',
+		interactive and ( ( flag( args.toolbar, true ) and ( '<div class="gbv-tools">' .. numbersButton .. '</div>' ) or '' ) .. below ) or '',
 		hist,
 		'</div>',
 		interactive and '' or below,

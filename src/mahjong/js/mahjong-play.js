@@ -6,7 +6,7 @@
  * Click a tile, then click it again: the first click starts the play from the step shown (a layer over the table with
  * every hand face up, as in the record) and lifts the tile; the second discards it. Buttons under the table do the rest:
  * the next player draws, a player calls pon, chi or kan on the discard, or declares ron or tsumo when the hand is complete.
- * The loop arrow at the right of the buttons (or any button of the viewer, an arrow key, Escape) goes back to the record.
+ * The loop arrow in the second row of buttons, under those that step (or any button of the viewer, an arrow key, Escape) goes back to the record.
  *
  * The wall: a log holds the tiles drawn up to the end of the round, not the ones that would have come after a different
  * discard, so the draws of the play come from the tiles not on the table (the hands, the melds, the discards and the dora
@@ -394,9 +394,7 @@
 		'.mjp-msg span{width:100%;text-align:center}' +
 		'.mjp-msg button{font:inherit;cursor:pointer}' +
 		'.bv-bc{position:relative}' +
-		'.bv-bc .mjp-back{position:absolute;left:100%;margin-left:.25rem;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
-		'.mjp-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
-		'.mjp-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
+		'.mjp-back{padding:0;border:0;background:none}' +
 		'.mjp-back svg{width:1.1rem;height:1.1rem}' +
 		'.mjp-back path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}' +
 		'.mjp-back path+path{fill:currentColor;stroke:none}';
@@ -453,7 +451,8 @@
 	function backButton( onclick ) {
 		var NS = 'http://www.w3.org/2000/svg', b = document.createElement( 'button' ), svg = document.createElementNS( NS, 'svg' ), arc, head;
 		b.type = 'button';
-		b.className = 'mjp-back';
+		b.className = 'bv-btn mjp-back bv-off';
+		b.disabled = true;
 		b.title = 'Back to the record';
 		b.setAttribute( 'aria-label', 'Back to the record' );
 		svg.setAttribute( 'viewBox', '0 0 24 24' );
@@ -467,6 +466,21 @@
 		b.appendChild( svg );
 		b.onclick = onclick;
 		return b;
+	}
+
+	// the loop arrow in the second row of the viewer (toolbar=yes): always there, on once the reader has played
+	function arrow( S, on ) {
+		var row = S.box.querySelector( '.bv-tools' );
+		if ( !row ) {
+			return;
+		}
+		if ( !S.btn ) {
+			S.btn = row.appendChild( backButton( function () {
+				reset( S );
+			} ) );
+		}
+		S.btn.disabled = !on;
+		S.btn.classList[ on ? 'remove' : 'add' ]( 'bv-off' );
 	}
 
 	function get( box ) {
@@ -567,7 +581,7 @@
 	}
 	// the buttons (and the result) under the table
 	function message( S ) {
-		var st = S.st, bc;
+		var st = S.st;
 		if ( !S.msg ) {
 			S.msg = el( 'div', 'mjp-msg', S.box.querySelector( '.bv-frame' ) );
 			S.msg.setAttribute( 'aria-live', 'polite' );
@@ -587,13 +601,8 @@
 				draw( S );
 			};
 		} );
-		if ( S.branched && !S.back ) {
-			bc = S.box.querySelector( '.bv-nav:not(.mw-collapsed) .bv-bc' ) || S.box.querySelector( '.bv-bc' );
-			if ( bc ) {
-				S.back = bc.appendChild( backButton( function () {
-					reset( S );
-				} ) );
-			}
+		if ( S.branched ) {
+			arrow( S, true );
 		}
 	}
 	function start( S ) {
@@ -612,10 +621,8 @@
 		if ( S.msg ) {
 			S.msg.parentNode.removeChild( S.msg );
 		}
-		if ( S.back && S.back.parentNode ) {
-			S.back.parentNode.removeChild( S.back );
-		}
-		S.layer = S.msg = S.back = S.sel = S.st = S.payload = null;
+		S.layer = S.msg = S.sel = S.st = S.payload = null;
+		arrow( S, false );
 		S.branched = false;
 		S.box.className = S.box.className.replace( /\s*\bmjp-on\b/, '' );
 		active.splice( active.indexOf( S ), 1 );
@@ -672,4 +679,27 @@
 			active.slice().forEach( reset );
 		}
 	}, true );
+
+	// the arrow is drawn from the start, off
+	function scan( root ) {
+		var list = ( root || document ).querySelectorAll( '.bv' ), i, S;
+		for ( i = 0; i < list.length; i++ ) {
+			S = get( list[ i ] );
+			if ( S ) {
+				arrow( S, false );
+			}
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			scan();
+		} );
+	} else {
+		scan();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			scan( $c && $c[ 0 ] );
+		} );
+	}
 }() );

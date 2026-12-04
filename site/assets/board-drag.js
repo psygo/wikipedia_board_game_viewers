@@ -9,7 +9,7 @@
  * what it should be (shogi: promote or not), shogi pieces in hand are dropped from the columns at the sides of
  * the board (or from rows under it, when the viewer shows the hands as text). Pressing a piece of the other side
  * starts the play too, and says whose turn it is. In backgammon a button rolls the dice. A move slides, as in the
- * record. Once a move has left the record, a loop arrow (next to whose turn it is) goes back to it, as do a button of
+ * record. Once a move has left the record, the loop arrow in the second row of buttons goes back to it, as do a button of
  * the viewer, an arrow key and Escape. A square with a piece that can be taken is tinted in its corners, as Lishogi
  * marks it; an empty one has a dot.
  *
@@ -1332,10 +1332,9 @@
 		'.bd-msg:empty{display:none}' +
 		'.bd-warn{font-weight:bold}' +
 		'.bd-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
-		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
-		'.bv-bc .bd-back{position:absolute;left:100%;margin-left:.25rem;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
-		'.bd-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
-		'.bd-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
+		// the loop arrow back to the record, in the second row: a button like those of the bar (.bv-btn), with no frame; off (bv-off)
+		// until the play has left the record
+		'.bd-back{padding:0;border:0;background:none}' +
 		'.bd-back svg{width:1.1rem;height:1.1rem}' +
 		'.bd-back path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}' +
 		'.bd-back path+path{fill:currentColor;stroke:none}';
@@ -1357,7 +1356,8 @@
 	function backButton( onclick ) {
 		var NS = 'http://www.w3.org/2000/svg', b = document.createElement( 'button' ), svg = document.createElementNS( NS, 'svg' ), arc, head;
 		b.type = 'button';
-		b.className = 'bd-back';
+		b.className = 'bv-btn bd-back bv-off';
+		b.disabled = true;
 		b.title = 'Back to the record';
 		b.setAttribute( 'aria-label', 'Back to the record' );
 		svg.setAttribute( 'viewBox', '0 0 24 24' );
@@ -1371,6 +1371,21 @@
 		b.appendChild( svg );
 		b.onclick = onclick;
 		return b;
+	}
+	// the loop arrow in the second row of the viewer (toolbar=yes: the module draws the row): always there, on once the
+	// reader has played
+	function arrow( S, on ) {
+		var row = S.box.querySelector( '.bv-tools' );
+		if ( !row ) {
+			return;
+		}
+		if ( !S.btn ) {
+			S.btn = row.appendChild( backButton( function () {
+				reset( S );
+			} ) );
+		}
+		S.btn.disabled = !on;
+		S.btn.classList[ on ? 'remove' : 'add' ]( 'bv-off' );
 	}
 	function mk( cls, parent ) {
 		var e = document.createElement( 'span' );
@@ -1592,7 +1607,7 @@
 	}
 
 	function message( S, mv ) {
-		var text = S.eng.status( S.st, mv ), b, bar;
+		var text = S.eng.status( S.st, mv ), b;
 		if ( !S.msg ) {
 			S.msg = document.createElement( 'div' );
 			S.msg.className = 'bd-msg';
@@ -1623,13 +1638,8 @@
 			S.msg.appendChild( b );
 		}
 		// once a move has left the record (or the dice were rolled): the loop arrow back to it
-		if ( S.branched && !S.back ) {
-			bar = S.box.querySelector( '.bv-nav:not(.mw-collapsed) .bv-bc' ) || S.box.querySelector( '.bv-bc' );
-			if ( bar ) {
-				S.back = bar.appendChild( backButton( function () {
-					reset( S );
-				} ) );
-			}
+		if ( S.branched ) {
+			arrow( S, true );
 		}
 	}
 
@@ -1672,10 +1682,8 @@
 		if ( S.msg ) {
 			S.msg.parentNode.removeChild( S.msg );
 		}
-		if ( S.back && S.back.parentNode ) {
-			S.back.parentNode.removeChild( S.back );
-		}
-		S.back = S.rec = null;
+		arrow( S, false );
+		S.rec = null;
 		if ( S.hands ) {
 			S.hands.parentNode.removeChild( S.hands );
 		}
@@ -1972,4 +1980,27 @@
 			resetAll();
 		}
 	}, true );
+
+	// the arrow is drawn from the start, off, in the viewers that can be played
+	function scan( root ) {
+		var list = ( root || document ).querySelectorAll( '.bv' ), i, S;
+		for ( i = 0; i < list.length; i++ ) {
+			S = get( list[ i ] );
+			if ( S ) {
+				arrow( S, false );
+			}
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			scan();
+		} );
+	} else {
+		scan();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			scan( $c && $c[ 0 ] );
+		} );
+	}
 }() );

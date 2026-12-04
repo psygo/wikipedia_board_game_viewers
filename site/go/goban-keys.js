@@ -130,9 +130,9 @@
 /*
  * Play: click a point of the board to play there, from the position shown, with the rules of Go: the stones
  * left without a liberty are taken, a move that would leave its own stones without one is not allowed
- * (suicide), nor one that takes back a single stone at once (ko). The turns alternate, a button passes, a faint
- * stone under the pointer shows where the next one would go, and a loop arrow (next to whose turn it is), a button of
- * the viewer, an arrow key or Escape goes back to the record.
+ * (suicide), nor one that takes back a single stone at once (ko). The turns alternate, a Pass button (in the second row,
+ * with the # button) passes, a faint stone under the pointer shows where the next one would go, and the loop arrow next to it
+ * (always there, on once the reader has played), a button of the viewer, an arrow key or Escape goes back to the record.
  *
  * What it reads from the page, written by Module:GobanViewer: on the grid, data-go="cols rows c0 r0 m" (the
  * size of the board, the first column and row drawn, a part of the board being possibly shown, and the margin of
@@ -221,11 +221,10 @@
 		'.gpl-ghost{opacity:.45;pointer-events:none}' +
 		'.gpl-msg{margin:.4em 0;text-align:center;font-size:.9rem}' +
 		'.gpl-msg button{margin-left:.6em;font:inherit;cursor:pointer}' +
-		// the loop arrow back to the record: a button like those of the bar (2rem, no frame, the text's colour)
-		'.gpl-on .gbv-bar{position:relative}' +
-		'.gbv-bar .gpl-back{position:absolute;right:0;top:50%;margin-top:-1rem;display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;padding:0;border:0;border-radius:.375rem;background:none;color:var(--color-base,#202122);cursor:pointer}' +
-		'.gpl-back:hover{background:var(--background-color-interactive-subtle--hover,#eaecf0)}' +
-		'.gpl-back:active{background:var(--background-color-interactive-subtle--active,#dadde3)}' +
+		// the Pass button and the loop arrow back to the record, in the second row: buttons like those of the bar (.gbv-btn), with
+		// no frame; the arrow is off (gbv-off) until the play has left the record
+		'.gpl-back,.gpl-pass{padding:0;border:0;background:none;font-family:inherit}' +
+		'.gpl-pass{flex:none;padding:0 .75rem}' +
 		'.gpl-back svg{width:1.1rem;height:1.1rem}' +
 		'.gpl-back path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}' +
 		'.gpl-back path+path{fill:currentColor;stroke:none}';
@@ -239,7 +238,8 @@
 	function backButton( onclick ) {
 		var NS = 'http://www.w3.org/2000/svg', b = document.createElement( 'button' ), svg = document.createElementNS( NS, 'svg' ), arc, head;
 		b.type = 'button';
-		b.className = 'gpl-back';
+		b.className = 'gbv-btn gpl-back gbv-off';
+		b.disabled = true;
 		b.title = 'Back to the record';
 		b.setAttribute( 'aria-label', 'Back to the record' );
 		svg.setAttribute( 'viewBox', '0 0 24 24' );
@@ -319,7 +319,7 @@
 		return node;
 	}
 	function draw( S ) {
-		var st = S.st, i, b, bar;
+		var st = S.st, i;
 		S.layer.textContent = '';
 		for ( i = 0; i < S.cols * S.rows; i++ ) {
 			if ( st.b[ i ] ) {
@@ -331,25 +331,43 @@
 		}
 		S.msg.textContent = 'Captures: Black ' + st.caps.B + ', White ' + st.caps.W +
 			( st.passes ? ' · ' + name( st.turn === 'B' ? 'W' : 'B' ) + ' passed' : '' );
-		b = el( 'button', '', S.msg );
-		b.type = 'button';
-		b.textContent = 'Pass';
-		b.onclick = function () {
-			S.st.turn = S.st.turn === 'B' ? 'W' : 'B';
-			S.st.ko = S.st.last = -1;
-			S.st.passes++;
-			draw( S );
-			say( S, S.st.turn === 'B' ? 'l' : 'd', 'pass' );
-		};
-		// the play has left the record (a stone or a pass): the loop arrow back to it
-		if ( !S.back ) {
-			bar = S.frame.querySelector( '.gbv-nav:not(.mw-collapsed) .gbv-bar' ) || S.frame.querySelector( '.gbv-bar' );
-			if ( bar ) {
-				S.back = bar.appendChild( backButton( function () {
-					reset( S );
-				} ) );
-			}
+		// the play has left the record (a stone or a pass): the loop arrow back to it is on
+		tools( S, true );
+	}
+	// a pass: from the position shown, the other side to play
+	function pass( S ) {
+		if ( !S.layer ) {
+			start( S );
 		}
+		S.st.turn = S.st.turn === 'B' ? 'W' : 'B';
+		S.st.ko = S.st.last = -1;
+		S.st.passes++;
+		draw( S );
+		ghost( S, -1 );
+		say( S, S.st.turn === 'B' ? 'l' : 'd', 'pass' );
+	}
+	// the second row of the viewer (toolbar=yes: the module draws it, with the # button): the Pass button and the loop arrow back
+	// to the record are always there; the arrow is on once the reader has played
+	function tools( S, on ) {
+		var row = S.frame.querySelector( '.gbv-tools' );
+		if ( !row ) {
+			return;
+		}
+		if ( !S.btn ) {
+			S.pass = row.appendChild( document.createElement( 'button' ) );
+			S.pass.type = 'button';
+			S.pass.className = 'gbv-btn gpl-pass';
+			S.pass.textContent = 'Pass';
+			S.pass.title = 'Pass: the other side plays next';
+			S.pass.onclick = function () {
+				pass( S );
+			};
+			S.btn = row.appendChild( backButton( function () {
+				reset( S );
+			} ) );
+		}
+		S.btn.disabled = !on;
+		S.btn.classList[ on ? 'remove' : 'add' ]( 'gbv-off' );
 	}
 	function start( S ) {
 		S.st = read( S );
@@ -365,10 +383,8 @@
 		}
 		S.layer.parentNode.removeChild( S.layer );
 		S.msg.parentNode.removeChild( S.msg );
-		if ( S.back && S.back.parentNode ) {
-			S.back.parentNode.removeChild( S.back );
-		}
-		S.layer = S.msg = S.st = S.back = null;
+		S.layer = S.msg = S.st = null;
+		tools( S, false );
 		S.box.classList.remove( 'gpl-on' );
 		active.splice( active.indexOf( S ), 1 );
 		var e = document.createEvent( 'CustomEvent' );
@@ -461,6 +477,29 @@
 			resetAll();
 		}
 	}, true );
+
+	// the second row's buttons are drawn from the start (the loop arrow off), on the boards that can be played
+	function setup( root ) {
+		var list = ( root || document ).querySelectorAll( '.gbv-grid[data-go]' ), i, S;
+		for ( i = 0; i < list.length; i++ ) {
+			S = boardOf( list[ i ] );
+			if ( S ) {
+				tools( S, false );
+			}
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			setup();
+		} );
+	} else {
+		setup();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			setup( $c && $c[ 0 ] );
+		} );
+	}
 }() );
 
 /*

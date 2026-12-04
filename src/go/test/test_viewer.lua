@@ -362,7 +362,7 @@ end
 check( 'a mixed walk', allOk )
 has( 'one # button, outside the captions', html, 'class="gbv-btn gbv-numbtn mw-customtoggle-k-num" role="button"' )
 eq( 'only one # button', countOf( html, 'gbv-numbtn' ), 1 )
-has( 'the # button, on a row of its own', html, 'role="button" title="Show or hide the move numbers">#</span><div class="gbv-nav' )
+has( 'the # button, in the toolbar, on a row of its own', html, '<div class="gbv-tools"><span class="gbv-btn gbv-numbtn mw-customtoggle-k-num" role="button" title="Show or hide the move numbers">#</span></div><div class="gbv-nav' )
 has( 'marks are in the captions, with the board font size', html, '<span class="gbv-lmb" style="left:16em;top:3em;font-size:var(--t)"></span></div>' )
 
 -- opening elsewhere, and with numbers shown
@@ -458,6 +458,7 @@ do
 	local hh = build( { sgf = '(;SZ[9];B[ee];W[cc];B[];W[gg])', history = 'yes' } )
 	has( 'treesize sets --hs on the viewer', build( { sgf = '(;SZ[9];B[ee])', history = 'yes', treesize = '1.5' } ), ';--hs:1.5">' )
 	check( 'treesize: a bad value is refused', not p._build( { sgf = '(;SZ[9];B[ee])', history = 'yes', treesize = 'x' } ) )
+	check( 'toolbar=no leaves the second row out (and the # button)', not build( { sgf = '(;SZ[9];B[ee])', toolbar = 'no' } ):find( 'gbv-tools', 1, true ) and not build( { sgf = '(;SZ[9];B[ee])', toolbar = 'no' } ):find( 'gbv-numbtn', 1, true ) )
 	has( 'history: a node for the start and one for each move', hh, '<div class="gbv-hist" role="group" aria-label="Moves"><span class="gbv-hn gbv-hroot gbv-hcur" data-s="0" role="button" tabindex="0">start</span><span class="gbv-hn gbv-hd" data-s="1" role="button" tabindex="0">1. E5</span><span class="gbv-hn gbv-hl" data-s="2" role="button" tabindex="0">2. C7</span><span class="gbv-hn gbv-hd" data-s="3" role="button" tabindex="0">3. pass</span><span class="gbv-hn gbv-hl" data-s="4" role="button" tabindex="0">4. G3</span></div>' )
 	check( 'no history by default', not build( { sgf = '(;SZ[9];B[ee];W[cc])' } ):find( 'gbv-hist', 1, true ) )
 	check( 'no history without the buttons', not build( { sgf = '(;SZ[9];B[ee];W[cc])', history = 'yes', controls = 'no' } ):find( 'gbv-hist', 1, true ) )

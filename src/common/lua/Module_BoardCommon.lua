@@ -513,6 +513,13 @@ function C.history( args, o )
 	return table.concat( out )
 end
 
+-- toolbar=yes (the default): the second row of buttons, under those that step. Empty, for the optional script board-drag.js (or
+-- mahjong-play.js) to put the loop arrow back to the record in; it is not drawn while it is empty. toolbar=no leaves it out.
+function C.tools( args, interactive )
+	if not interactive or not C.flag( args.toolbar, true ) then return '' end
+	return '<div class="bv-tools"></div>'
+end
+
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '', ( o.history or '' ) ~= '' and ' bv-tree' or '',
@@ -522,6 +529,7 @@ function C.viewer( o )
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
 		o.grid, '</div></div>',
 		o.navs or '',
+		o.tools or '',
 		o.history or '',
 		'</div>',
 		o.below or '',

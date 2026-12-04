@@ -231,6 +231,14 @@ do
 	check( 'animation: too long', html == nil and err and err:find( 'at most 3 seconds', 1, true ), tostring( err ) )
 end
 
+-- the second row of buttons: an empty row for the play script, left out with toolbar=no
+do
+	local game = '1. e4 e5 2. Nf3 Nc6'
+	has( 'toolbar: an empty second row by default', build( { pgn = game } ), '<div class="bv-tools"></div>' )
+	check( 'toolbar=no leaves it out', not build( { pgn = game, toolbar = 'no' } ):find( 'bv-tools', 1, true ) )
+	check( 'no second row without the buttons', not build( { pgn = game, controls = 'no' } ):find( 'bv-tools', 1, true ) )
+end
+
 -- history=yes: the moves as nodes, in coordinate notation, with a dot for the side that moved
 do
 	local hh = build( { pgn = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O', history = 'yes' } )
