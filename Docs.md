@@ -204,7 +204,7 @@ game writes it, the side (Go) and a snapshot of the position, and `bvtree:reset`
 answers a click on a node with `bvtree:show` (restore this snapshot) or `bvtree:revert` (end the play, go to the
 record's position). A move that is not the record's next one (or one already in the tree) is a branch: the tree is
 laid out as Sabaki's: a row is the number of moves from the start, so a branch starts on the row of the node that
-goes on, in a lane at its right (`span` and `place` in the script; a slanted line leads to it), and a line for each
+goes on, in a lane at its right (`span` and `place` in the script; a line leaves the parent's line half way down to the next row, goes across, and down to it), and a line for each
 node is drawn by the script. The number in the bar follows the play, and a played node of Go is numbered like the
 record's (`12. Q16`). Once the reader has played, the arrow keys walk the tree (← to the node before, → to the first
 node after), whatever has the focus in the viewer. Mahjong's play (`mahjong-play.js`) does not report its moves.

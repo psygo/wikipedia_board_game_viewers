@@ -276,7 +276,7 @@
 			n = n.kids[ 0 ];
 		}
 	}
-	// a line (a vertical one, or a slanted one for a branch) from the dot of a node to the dot of its child
+	// a line (vertical or horizontal; a slanted one if it ever has to be) from the dot of a node to the dot of its child
 	function line( t, x1, y1, x2, y2 ) {
 		var d = document.createElement( 'span' ), dx = x2 - x1, dy = y2 - y1;
 		d.className = P + '-hline';
@@ -314,7 +314,13 @@
 		for ( i = 1; i < order.length; i++ ) {
 			n = order[ i ];
 			p = n.parent;
-			line( t, x( p.lane ), y( p.row ), x( n.lane ), y( n.row ) );
+			if ( n.lane !== p.lane ) {
+				// a branch: out of the parent's line half way down to the next node (clear of the parent's label), across, then down
+				line( t, x( p.lane ), ( p.row + 1 ) * ROW, x( n.lane ), ( p.row + 1 ) * ROW );
+				line( t, x( n.lane ), ( p.row + 1 ) * ROW, x( n.lane ), y( n.row ) );
+			} else {
+				line( t, x( p.lane ), y( p.row ), x( n.lane ), y( n.row ) );
+			}
 		}
 		for ( i = 0; i < order.length; i++ ) {
 			n = order[ i ];
