@@ -36,6 +36,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 2.4em per point.
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.txt). Default no.
+--   history   yes/no: the moves as a row of nodes under the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
 --   jump      how many checker moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
@@ -582,6 +583,7 @@ local function build( args )
 		}, meta, interactive and #turns or nil )
 	end
 	return C.viewer( {
+		history = C.history( args, { gid = gid, last = last, start = s0, states = states, interactive = interactive } ),
 		download = C.download( args, record or trim( args.position ), 'txt' ),
 		game = 'gv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( ( COLS - 1 ) * TILE ) .. 'em' ), align = C.align( args ),
 		wood = COLS + 2 * PAD, boardClass = coords and 'gv-xy' or nil,

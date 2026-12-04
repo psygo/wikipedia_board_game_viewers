@@ -41,6 +41,7 @@ PC[Fukudaya, Kioicho, Tokyo]
 ;B[he];W[nf];B[oe];W[sd];B[ng];W[fe];B[nf];W[ff])</nowiki>
 |align=right
 |width=48em
+|history=yes
 }}
 This page tries out '''[[Module:GobanViewer]]''', a [[Go (game)|Go]] board drawn from an [[Smart Game Format|SGF]] game record. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -115,6 +116,7 @@ DT[1983-03-16,17]
 PC[Fukudaya, Kioicho, Tokyo] …)
 |align=right
 |width=48em
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

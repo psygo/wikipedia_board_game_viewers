@@ -34,6 +34,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 1.5em per tile.
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.json). Default no.
+--   history   yes/no: the moves as a row of nodes under the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
 --   jump      how many steps « and » skip, default 10; no: no « ».
 --   animation how long a tile takes to slide with the optional script board-animate.js: 300, 300ms, 0.3s or no.
 --   sound     yes/no: a short sound for each step, made by the optional script board-animate.js. Default no.
@@ -754,6 +755,7 @@ local function build( args )
 		head = '<div class="bv-head">' .. table.concat( out ) .. '</div>'
 	end
 	return C.viewer( {
+		history = C.history( args, { gid = gid, last = last, start = s0, states = states, interactive = interactive } ),
 		download = C.download( args, record, 'json' ),
 		game = 'mj', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( ( W + 2 * PAD ) * TILE ) .. 'em' ),
 		align = C.align( args ), wood = W + 2 * PAD,

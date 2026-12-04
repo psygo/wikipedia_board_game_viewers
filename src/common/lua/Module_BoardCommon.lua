@@ -488,6 +488,26 @@ function C.download( args, text, ext )
 	return ' data-record="' .. text .. '" data-ext="' .. ext .. '"'
 end
 
+-- history=yes: the moves of the game as a row of nodes under the board: a dot (in the colour of the side that
+-- moved, for the games with sides) and the move as the game writes it; the node of the position shown is marked.
+-- With the optional script board-keys.js a node is a button that goes to its position; without it the row is
+-- the list of moves. o: gid, last, start (the position shown first), states, interactive, first ('light' or
+-- 'dark': the side of the odd plies; nil: no dots), label function( s ) -> HTML or nil (default: the state's
+-- text). Needs the buttons (controls). Returns '' when not asked for.
+local MAXHIST = 400
+function C.history( args, o )
+	if not C.flag( args.history, false ) or not o.interactive then return '' end
+	if o.last > MAXHIST then C.fail( 'history=yes: the game has more than ' .. MAXHIST .. ' positions' ) end
+	local out = { '<div class="bv-hist" role="group" aria-label="Moves">' }
+	for s = 0, o.last do
+		local text = s == 0 and 'start' or ( o.label and o.label( s ) ) or ( o.states[ s ] and o.states[ s ].text ) or tostring( s )
+		local side = ( s > 0 and o.first ) and ( ( s % 2 == 1 ) == ( o.first == 'light' ) and ' bv-hl' or ' bv-hd' ) or ''
+		out[ #out + 1 ] = '<span class="bv-hn' .. side .. ( s == o.start and ' bv-hcur' or '' ) .. '" data-s="' .. s .. '" role="button" tabindex="0">' .. text .. '</span>'
+	end
+	out[ #out + 1 ] = '</div>'
+	return table.concat( out )
+end
+
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '',
@@ -499,6 +519,7 @@ function C.viewer( o )
 		o.navs or '',
 		'</div>',
 		o.below or '',
+		o.history or '',
 		o.caption and ( '<div class="bv-caption">' .. o.caption .. '</div>' ) or '',
 		'</div>',
 	} )

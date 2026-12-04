@@ -20,7 +20,8 @@ return {
 
 	-- name -> { parameters in display order, then the parameters }
 	boards = {
-		kisei = { 'sgf', 'align', 'width', {
+		kisei = { 'sgf', 'align', 'width', 'history', {
+			history = 'yes',
 			sgf = sgf( 'kisei_1983_game7' ),
 			width = '48em',
 			align = 'right',

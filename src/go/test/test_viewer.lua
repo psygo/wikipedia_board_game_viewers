@@ -454,6 +454,12 @@ has( 'width in px is a most: the board of whole odd tiles plus 2 px', build( { s
 for _, c in ipairs( { { 191, 191 }, { 200, 191 }, { 224, 191 }, { 225, 225 }, { 258, 225 }, { 259, 259 }, { 157, 157 }, { 189, 157 } } ) do
 	has( 'a 17 x 17 board in ' .. c[ 1 ] .. 'px is ' .. c[ 2 ] .. 'px wide', build( { sgf = '(;SZ[17];B[ee])', width = c[ 1 ] .. 'px' } ), 'style="width:' .. c[ 2 ] .. 'px;' )
 end
+do
+	local hh = build( { sgf = '(;SZ[9];B[ee];W[cc];B[];W[gg])', history = 'yes' } )
+	has( 'history: a node for the start and one for each move', hh, '<div class="gbv-hist" role="group" aria-label="Moves"><span class="gbv-hn gbv-hcur" data-s="0" role="button" tabindex="0">start</span><span class="gbv-hn gbv-hd" data-s="1" role="button" tabindex="0">1. E5</span><span class="gbv-hn gbv-hl" data-s="2" role="button" tabindex="0">2. C7</span><span class="gbv-hn gbv-hd" data-s="3" role="button" tabindex="0">3. pass</span><span class="gbv-hn gbv-hl" data-s="4" role="button" tabindex="0">4. G3</span></div>' )
+	check( 'no history by default', not build( { sgf = '(;SZ[9];B[ee];W[cc])' } ):find( 'gbv-hist', 1, true ) )
+	check( 'no history without the buttons', not build( { sgf = '(;SZ[9];B[ee];W[cc])', history = 'yes', controls = 'no' } ):find( 'gbv-hist', 1, true ) )
+end
 has( 'frame=yes: the class of the framed viewer', build( { sgf = '(;SZ[9];B[ee])', frame = 'yes' } ), 'class="gbv gbv-boxed"' )
 do
 	local w = build( { sgf = '(;SZ[9];B[ee])', width = '300px' } ):match( 'style="width:(%d+)px;' )

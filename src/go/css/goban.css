@@ -700,3 +700,52 @@ html.client-nojs .gbv-numbtn {
 		height: auto;
 	}
 }
+
+/* ---------------------------------------------------------------- history=yes: the moves as nodes */
+.gbv-hist {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25em 0.3em;
+	max-height: 9em;
+	margin-top: 0.5em;
+	overflow: auto;
+	font-size: 90%;
+	line-height: 1.3;
+}
+.gbv-hn {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.05em 0.5em;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	border-radius: 1em;
+	background: var( --background-color-interactive-subtle, #f8f9fa );
+	color: var( --color-base, #202122 );
+	white-space: nowrap;
+	cursor: pointer;
+}
+.gbv-hn:hover,
+.gbv-hn:focus-visible {
+	border-color: var( --color-progressive, #36c );
+	outline: none;
+}
+.gbv-hl::before,
+.gbv-hd::before {
+	content: '';
+	width: 0.7em;
+	height: 0.7em;
+	box-sizing: border-box;
+	border: 1px solid var( --color-base, #202122 );
+	border-radius: 50%;
+}
+.gbv-hl::before {
+	background: #fff;
+}
+.gbv-hd::before {
+	background: #202122;
+}
+.gbv-hcur {
+	border-color: var( --color-progressive, #36c );
+	background: var( --background-color-progressive-subtle, #eaf3ff );
+	font-weight: bold;
+}

@@ -3,6 +3,7 @@
 |iccs=<nowiki>1. h2e2 h9g7 2. h0g2 b9c7 3. i0h0 a9a8 4. h0h6 a8d8 5. e2e6 g7e6 6. h6h7 b7h7 7. c3c4 g6g5 8. g3g4 d8d4 9. g2f4 d4d3 10. a0a1 e6d4</nowiki>
 |title=A central cannon opening
 |align=right
+|history=yes
 }}
 This page tries out '''[[Module:XiangqiViewer]]''', a [[xiangqi]] board drawn from a list of moves. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -42,6 +43,7 @@ Each board is one call of {{tl|Xiangqi viewer}}.
 |iccs=1. h2e2 h9g7 2. h0g2 b9c7 3. i0h0 a9a8 4. h0h6 a8d8 5. e2e6 g7e6 6. h6h7 b7h7 7. c3c4 g6g5 8. g3g4 d8d4 9. g2f4 d4d3 10. a0a1 e6d4
 |title=A central cannon opening
 |align=right
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

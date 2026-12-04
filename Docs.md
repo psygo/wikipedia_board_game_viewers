@@ -187,3 +187,13 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 + The gadget, if an interface administrator agrees; until then the arrow keys are a user script. (The pages themselves are saved with `luajit tools/publish_wiki.lua --save --keys` after each pushed change.)
 + Variations could be extra captions with their own togglers, at the cost of size.
+
+## History row (`history=yes`)
+
+With controls, `history=yes` adds a row of nodes under the board: `start` and one node for each position, a dot
+in the colour of the side that moved and the move as the game writes it (chess: coordinate notation, `e2e4`;
+Go: the point, `Q16`). The node of the position shown is marked. The row is plain HTML, so without the optional
+script it is the list of the moves; with `goban-keys.js` / `board-keys.js` a node is a button that goes to its
+position by pressing the viewer's ‹ › buttons, and the mark follows the reader (a `MutationObserver` on the class
+of the bars). Up to 400 positions. The row follows the main line only: a variation is not a position the viewers
+have (see `TODO.md`).

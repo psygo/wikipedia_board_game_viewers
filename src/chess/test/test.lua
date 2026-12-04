@@ -231,6 +231,16 @@ do
 	check( 'animation: too long', html == nil and err and err:find( 'at most 3 seconds', 1, true ), tostring( err ) )
 end
 
+-- history=yes: the moves as nodes, in coordinate notation, with a dot for the side that moved
+do
+	local hh = build( { pgn = '1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O', history = 'yes' } )
+	has( 'history: coordinate notation next to the nodes', hh, 'data-s="1" role="button" tabindex="0">e2e4</span><span class="bv-hn bv-hd" data-s="2" role="button" tabindex="0">e7e5</span><span class="bv-hn bv-hl" data-s="3" role="button" tabindex="0">g1f3</span>' )
+	has( 'history: castling as the king moves', hh, '>e1g1</span>' )
+	has( 'history: the first position is marked', hh, '<span class="bv-hn bv-hcur" data-s="0"' )
+	hasNot( 'history: no row by default', build( { pgn = '1. e4 e5' } ), 'bv-hist' )
+	hasNot( 'history: none without the buttons', build( { pgn = '1. e4 e5', history = 'yes', controls = 'no' } ), 'bv-hist' )
+end
+
 print( 'chess: ' .. h.count .. ' checks' )
 print( ( h.failures == 0 and 'ok: ' or 'FAILED: ' ) .. ( h.count - h.failures ) .. '/' .. h.count .. ' checks passed' )
 os.exit( h.failures == 0 and 0 or 1 )

@@ -29,6 +29,7 @@
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.1em per square.
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.usi). Default no.
+--   history   yes/no: the moves as a row of nodes under the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   hands     pieces (default): the pieces in hand drawn in two columns beside the board, White's at the top left and Black's at the
 --             bottom right (the other way round with flip=yes): a place for each kind, faded when there is none and with a count when
@@ -457,6 +458,7 @@ local function build( args )
 	end
 	local extra = ( coords and MARGIN or 0 ) + ( showPieces and 2 * ( HANDW - PAD ) or 0 )
 	return C.viewer( {
+		history = C.history( args, { gid = gid, last = last, start = s0, states = states, interactive = interactive, first = 'dark' } ),
 		download = C.download( args, record or sfenGiven, record and 'usi' or 'sfen' ),
 		game = 'sv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ), wood = 9 + 2 * PAD + extra,
 		boardClass = ( coords or showPieces ) and ( ( coords and 'sv-xy' or '' ) .. ( coords and showPieces and ' ' or '' ) .. ( showPieces and 'sv-hh' or '' ) ) or nil,

@@ -8,6 +8,7 @@
 10-14 7-2 15. 14-18 27-24 16. 5-9 12-8 17. 3x12 26-22 18. 15-19 22x15 19. 4-8 15-10 20. 12-16 24x15 
 21. 8-12 2-6 22. 16-19 6x13 23. 19-24 28x19 24. 12-16 19x12</nowiki>
 |align=right
+|history=yes
 }}
 This page tries out '''[[Module:CheckersViewer]]''', a [[draughts|checkers]] board drawn from a game in [[Portable Draughts Notation|PDN]]. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -47,6 +48,7 @@ Each board is one call of {{tl|Checkers viewer}}.
 [Result "0-1"]
 1. 10-15 22-17 2. 12-16 …
 |align=right
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

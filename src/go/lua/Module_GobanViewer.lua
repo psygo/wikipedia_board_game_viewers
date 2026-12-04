@@ -33,6 +33,7 @@
 --             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
 --   download  yes/no: the record as given is kept in the page (data-record) and, with the optional script goban-keys.js, a button saves it as a .sgf file. Default no.
+--   history   yes/no: the moves as a row of nodes under the board (with the optional script goban-keys.js, buttons that go to their position). Needs the buttons. Default no.
 --   frame     yes/no: a frame like an image thumbnail's (border, padding, background) around the board and its caption. Default no.
 --   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
@@ -771,6 +772,29 @@ local function downloadAttrs( args, text )
 	return ' data-record="' .. text .. '" data-ext="sgf"'
 end
 
+-- history=yes: the moves as a row of nodes under the board: a dot in the colour of the stone played and its
+-- point (or "pass"); the node of the position shown is marked. With the optional script goban-keys.js a node
+-- is a button that goes to its position; without it the row is the list of moves. Go keeps its own copy of
+-- what Module:BoardCommon does for the other games.
+local MAXHIST = 400
+local function historyHtml( args, g, game, s0, interactive )
+	if not flag( args.history, false ) or not interactive then return '' end
+	if game.last > MAXHIST then fail( 'history=yes: the game has more than ' .. MAXHIST .. ' positions' ) end
+	local out = { '<div class="gbv-hist" role="group" aria-label="Moves">' }
+	for s = 0, game.last do
+		local st, text, side = game.states[ s ], 'start', ''
+		if s > 0 then
+			local m = st.move
+			text = m and ( m.pass and 'pass' or pointName( g, m.c, m.r ) ) or tostring( s )
+			side = m and ( m.color == 'W' and ' gbv-hl' or ' gbv-hd' ) or ''
+			text = ( st.number and m and ( st.number .. '. ' ) or '' ) .. text
+		end
+		out[ #out + 1 ] = '<span class="gbv-hn' .. side .. ( s == s0 and ' gbv-hcur' or '' ) .. '" data-s="' .. s .. '" role="button" tabindex="0">' .. text .. '</span>'
+	end
+	out[ #out + 1 ] = '</div>'
+	return table.concat( out )
+end
+
 local function build( args )
 	local text = trim( args.sgf ) or trim( args[ 1 ] )
 	if text then
@@ -902,6 +926,7 @@ local function build( args )
 		interactive and ( numbersButton .. below ) or '',
 		'</div>',
 		interactive and '' or below,
+		historyHtml( args, g, game, s0, interactive ),
 		caption and ( '<div class="gbv-caption">' .. caption .. '</div>' ) or '',
 		boxed and '</div>' or '',
 		'</div>',

@@ -18,7 +18,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/backgammon/css/backgammon.css' },
 
 	boards = {
-		opening = { 'moves', 'title', 'align', {
+		opening = { 'moves', 'title', 'align', 'history', {
+			history = 'yes',
 			moves = turns( 'opening_game' ),
 			title = 'An opening, with a hit and a double',
 			align = 'right',

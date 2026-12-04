@@ -19,7 +19,8 @@ return {
 	scripts = { 'src/mahjong/js/mahjong-play.js' },
 
 	boards = {
-		example = { 'log', 'align', {
+		example = { 'log', 'align', 'history', {
+			history = 'yes',
 			log = log( 'example_round' ),
 			align = 'right',
 		} },

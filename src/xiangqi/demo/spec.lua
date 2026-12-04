@@ -18,7 +18,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/xiangqi/css/xiangqi.css' },
 
 	boards = {
-		central = { 'iccs', 'title', 'align', {
+		central = { 'iccs', 'title', 'align', 'history', {
+			history = 'yes',
 			iccs = iccs( 'central_cannon' ),
 			title = 'A central cannon opening',
 			align = 'right',

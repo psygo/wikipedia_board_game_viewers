@@ -182,3 +182,105 @@
 		} );
 	}
 }() );
+
+/*
+ * History: the row of nodes of a viewer made with history=yes (bv-hist). With this script a node is a button that
+ * goes to its position, by pressing the buttons of the viewer (‹ ›), and the node of the position shown is
+ * marked as the reader steps. Without it the row is the list of the moves.
+ */
+( function () {
+	var BOX = '.bv';
+	var P = 'bv';
+	if ( typeof document === 'undefined' || typeof window === 'undefined' || !document.querySelectorAll || !document.addEventListener ) {
+		return;
+	}
+
+	// the number of the position shown: the id of the visible bar ends with n<number>
+	function shown( box ) {
+		var nav = box.querySelector( '.' + P + '-nav:not(.mw-collapsed)' );
+		var m = nav && nav.id ? /n(\d+)$/.exec( nav.id ) : null;
+		return m ? parseInt( m[ 1 ], 10 ) : -1;
+	}
+
+	function mark( box ) {
+		var s = shown( box ), list = box.querySelectorAll( '.' + P + '-hn' ), i, on, cur = null;
+		for ( i = 0; i < list.length; i++ ) {
+			on = parseInt( list[ i ].getAttribute( 'data-s' ), 10 ) === s;
+			if ( on ) {
+				cur = list[ i ];
+			}
+			if ( on !== list[ i ].classList.contains( P + '-hcur' ) ) {
+				list[ i ].classList.toggle( P + '-hcur', on );
+			}
+		}
+		return cur;
+	}
+
+	function go( box, target ) {
+		var n = 0, s = shown( box ), kind, nav, b;
+		while ( s !== target && s >= 0 && n++ < 3000 ) {
+			kind = s < target ? 'next' : 'prev';
+			nav = box.querySelector( '.' + P + '-nav:not(.mw-collapsed)' );
+			b = nav && nav.querySelector( '.' + P + '-' + kind + ':not(.' + P + '-off)' );
+			if ( !b ) {
+				break;
+			}
+			b.click();
+			s = shown( box );
+		}
+		mark( box );
+	}
+
+	function setup( box ) {
+		var row = box.querySelector( '.' + P + '-hist' );
+		if ( !row || row.getAttribute( 'data-hs' ) ) {
+			return;
+		}
+		row.setAttribute( 'data-hs', '1' );
+		row.addEventListener( 'click', function ( e ) {
+			var t = e.target.closest ? e.target.closest( '.' + P + '-hn' ) : null;
+			if ( t && row.contains( t ) ) {
+				go( box, parseInt( t.getAttribute( 'data-s' ), 10 ) );
+			}
+		} );
+		row.addEventListener( 'keydown', function ( e ) {
+			var t = e.target;
+			if ( ( e.key === 'Enter' || e.key === ' ' ) && t.classList && t.classList.contains( P + '-hn' ) ) {
+				e.preventDefault();
+				e.stopPropagation();
+				go( box, parseInt( t.getAttribute( 'data-s' ), 10 ) );
+			}
+		} );
+		if ( window.MutationObserver ) {
+			new MutationObserver( function () {
+				var cur = mark( box );
+				// keep the node of the position shown in view, inside the row only
+				if ( cur && row.scrollHeight > row.clientHeight ) {
+					var top = cur.offsetTop - row.offsetTop;
+					if ( top < row.scrollTop || top + cur.offsetHeight > row.scrollTop + row.clientHeight ) {
+						row.scrollTop = Math.max( 0, top - row.clientHeight / 2 );
+					}
+				}
+			} ).observe( box, { attributes: true, subtree: true, attributeFilter: [ 'class' ] } );
+		}
+	}
+
+	function scan( root ) {
+		var list = ( root || document ).querySelectorAll( BOX );
+		for ( var i = 0; i < list.length; i++ ) {
+			setup( list[ i ] );
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			scan();
+		} );
+	} else {
+		scan();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			scan( $c && $c[ 0 ] );
+		} );
+	}
+}() );

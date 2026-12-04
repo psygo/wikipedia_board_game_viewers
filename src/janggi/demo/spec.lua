@@ -18,7 +18,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/janggi/css/janggi.css' },
 
 	boards = {
-		opening = { 'moves', 'title', 'align', {
+		opening = { 'moves', 'title', 'align', 'history', {
+			history = 'yes',
 			moves = moves( 'opening_game' ),
 			title = 'An opening, with a pass',
 			align = 'right',

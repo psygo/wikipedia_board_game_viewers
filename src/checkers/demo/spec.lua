@@ -18,7 +18,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/checkers/css/checkers.css' },
 
 	boards = {
-		example = { 'pdn', 'align', {
+		example = { 'pdn', 'align', 'history', {
+			history = 'yes',
 			pdn = pdn( 'example_game' ),
 			align = 'right',
 		} },

@@ -6,6 +6,7 @@
 4) double take 51: 14/9 6/5</nowiki>
 |title=An opening, with a hit and a double
 |align=right
+|history=yes
 }}
 This page tries out '''[[Module:BackgammonViewer]]''', a [[backgammon]] board drawn from a list of turns. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -48,6 +49,7 @@ Each board is one call of {{tl|Backgammon viewer}}.
 4) double take 51: 14/9 6/5
 |title=An opening, with a hit and a double
 |align=right
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

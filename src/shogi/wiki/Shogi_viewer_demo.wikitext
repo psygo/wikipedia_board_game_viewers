@@ -6,6 +6,7 @@
 |white=White (gote)
 |hands=pieces
 |align=right
+|history=yes
 }}
 This page tries out '''[[Module:ShogiViewer]]''', a [[shogi]] board drawn from a game in the USI notation that shogi programs use. Every board on it is the module's output, made from a record written in the page's wikitext: no image, and no script of its own.
 
@@ -47,6 +48,7 @@ Each board is one call of {{tl|Shogi viewer}}.
 |white=White (gote)
 |hands=pieces
 |align=right
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

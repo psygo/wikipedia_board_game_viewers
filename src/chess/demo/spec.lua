@@ -18,7 +18,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/chess/css/chess.css' },
 
 	boards = {
-		opera = { 'pgn', 'align', 'sound', {
+		opera = { 'pgn', 'align', 'sound', 'history', {
+			history = 'yes',
 			pgn = pgn( 'opera_game' ),
 			align = 'right',
 			sound = 'yes',

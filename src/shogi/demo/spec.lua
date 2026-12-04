@@ -17,7 +17,8 @@ return {
 	files = { 'src/common/css/board-common.css', 'src/shogi/css/shogi.css' },
 
 	boards = {
-		exchange = { 'usi', 'title', 'black', 'white', 'hands', 'align', {
+		exchange = { 'usi', 'title', 'black', 'white', 'hands', 'align', 'history', {
+			history = 'yes',
 			usi = usi( 'bishop_exchange' ),
 			title = 'The bishop exchange',
 			black = 'Black (sente)',
