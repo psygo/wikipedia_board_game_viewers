@@ -142,7 +142,7 @@ Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its 
     <tr>
       <td>a user subpage, e.g. <code>User:Fanaro009/Pinwheel Ko</code></td>
       <td><a href="src/go/wiki/Pinwheel_Ko.wikitext"><code>src/go/wiki/Pinwheel_Ko.wikitext</code></a></td>
-      <td>no: a copy of the Sensei's Library page <a href="https://senseis.xmp.net/?PinwheelKo">Pinwheel Ko</a> whose two diagrams are Goban viewers</td>
+      <td>no: a copy of the Sensei's Library page <a href="https://senseis.xmp.net/?PinwheelKo">Pinwheel Ko</a> whose diagrams are Goban viewers</td>
     </tr>
   </tbody>
 </table>
