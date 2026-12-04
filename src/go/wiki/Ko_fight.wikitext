@@ -1,6 +1,8 @@
 {{Short description|Tactic of the board game Go}}
 ''This page is a copy of the English Wikipedia article [[Ko fight]], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: the diagram, which the article draws with {{tl|Go board 5x5}}, is drawn here by {{tl|Goban viewer}} from an SGF record (Black's move 1 takes the white stone at the circled point; White may not retake at once).''
 
+<!-- The preview image of the page (PageImages, for the link previews and og:image): the same diagram as the viewer below, as a picture. -->
+<div style="display:none">[[File:Ko fight diagram.png|200px|alt=A Go board: Black has taken a white stone at the circled point]]</div>
 {{Goban viewer
 |sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[5]AB[bb][ac][bd]AW[cb][dc][cd][bc];B[cc]CR[bc]LB[cc:1])</nowiki>
 |move=end

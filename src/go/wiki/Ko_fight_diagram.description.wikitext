@@ -1,0 +1,12 @@
+== Summary ==
+{{Information
+|description=A ko: Black has just played 1, taking the white stone at the circled point; White may not retake at once. Drawn by the Goban viewer ([[Module:GobanViewer]]) from an SGF record.
+|source={{own}}
+|date=2026-12-04
+|author=[[User:Fanaro009|Fanaro009]]
+|permission=
+|other versions=
+}}
+
+== Licensing ==
+{{self|cc-zero}}
