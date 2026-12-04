@@ -795,6 +795,15 @@ local function build( args )
 		if not ( width:match( '^%d+%.?%d*em$' ) or width:match( '^%d+px$' ) or width:match( '^%d+%%$' ) ) then
 			fail( wname .. '=' .. width .. ': use em, px or %' )
 		end
+		-- In pixels the width is a most: the viewer is as wide as its board (whole pixels, an odd tile, see
+		-- geometry) plus 2 px, the room the stylesheet leaves on each side, so that a frame drawn around it
+		-- fits the board and a wider width only shows when the board can grow by a whole step.
+		local px = width:match( '^(%d+)px$' )
+		if px then
+			local tile = math.max( 1, 2 * math.floor( ( tonumber( px ) / g.wood - 1 ) / 2 ) + 1 )
+			local pad = math.floor( tile * ( g.cut.l and CUT or PAD ) ) + math.floor( tile * ( g.cut.r and CUT or PAD ) )
+			width = ( g.w * tile + pad + 2 ) .. 'px'
+		end
 	else
 		width = num( g.wood * TILE ) .. 'em'
 	end

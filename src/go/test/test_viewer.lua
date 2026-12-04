@@ -450,7 +450,10 @@ html = build( { sgf = '(;SZ[9]AB[cc][dd]PL[W];W[ee])' } )
 has( 'to play', html, '<span>White to play</span>' )
 html = build( { sgf = '(;SZ[9];B[ee];W[cc])', align = 'right', width = '20em', caption = "A ''caption''" } )
 has( 'align', html, 'class="gbv gbv-right" style="width:20em;container-type:inline-size;--t:calc(2*round(down,(' )
-has( 'width in px', build( { sgf = '(;SZ[9];B[ee])', width = '420' } ), 'style="width:420px;' )
+has( 'width in px is a most: the board of whole odd tiles plus 2 px', build( { sgf = '(;SZ[9];B[ee])', width = '420' } ), 'style="width:417px;' )
+for _, c in ipairs( { { 191, 191 }, { 200, 191 }, { 224, 191 }, { 225, 225 }, { 258, 225 }, { 259, 259 }, { 157, 157 }, { 189, 157 } } ) do
+	has( 'a 17 x 17 board in ' .. c[ 1 ] .. 'px is ' .. c[ 2 ] .. 'px wide', build( { sgf = '(;SZ[17];B[ee])', width = c[ 1 ] .. 'px' } ), 'style="width:' .. c[ 2 ] .. 'px;' )
+end
 has( 'size is the same parameter', build( { sgf = '(;SZ[9];B[ee])', size = '30em' } ), 'style="width:30em;' )
 has( 'caption is wikitext', html, "<div class=\"gbv-caption\">A ''caption''</div>" )
 

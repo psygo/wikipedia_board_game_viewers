@@ -58,7 +58,7 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>region</code> || Part of the board, as two corners: <code>A19:K10</code> (board coordinates, no I) or <code>aa:jj</code> (SGF points). || the record's <code>VW</code>, else the whole board
 |-
-| <code>width</code> or <code>size</code> || The width of the viewer: a number of <code>em</code>, <code>px</code> or <code>%</code>, e.g. <code>30em</code>; a plain number is pixels (<code>size=420</code>). Never wider than the column. The intersections are a whole number of pixels, so the board can be a few pixels narrower. || 2.1em per intersection
+| <code>width</code> or <code>size</code> || The width of the viewer: a number of <code>em</code>, <code>px</code> or <code>%</code>, e.g. <code>30em</code>; a plain number is pixels (<code>size=420</code>). Never wider than the column. The intersections are an odd whole number of pixels, so the board grows in steps (for a 17 × 17 board about 34 px). In pixels the width is a most: the viewer is as wide as its board plus 2 px (<code>width=200px</code> gives 191 px), so a frame around it fits the board; the next size up shows from 225 px. || 2.1em per intersection
 |-
 | <code>align</code> || <code>none</code>, <code>left</code>, <code>right</code> or <code>center</code>. || none
 |-
