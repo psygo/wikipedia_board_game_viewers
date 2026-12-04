@@ -785,7 +785,8 @@ local function historyHtml( args, g, game, s0, interactive )
 	local hs = trim( args.treesize )
 	if hs then
 		hs = tonumber( hs )
-		if not hs or hs < 0.5 or hs > 3 then fail( 'treesize=' .. tostring( args.treesize ) .. ': a number from 0.5 to 3' ) end
+		-- written so that nan (tonumber reads it) fails too
+		if not ( hs and hs >= 0.5 and hs <= 3 ) then fail( 'treesize=' .. tostring( args.treesize ) .. ': a number from 0.5 to 3' ) end
 	end
 	local out = { '<div class="gbv-hist"', hs and ( ' data-hs="' .. num( hs ) .. '"' ) or '', ' role="group" aria-label="Moves">' }
 	for s = 0, game.last do

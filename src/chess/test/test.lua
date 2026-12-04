@@ -247,6 +247,10 @@ do
 	has( 'history: the first position is marked', hh, '<span class="bv-hn bv-hroot bv-hcur" data-s="0"' )
 	hasNot( 'history: no row by default', build( { pgn = '1. e4 e5' } ), 'bv-hist' )
 	hasNot( 'history: none without the buttons', build( { pgn = '1. e4 e5', history = 'yes', controls = 'no' } ), 'bv-hist' )
+	has( 'treesize: the scale of the tree', build( { pgn = '1. e4 e5', history = 'yes', treesize = '2' } ), ';--hs:2"' )
+	for _, v in ipairs( { 'x', '0.2', '4', 'nan', 'inf' } ) do
+		check( 'treesize=' .. v .. ' is refused', not p._build( { pgn = '1. e4 e5', history = 'yes', treesize = v } ) )
+	end
 end
 
 print( 'chess: ' .. h.count .. ' checks' )
