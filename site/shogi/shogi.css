@@ -86,8 +86,8 @@
 }
 .sv-hn {
 	position: absolute;
-	right: -0.1em;
-	bottom: 0.02em;
+	right: -0.2em;
+	bottom: 0.04em;
 	z-index: 3;
 	min-width: 0.5em;
 	padding: 0.03em 0.08em;
@@ -95,7 +95,7 @@
 	border-radius: 0.15em;
 	background: #1a1208;
 	color: #f3d89b;
-	font-size: 0.42em;
+	font-size: 0.21em;
 	font-weight: bold;
 	line-height: 1.2;
 	text-align: center;
