@@ -1,6 +1,6 @@
 ''This page is a copy of the Sensei's Library page [https://senseis.xmp.net/?PinwheelKo Pinwheel Ko], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: its diagrams are drawn here by {{tl|Goban viewer}} from SGF records. The animated picture of the original is redrawn as a diagram that steps through the cycle.''
 
-'''Pinwheel Ko''', both the name and the position, was invented by Bill Taylor, a mathematician living in New Zealand.
+'''Pinwheel Ko''', both the name and the position, was invented by Bill Taylor, a mathematician living in New Zealand. It is a kind of ko: see [[Ko fight]] and the [[Rules of Go#Ko|ko rule]] on Wikipedia.
 
 <div class="thumb tleft"><div class="thumbinner" style="width:101px">{{Goban viewer
 |sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[3]AB[ba][cb][bc]AW[aa][bb][ac]LB[ab:B][ca:A][cc:C])</nowiki>
