@@ -724,10 +724,8 @@ html.client-nojs .gbv-numbtn {
 	white-space: nowrap;
 	cursor: pointer;
 }
-.gbv-hn:hover,
-.gbv-hn:focus {
-	border-color: var( --color-progressive, #36c );
-	outline: none;
+.gbv-hn:hover {
+	border: 1px solid var( --color-progressive, #36c );
 }
 .gbv-hl::before,
 .gbv-hd::before {
@@ -745,7 +743,7 @@ html.client-nojs .gbv-numbtn {
 	background: #202122;
 }
 .gbv-hcur {
-	border-color: var( --color-progressive, #36c );
+	border: 1px solid var( --color-progressive, #36c );
 	background: var( --background-color-progressive-subtle, #eaf3ff );
 	font-weight: bold;
 }

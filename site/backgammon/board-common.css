@@ -373,10 +373,8 @@ html.client-nojs .bv-bar {
 	white-space: nowrap;
 	cursor: pointer;
 }
-.bv-hn:hover,
-.bv-hn:focus {
-	border-color: var( --color-progressive, #36c );
-	outline: none;
+.bv-hn:hover {
+	border: 1px solid var( --color-progressive, #36c );
 }
 .bv-hl::before,
 .bv-hd::before {
@@ -394,7 +392,7 @@ html.client-nojs .bv-bar {
 	background: #202122;
 }
 .bv-hcur {
-	border-color: var( --color-progressive, #36c );
+	border: 1px solid var( --color-progressive, #36c );
 	background: var( --background-color-progressive-subtle, #eaf3ff );
 	font-weight: bold;
 }
