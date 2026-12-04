@@ -4,7 +4,7 @@
  * one square (a tile), a whole number of pixels (the module sets it inline, as in the Go viewer: see
  * src/go/css/goban.css), and everything is placed in whole em. The board's colours are fixed, like a
  * picture, in both themes: warm wood, the dark squares drawn as spans over the light ones.
- * The pieces are the chess characters of Unicode, filled, in the colour of the side with a thin outline:
+ * The pieces are the chess characters of Unicode, filled, in the colour of the side (white, or a dark grey for black) with a thin dark outline:
  * no image and no SVG. The selector after each glyph (the module adds it) asks for text, not emoji.
  */
 .cv-board {
@@ -58,8 +58,8 @@
 	text-shadow: 1.5px 0 0 #1a1208, -1.5px 0 0 #1a1208, 0 1.5px 0 #1a1208, 0 -1.5px 0 #1a1208, 1.2px 0.8px 0 #1a1208, 1.2px -0.8px 0 #1a1208, -1.2px 0.8px 0 #1a1208, -1.2px -0.8px 0 #1a1208, 0.8px 1.2px 0 #1a1208, -0.8px 1.2px 0 #1a1208, 0.8px -1.2px 0 #1a1208, -0.8px -1.2px 0 #1a1208, 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208, 1px 1px 0 #1a1208, -1px -1px 0 #1a1208, 1px -1px 0 #1a1208, -1px 1px 0 #1a1208;
 }
 .cv-b i {
-	color: #161616;
-	text-shadow: 0 0 1px rgba( 255, 255, 255, 0.45 );
+	color: #4a4a4a;
+	text-shadow: 1.5px 0 0 #111, -1.5px 0 0 #111, 0 1.5px 0 #111, 0 -1.5px 0 #111, 1.2px 0.8px 0 #111, 1.2px -0.8px 0 #111, -1.2px 0.8px 0 #111, -1.2px -0.8px 0 #111, 0.8px 1.2px 0 #111, -0.8px 1.2px 0 #111, 0.8px -1.2px 0 #111, -0.8px -1.2px 0 #111, 1px 0 0 #111, -1px 0 0 #111, 0 1px 0 #111, 0 -1px 0 #111, 1px 1px 0 #111, -1px -1px 0 #111, 1px -1px 0 #111, -1px 1px 0 #111;
 }
 /* coordinates: the file in the bottom right of the squares of the bottom row, the rank in the top left of
    the first column, in the colour of the other kind of square */
@@ -111,5 +111,6 @@
 	text-shadow: 1px 0 0 #1a1208, -1px 0 0 #1a1208, 0 1px 0 #1a1208, 0 -1px 0 #1a1208;
 }
 .cv-cx.cv-b {
-	color: #161616;
+	color: #4a4a4a;
+	text-shadow: 1px 0 0 #111, -1px 0 0 #111, 0 1px 0 #111, 0 -1px 0 #111;
 }
