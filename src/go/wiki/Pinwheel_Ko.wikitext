@@ -1,4 +1,4 @@
-''This page is a copy of the Sensei's Library page [https://senseis.xmp.net/?PinwheelKo Pinwheel Ko], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: its two diagrams are drawn here by {{tl|Goban viewer}} from SGF records. The animated picture of the original is left out.''
+''This page is a copy of the Sensei's Library page [https://senseis.xmp.net/?PinwheelKo Pinwheel Ko], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: its two diagrams are drawn here by {{tl|Goban viewer}} from SGF records. The animated picture of the original is redrawn as a diagram that steps through the cycle.''
 
 '''Pinwheel Ko''', both the name and the position, was invented by Bill Taylor, a mathematician living in New Zealand.
 
@@ -27,6 +27,15 @@ Both sides are committed to the pinwheel here, because if either deviates to kil
 
 {{clear}}
 ----
-''Superko violating cycle: in the absence of any superko rules.'' (The original shows an animated picture here, from [https://towardstengen.files.wordpress.com Towards Tengen].)
+<div class="thumb tleft"><div class="thumbinner" style="width:182px">{{Goban viewer
+|sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[6]AB[ba][da][ab][cb][eb][bc][dc][ad][cd][be]AW[ea][fb][ec][dd][fd][ae][ce][ee][bf][df][ff];B[fa];W[bd];B[fc];W[cc];B[ed];W[ac];B[fe];W[bb];B[ef];W[aa];B[de];W[ca];B[cf];W[db];B[cd];W[ea];B[be];W[fb];B[af];W[ec];B[ad];W[fd];B[bc];W[dd];B[ab];W[ee];B[ba];W[ff];B[cb];W[df];B[dc];W[ce];B[da];W[bf];B[eb];W[ea])</nowiki>
+|move=0
+|info=no
+|play=no
+|width=182px
+}}
+<div class="thumbcaption">Superko violating cycle: in the absence of any superko rules, the 36 moves lead back to the first position. Step through them with the buttons.</div></div></div>
+
+{{clear}}
 
 ''Pinwheel Ko last edited by PJTraill on 17 February 2022 at Sensei's Library.''
