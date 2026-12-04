@@ -475,9 +475,13 @@
 			return;
 		}
 		if ( !S.btn ) {
-			S.btn = row.appendChild( backButton( function () {
+			// a copy of the viewer made after the arrow was drawn (a timeline's views) already has it: it is taken up again
+			S.btn = row.querySelector( '.mjp-back' ) || row.appendChild( backButton( function () {
 				reset( S );
 			} ) );
+			S.btn.onclick = function () {
+				reset( S );
+			};
 		}
 		S.btn.disabled = !on;
 		S.btn.classList[ on ? 'remove' : 'add' ]( 'bv-off' );

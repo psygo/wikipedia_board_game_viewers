@@ -224,7 +224,6 @@
 		// the Pass button and the loop arrow back to the record, in the second row: buttons like those of the bar (.gbv-btn), with
 		// no frame; the arrow is off (gbv-off) until the play has left the record
 		'.gpl-back,.gpl-pass{padding:0;border:0;background:none;font-family:inherit}' +
-		'.gpl-pass{flex:none;padding:0 .75rem}' +
 		'.gpl-back svg{width:1.1rem;height:1.1rem}' +
 		'.gpl-back path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}' +
 		'.gpl-back path+path{fill:currentColor;stroke:none}';
@@ -354,17 +353,22 @@
 			return;
 		}
 		if ( !S.btn ) {
-			S.pass = row.appendChild( document.createElement( 'button' ) );
+			// a copy of the viewer made after the buttons were drawn (a timeline's views) already has them: they are taken up again
+			S.pass = row.querySelector( '.gpl-pass' ) || row.appendChild( document.createElement( 'button' ) );
 			S.pass.type = 'button';
 			S.pass.className = 'gbv-btn gpl-pass';
-			S.pass.textContent = 'Pass';
+			S.pass.textContent = 'P';
 			S.pass.title = 'Pass: the other side plays next';
+			S.pass.setAttribute( 'aria-label', 'Pass' );
 			S.pass.onclick = function () {
 				pass( S );
 			};
-			S.btn = row.appendChild( backButton( function () {
+			S.btn = row.querySelector( '.gpl-back' ) || row.appendChild( backButton( function () {
 				reset( S );
 			} ) );
+			S.btn.onclick = function () {
+				reset( S );
+			};
 		}
 		S.btn.disabled = !on;
 		S.btn.classList[ on ? 'remove' : 'add' ]( 'gbv-off' );
