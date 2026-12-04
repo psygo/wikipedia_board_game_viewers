@@ -139,6 +139,11 @@ Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its 
       <td><a href="src/go/wiki/Ko_fight.wikitext"><code>src/go/wiki/Ko_fight.wikitext</code></a></td>
       <td>no: a copy of the article <a href="https://en.wikipedia.org/wiki/Ko_fight">Ko fight</a> whose diagram is a Goban viewer</td>
     </tr>
+    <tr>
+      <td>a user subpage, e.g. <code>User:Fanaro009/Pinwheel Ko</code></td>
+      <td><a href="src/go/wiki/Pinwheel_Ko.wikitext"><code>src/go/wiki/Pinwheel_Ko.wikitext</code></a></td>
+      <td>no: a copy of the Sensei's Library page <a href="https://senseis.xmp.net/?PinwheelKo">Pinwheel Ko</a> whose two diagrams are Goban viewers</td>
+    </tr>
   </tbody>
 </table>
 

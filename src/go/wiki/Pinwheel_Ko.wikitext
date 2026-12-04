@@ -1,0 +1,32 @@
+''This page is a copy of the Sensei's Library page [https://senseis.xmp.net/?PinwheelKo Pinwheel Ko], made to try the [[User:Fanaro009/Board game viewers|Goban viewer]]: its two diagrams are drawn here by {{tl|Goban viewer}} from SGF records. The animated picture of the original is left out.''
+
+'''Pinwheel Ko''', both the name and the position, was invented by Bill Taylor, a mathematician living in New Zealand.
+
+<div class="thumb tleft"><div class="thumbinner" style="width:101px">{{Goban viewer
+|sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[3]AB[ba][cb][bc]AW[aa][bb][ac]LB[ab:B][ca:A][cc:C])</nowiki>
+|move=end
+|controls=no
+|info=no
+|play=no
+|width=101px
+}}
+<div class="thumbcaption">Pinwheel ko (White to play)</div></div></div>
+This diagram shows a pinwheel ko on a 3x3 board. If White captures at ''A'', then Black must capture at ''B'' in order to avoid losing all his stones, and White must then capture at ''C'', and so on. Under [https://senseis.xmp.net/?JapaneseRules Japanese rules], the position keeps spinning around until the players agree to [https://senseis.xmp.net/?VoidGame void] the game. Under the [https://senseis.xmp.net/?Superko superko] rule, one player will eventually be prohibited from continuing the pinwheel, and so will lose.
+
+{{clear}}
+<div class="thumb tleft"><div class="thumbinner" style="width:213px">{{Goban viewer
+|sgf=<nowiki>(;GM[1]FF[4]CA[UTF-8]SZ[9]AB[ba][bb][ab][ac][cb][cc][dc][cd][ga][ha][hb][ib][hc][fc][gc][gd][fe][ed][bg][cg][cf][dg][ef][ah][bh][bi][ci][fg][gg][gh][hh][ih][ig][hi][gf]AW[ca][da][db][eb][fb][ec][fa][gb][dd][ee][df][ce][be][bd][bc][ad][bf][af][ag][ch][dh][eh][eg][di][fh][fi][gi][hg][hf][ge][he][hd][id][ic][if])</nowiki>
+|move=end
+|controls=no
+|info=no
+|play=no
+|width=213px
+}}
+<div class="thumbcaption">9x9 Pinwheel (White to play)</div></div></div>
+Both sides are committed to the pinwheel here, because if either deviates to kill a one-eyed group, the opponent kills two groups, and wins. (Never mind how we got here.)
+
+{{clear}}
+----
+''Superko violating cycle: in the absence of any superko rules.'' (The original shows an animated picture here, from [https://towardstengen.files.wordpress.com Towards Tengen].)
+
+''Pinwheel Ko last edited by PJTraill on 17 February 2022 at Sensei's Library.''

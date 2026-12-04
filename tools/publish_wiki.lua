@@ -40,6 +40,7 @@ local PAGES = {
 	{ 'Template:Goban viewer', 'src/go/wiki/Goban_viewer.wikitext' },
 	{ 'User:%s/Goban viewer demo', 'src/go/wiki/Goban_viewer_demo.wikitext' },
 	{ 'User:%s/Ko fight', 'src/go/wiki/Ko_fight.wikitext' },
+	{ 'User:%s/Pinwheel Ko', 'src/go/wiki/Pinwheel_Ko.wikitext' },
 	{ 'Module:BoardCommon/styles.css', 'src/common/css/board-common.css' },
 	{ 'Module:BoardCommon', 'src/common/lua/Module_BoardCommon.lua' },
 	{ 'Module:BoardCommon/doc', 'src/common/wiki/Module_BoardCommon__doc.wikitext' },
