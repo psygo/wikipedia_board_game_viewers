@@ -19,6 +19,8 @@ local login = os.getenv( 'WIKI_BOT_USER' ) or keychain( '' ):match( '"acct"<blob
 local password = os.getenv( 'WIKI_BOT_PASSWORD' ) or ( keychain( ' -w' ):gsub( '%s+$', '' ) )
 assert( login and password ~= '', 'set up the login first (see tools/publish_wiki.lua)' )
 assert( not login:find( "'", 1, true ), 'a quote in the login name' )
+-- the two file names go between quotes on curl's command line
+assert( not ( path .. descfile ):find( "'", 1, true ), 'a quote in a file name' )
 local who = login:match( '^(.-)@' ) or login
 os.execute( 'mkdir -p ' .. DIR )
 local jar, answer = DIR .. '/cookies.txt', DIR .. '/answer.json'
@@ -44,8 +46,11 @@ local ok, err = pcall( function()
 		'-F', "'file=@" .. path .. "'" }
 	if flag then cmd[ #cmd + 1 ] = '-F ignorewarnings=1' end
 	cmd[ #cmd + 1 ] = "'" .. API .. "'"
+	os.remove( answer ) -- if curl writes no answer, not the one of the call before (the token) instead
 	os.execute( table.concat( cmd, ' ' ) )
-	local f = assert( io.open( answer, 'rb' ) ); local text = f:read( '*a' ); f:close()
+	local f = io.open( answer, 'rb' )
+	if not f then error( 'no answer from the wiki (curl failed)', 0 ) end
+	local text = f:read( '*a' ); f:close()
 	local res = wiki.decodeJSON( text )
 	if res.error then error( res.error.code .. ': ' .. tostring( res.error.info ), 0 ) end
 	if not res.upload or res.upload.result ~= 'Success' then error( 'upload: ' .. text:sub( 1, 500 ), 0 ) end
