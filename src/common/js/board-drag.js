@@ -1257,6 +1257,32 @@
 		};
 	}() );
 
+	/* The move as the game writes it, for the tree of history=yes (the moves of the reader's play): label( state before, move ). */
+	function files( sq, n ) {
+		return 'abcdefghi'.charAt( sq % n );
+	}
+	GAMES.cv.label = function ( st, m ) {
+		return files( m.from, 8 ) + ( ( m.from >> 3 ) + 1 ) + files( m.to, 8 ) + ( ( m.to >> 3 ) + 1 ) + ( m.promo && m.as ? m.as.toLowerCase() : '' );
+	};
+	GAMES.sv.label = function ( st, m ) {
+		function at( sq ) {
+			return ( 9 - sq % 9 ) + 'abcdefghi'.charAt( ( sq / 9 ) | 0 );
+		}
+		return ( m.drop ? m.drop + '*' : at( m.from ) ) + at( m.to ) + ( m.promo ? '+' : '' );
+	};
+	GAMES.xv.label = GAMES.jv.label = function ( st, m ) {
+		function at( sq ) {
+			return files( sq, 9 ) + ( ( sq / 9 ) | 0 );
+		}
+		return m.pass ? 'pass' : at( m.from ) + at( m.to );
+	};
+	GAMES.dv.label = function ( st, m ) {
+		return m.from + ( m.caps && m.caps.length ? 'x' : '-' ) + m.to;
+	};
+	GAMES.gv.label = function ( st, m ) {
+		return m.from + '/' + m.to;
+	};
+
 	if ( typeof module !== 'undefined' && module.exports ) {
 		module.exports = GAMES;
 	}
@@ -1658,6 +1684,7 @@
 		S.tg = [];
 		S.box.className = S.box.className.replace( /\s*\bbd-on\b/, '' );
 		active.splice( active.indexOf( S ), 1 );
+		fire( S, 'reset' );
 		document.documentElement.className = document.documentElement.className.replace( /\s*\bbd-holding\b/, '' );
 	}
 	function resetAll() {
@@ -1719,8 +1746,15 @@
 		} );
 	}
 
+	// says to the tree of history=yes (the script of the keys) what happened: type is play, reset, and what it asks
+	// of this script is show and revert
+	function fire( S, type, detail ) {
+		var e = document.createEvent( 'CustomEvent' );
+		e.initCustomEvent( 'bvtree:' + type, true, false, detail || {} );
+		S.box.dispatchEvent( e );
+	}
 	function play( S, m, dragged ) {
-		var before = S.eng.pieces( S.st, S.flip ), rects = {};
+		var prior = S.st, before = S.eng.pieces( S.st, S.flip ), rects = {};
 		if ( S.eng.draw ) {
 			// its pieces are not on whole cells (stacks): they slide from where they were drawn
 			Array.prototype.forEach.call( S.layer.querySelectorAll( '[data-slot]' ), function ( n ) {
@@ -1738,6 +1772,7 @@
 		if ( !dragged ) {
 			slide( S, before, S.eng.pieces( S.st, S.flip ), rects );
 		}
+		fire( S, 'play', { label: S.eng.label ? S.eng.label( prior, m ) : '', snap: { st: S.st, last: S.last } } );
 	}
 	function choose( S, ms, dragged ) {
 		if ( ms.length === 1 ) {
@@ -1891,6 +1926,33 @@
 	document.addEventListener( 'pointerdown', down );
 	document.addEventListener( 'pointermove', move );
 	document.addEventListener( 'pointerup', up );
+	// the tree of history=yes: a click on a node of the play shows its position, one on a node of the record ends the play
+	document.addEventListener( 'bvtree:show', function ( e ) {
+		var S = get( e.target ), sn = e.detail && e.detail.snap;
+		if ( !S || !sn ) {
+			return;
+		}
+		if ( !S.layer ) {
+			if ( !sync( S ) ) {
+				return;
+			}
+			start( S );
+		}
+		S.st = sn.st;
+		S.last = sn.last;
+		S.mv = null;
+		S.sel = null;
+		S.choice = null;
+		S.tg = [];
+		S.branched = true;
+		draw( S );
+	} );
+	document.addEventListener( 'bvtree:revert', function ( e ) {
+		var S = get( e.target );
+		if ( S ) {
+			reset( S );
+		}
+	} );
 	document.addEventListener( 'pointercancel', function ( e ) {
 		active.forEach( function ( S ) {
 			if ( S.drag && S.drag.id === e.pointerId ) {

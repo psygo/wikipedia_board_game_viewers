@@ -195,5 +195,13 @@ in the colour of the side that moved and the move as the game writes it (chess: 
 Go: the point, `Q16`). The node of the position shown is marked. The row is plain HTML, so without the optional
 script it is the list of the moves; with `goban-keys.js` / `board-keys.js` a node is a button that goes to its
 position by pressing the viewer's ‹ › buttons, and the mark follows the reader (a `MutationObserver` on the class
-of the bars). Up to 400 positions. The row follows the main line only: a variation is not a position the viewers
-have (see `TODO.md`).
+of the bars). Up to 400 positions. The record's own variations are not in the tree: a variation is not a position
+the viewers have (see `TODO.md`).
+
+The tree grows with the reader's play. The play scripts (`board-drag.js`, the Go part of `goban-keys.js`) tell the
+tree script what was played, by DOM events on the viewer: `bvtree:play` (`gbvtree:play` for Go) with the move as the
+game writes it, the side (Go) and a snapshot of the position, and `bvtree:reset` when the play ends; the tree script
+answers a click on a node with `bvtree:show` (restore this snapshot) or `bvtree:revert` (end the play, go to the
+record's position). A move that is not the record's next one (or one already in the tree) is a branch: the tree is
+laid out in rows by lanes (`span` and `place` in the script: a node, its branches each whole, then the line goes
+on), with a line for each node drawn by the script. Mahjong's play (`mahjong-play.js`) does not report its moves.

@@ -374,6 +374,7 @@ html.client-nojs .bv-bar {
 	line-height: 1;
 }
 .bv-hn {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 0.45em;
@@ -384,6 +385,17 @@ html.client-nojs .bv-bar {
 	color: var( --color-subtle, #54595d );
 	cursor: pointer;
 	background: linear-gradient( #a2a9b1, #a2a9b1 ) no-repeat 0.85em 0 / 2px 100%;
+}
+/* with branches (the script draws the lines, one for each node, and the rows by lanes) */
+.bv-hlanes {
+	overflow-x: auto;
+}
+.bv-hlanes .bv-hn {
+	background: none;
+}
+.bv-hline {
+	position: absolute;
+	background: #a2a9b1;
 }
 .bv-hn:first-child {
 	background-position: 0.85em 100%;

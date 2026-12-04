@@ -149,6 +149,41 @@ counts( 'dv', 'start', 'B:W21,22,23,24,25,26,27,28,29,30,31,32:B1,2,3,4,5,6,7,8,
 	eq( 'go a ko: elsewhere first, then it can', GO.play( r.b, cols, rows, 'B', at( 2, 1 ), -1 ) !== null, true );
 }() );
 
+
+// the labels of the moves, for the tree of history=yes
+( function () {
+	function find( eng, st, f ) {
+		return eng.moves( st ).filter( f )[ 0 ];
+	}
+	var st = G.cv.parse( CHESS ), m = find( G.cv, st, function ( x ) {
+		return x.from === 12 && x.to === 28;
+	} );
+	eq( 'label chess e2e4', G.cv.label( st, m ), 'e2e4' );
+	st = G.cv.parse( '8/P7/8/8/8/8/8/k6K w - -' );
+	m = find( G.cv, st, function ( x ) {
+		return x.promo && x.as === 'Q';
+	} );
+	eq( 'label chess promotion', G.cv.label( st, m ), 'a7a8q' );
+	st = G.sv.parse( '4k4/9/9/9/9/9/9/9/4K4 b P' );
+	m = find( G.sv, st, function ( x ) {
+		return x.drop && x.to === 31;
+	} );
+	eq( 'label shogi drop', G.sv.label( st, m ), 'P*5d' );
+	st = G.sv.parse( 'lnsgkgsnl/1r5b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL b -' );
+	m = find( G.sv, st, function ( x ) {
+		return x.from === 56 && x.to === 47;
+	} );
+	eq( 'label shogi 7g7f', G.sv.label( st, m ), '7g7f' );
+	st = G.dv.parse( 'B:W21,22,23,24,25,26,27,28,29,30,31,32:B1,2,3,4,5,6,7,8,9,10,11,12' );
+	m = G.dv.moves( st )[ 0 ];
+	eq( 'label checkers', /^\d+-\d+$/.test( G.dv.label( st, m ) ), true );
+	st = G.xv.parse( 'rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR w' );
+	m = G.xv.moves( st ).filter( function ( x ) {
+		return G.xv.label( st, x ) === 'h2e2';
+	} )[ 0 ];
+	eq( 'label xiangqi h2e2 exists', !!m, true );
+}() );
+
 console.log( checks + ' checks' );
 if ( failed ) {
 	console.log( 'FAILED: ' + failed );

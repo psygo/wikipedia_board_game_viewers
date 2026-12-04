@@ -245,6 +245,15 @@
 		b.onclick = onclick;
 		return b;
 	}
+	var LETTERS = 'ABCDEFGHJKLMNOPQRST';
+	// says to the tree of history=yes (below) what the reader played: the move, the side (l: White, d: Black) and the position
+	function say( S, side, label ) {
+		var st = S.st, e = document.createEvent( 'CustomEvent' );
+		e.initCustomEvent( 'gbvtree:play', true, false, { label: label, side: side, snap: {
+			b: st.b.slice(), turn: st.turn, ko: st.ko, caps: { B: st.caps.B, W: st.caps.W }, last: st.last, passes: st.passes
+		} } );
+		S.box.dispatchEvent( e );
+	}
 	function el( tag, cls, parent ) {
 		var e = document.createElement( tag );
 		e.className = cls;
@@ -321,6 +330,7 @@
 			S.st.ko = S.st.last = -1;
 			S.st.passes++;
 			draw( S );
+			say( S, S.st.turn === 'B' ? 'l' : 'd', 'pass' );
 		};
 		// the play has left the record (a stone or a pass): the loop arrow back to it
 		if ( !S.back ) {
@@ -352,6 +362,9 @@
 		S.layer = S.msg = S.st = S.back = null;
 		S.box.classList.remove( 'gpl-on' );
 		active.splice( active.indexOf( S ), 1 );
+		var e = document.createEvent( 'CustomEvent' );
+		e.initCustomEvent( 'gbvtree:reset', true, false, {} );
+		S.box.dispatchEvent( e );
 	}
 	function resetAll() {
 		active.slice().forEach( reset );
@@ -397,6 +410,7 @@
 		st.turn = st.turn === 'B' ? 'W' : 'B';
 		draw( S );
 		ghost( S, -1 );
+		say( S, ( st.turn === 'B' ? 'l' : 'd' ), LETTERS.charAt( i % S.cols ) + ( S.rows - ( i - i % S.cols ) / S.cols ) );
 	} );
 	var hovered = null;
 	document.addEventListener( 'pointermove', function ( e ) {
@@ -407,6 +421,24 @@
 		hovered = S;
 		if ( S && e.pointerType !== 'touch' ) {
 			ghost( S, pointAt( S, e ) );
+		}
+	} );
+	// the tree of history=yes: a click on a node of the play shows its position, one on a node of the record ends the play
+	document.addEventListener( 'gbvtree:show', function ( e ) {
+		var grid = e.target.querySelector && e.target.querySelector( '.gbv-grid[data-go]' ), S = grid && boardOf( grid ), sn = e.detail && e.detail.snap;
+		if ( !S || !sn ) {
+			return;
+		}
+		if ( !S.layer ) {
+			start( S );
+		}
+		S.st = { b: sn.b.slice(), turn: sn.turn, ko: sn.ko, caps: { B: sn.caps.B, W: sn.caps.W }, last: sn.last, passes: sn.passes };
+		draw( S );
+	} );
+	document.addEventListener( 'gbvtree:revert', function ( e ) {
+		var grid = e.target.querySelector && e.target.querySelector( '.gbv-grid[data-go]' ), S = grid && boardOf( grid );
+		if ( S ) {
+			reset( S );
 		}
 	} );
 	// a button of a viewer, the arrow keys or Escape: back to the record (before the viewer shows another position)
@@ -627,13 +659,17 @@
 }() );
 
 /*
- * History: the column of nodes of a viewer made with history=yes (gbv-hist). With this script a node is a button that
- * goes to its position, by pressing the buttons of the viewer (‹ ›), and the node of the position shown is
- * marked as the reader steps. Without it the row is the list of the moves.
+ * History: the tree of a viewer made with history=yes (gbv-hist). With this script a node is a button that goes to
+ * its position, by pressing the buttons of the viewer (‹ ›), and the node of the position shown is marked as the
+ * reader steps. And the tree grows with the reader's play (the play script of the viewer says each move in a
+ * gbvtree:play event): a move that is not the record's next one is a branch, drawn in a lane of its own at the right
+ * of the line it leaves, and a click on a node of it shows the position of the play there (gbvtree:show); a click on
+ * a node of the record ends the play (gbvtree:revert). Without this script the column is the list of the moves.
  */
 ( function () {
 	var BOX = '.gbv';
 	var P = 'gbv';
+	var ROW = 1.9, STEP = 1.4, X0 = 0.9, MAXPLAY = 400; // em of the column: a row, a lane, the first lane's line
 	if ( typeof document === 'undefined' || typeof window === 'undefined' || !document.querySelectorAll || !document.addEventListener ) {
 		return;
 	}
@@ -645,10 +681,127 @@
 		return m ? parseInt( m[ 1 ], 10 ) : -1;
 	}
 
+	function fire( box, type, detail ) {
+		var e = document.createEvent( 'CustomEvent' );
+		e.initCustomEvent( type, true, false, detail || {} );
+		box.dispatchEvent( e );
+	}
+
+	// the tree of a viewer: the nodes of the record (the main line, written by the module) and those of the play
+	function model( box ) {
+		if ( box.__tree !== undefined ) {
+			return box.__tree;
+		}
+		var row = box.querySelector( '.' + P + '-hist' ), t = null, re = new RegExp( '\\s*\\b' + P + '-hcur\\b' );
+		if ( row ) {
+			t = { box: box, row: row, main: [], all: [], cur: null, playing: false, lanes: false };
+			Array.prototype.forEach.call( row.querySelectorAll( '.' + P + '-hn' ), function ( el ) {
+				var s = parseInt( el.getAttribute( 'data-s' ), 10 );
+				t.main[ s ] = { s: s, id: -1, html: el.innerHTML, text: el.textContent, cls: el.className.replace( re, '' ), kids: [], parent: s > 0 ? t.main[ s - 1 ] : null, snap: null };
+				if ( s > 0 && t.main[ s - 1 ] ) {
+					t.main[ s - 1 ].kids.push( t.main[ s ] );
+				}
+			} );
+			if ( !t.main[ 0 ] ) {
+				t = null;
+			}
+		}
+		box.__tree = t;
+		return t;
+	}
+
+	function nodeOf( t, el ) {
+		var b = el.getAttribute( 'data-b' );
+		return b !== null ? t.all[ parseInt( b, 10 ) ] : t.main[ parseInt( el.getAttribute( 'data-s' ), 10 ) ];
+	}
+
+	// the lanes a subtree needs at the right of its own: the branches of a node (all its children but the first, which
+	// goes on in the node's lane) each take the next lanes, one after the other
+	function span( n ) {
+		var i, o = 1, s = 0, k;
+		n.off = [];
+		for ( i = 1; i < n.kids.length; i++ ) {
+			n.off[ i ] = o;
+			o += span( n.kids[ i ] ) + 1;
+			s = o - 1;
+		}
+		k = n.kids[ 0 ] ? span( n.kids[ 0 ] ) : 0;
+		return ( n.sp = Math.max( s, k ) );
+	}
+	// the rows: a node, its branches (each whole), then the line goes on
+	function place( n, lane, order ) {
+		var i;
+		while ( n ) {
+			n.lane = lane;
+			n.row = order.length;
+			order.push( n );
+			for ( i = 1; i < n.kids.length; i++ ) {
+				place( n.kids[ i ], lane + n.off[ i ], order );
+			}
+			n = n.kids[ 0 ];
+		}
+	}
+	function line( t, left, top, w, h ) {
+		var d = document.createElement( 'span' );
+		d.className = P + '-hline';
+		d.style.left = 'calc(' + left + 'em - 1px)';
+		d.style.top = 'calc(' + top + 'em - ' + ( h === 0 ? 1 : 0 ) + 'px)';
+		d.style.width = w === 0 ? '2px' : 'calc(' + w + 'em + 2px)';
+		d.style.height = h === 0 ? '2px' : h + 'em';
+		t.row.appendChild( d );
+	}
+
+	// draws the column again from the tree: with lanes, once there is a branch
+	function render( t ) {
+		var order = [], i, n, p, el, x = function ( l ) {
+			return X0 + l * STEP;
+		};
+		span( t.main[ 0 ] );
+		place( t.main[ 0 ], 0, order );
+		t.row.textContent = '';
+		if ( !t.lanes ) {
+			t.lanes = true;
+			t.row.className += ' ' + P + '-hlanes';
+		}
+		for ( i = 1; i < order.length; i++ ) {
+			n = order[ i ];
+			p = n.parent;
+			if ( n.lane !== p.lane ) {
+				// a branch: a line at its own row from the line it leaves (which runs on past the branches, to the node that goes on)
+				line( t, x( p.lane ), ( n.row + 0.5 ) * ROW, x( n.lane ) - x( p.lane ), 0 );
+			} else {
+				line( t, x( n.lane ), ( p.row + 0.5 ) * ROW, 0, ( n.row - p.row ) * ROW );
+			}
+		}
+		for ( i = 0; i < order.length; i++ ) {
+			n = order[ i ];
+			el = document.createElement( 'span' );
+			el.className = n.cls;
+			el.setAttribute( n.id < 0 ? 'data-s' : 'data-b', n.id < 0 ? n.s : n.id );
+			el.setAttribute( 'role', 'button' );
+			el.setAttribute( 'tabindex', '0' );
+			el.style.paddingLeft = 0.2 + n.lane * STEP + 'em';
+			if ( n.id < 0 ) {
+				el.innerHTML = n.html;
+			} else {
+				el.textContent = n.text;
+			}
+			t.row.appendChild( el );
+		}
+	}
+
+	// marks the node of the position shown (or of the play), and returns its element
 	function mark( box ) {
-		var s = shown( box ), list = box.querySelectorAll( '.' + P + '-hn' ), i, on, cur = null;
+		var t = model( box ), list, i, on, cur = null;
+		if ( !t ) {
+			return null;
+		}
+		if ( !t.playing ) {
+			t.cur = t.main[ shown( box ) ] || t.cur;
+		}
+		list = t.row.querySelectorAll( '.' + P + '-hn' );
 		for ( i = 0; i < list.length; i++ ) {
-			on = parseInt( list[ i ].getAttribute( 'data-s' ), 10 ) === s;
+			on = nodeOf( t, list[ i ] ) === t.cur;
 			if ( on ) {
 				cur = list[ i ];
 			}
@@ -671,8 +824,92 @@
 			b.click();
 			s = shown( box );
 		}
+	}
+
+	function choose( box, el ) {
+		var t = model( box ), n = t && nodeOf( t, el );
+		if ( !n ) {
+			return;
+		}
+		if ( n.snap ) {
+			fire( box, P + 'tree:show', { snap: n.snap } );
+			t.playing = true;
+			t.cur = n;
+		} else {
+			fire( box, P + 'tree:revert' ); // the play, if any, ends (and says so: the tree is no longer playing)
+			t.playing = false;
+			go( box, n.s );
+			t.cur = n;
+		}
 		mark( box );
 	}
+
+	// the class of the dot of a move: the opposite of its parent's (at the start, the record's first move's)
+	function sideOf( t, p, d ) {
+		var from, m;
+		if ( d.side ) {
+			return ' ' + P + '-h' + d.side;
+		}
+		from = p.s === 0 && t.main[ 1 ] ? t.main[ 1 ].cls : p.cls;
+		m = new RegExp( P + '-h([ld])(?:\\s|$)' ).exec( from );
+		if ( !m ) {
+			return '';
+		}
+		return ' ' + P + '-h' + ( p.s === 0 ? m[ 1 ] : ( m[ 1 ] === 'l' ? 'd' : 'l' ) );
+	}
+
+	function last( s ) {
+		var w = ( s || '' ).replace( /\s+$/, '' ).split( /\s+/ );
+		return w[ w.length - 1 ];
+	}
+
+	document.addEventListener( P + 'tree:play', function ( e ) {
+		var box = e.target.closest ? e.target.closest( BOX ) : null, t = box && model( box ), d = e.detail || {}, p, i, n, kid;
+		if ( !t || !d.label ) {
+			return;
+		}
+		if ( !t.playing ) {
+			t.cur = t.main[ shown( box ) ] || t.main[ 0 ];
+			t.playing = true;
+		}
+		p = t.cur;
+		kid = p.kids[ 0 ];
+		// the record's next move played again: the play stays on the line of the record
+		if ( kid && !kid.snap && last( kid.text ) === d.label ) {
+			t.cur = kid;
+			mark( box );
+			return;
+		}
+		for ( i = 0; i < p.kids.length; i++ ) {
+			if ( p.kids[ i ].snap && p.kids[ i ].text === d.label ) {
+				p.kids[ i ].snap = d.snap;
+				t.cur = p.kids[ i ];
+				mark( box );
+				return;
+			}
+		}
+		if ( t.all.length >= MAXPLAY ) {
+			return;
+		}
+		n = { s: -1, id: t.all.length, text: d.label, html: null, cls: P + '-hn' + sideOf( t, p, d ), kids: [], parent: p, snap: d.snap };
+		t.all.push( n );
+		p.kids.push( n );
+		t.cur = n;
+		render( t );
+		mark( box );
+		var cur = t.row.querySelector( '.' + P + '-hcur' );
+		if ( cur && t.row.scrollHeight > t.row.clientHeight ) {
+			t.row.scrollTop = Math.max( 0, cur.offsetTop - t.row.clientHeight / 2 );
+		}
+	} );
+	// the play ended (the loop arrow, a button, a key): the position shown is the record's
+	document.addEventListener( P + 'tree:reset', function ( e ) {
+		var box = e.target.closest ? e.target.closest( BOX ) : null, t = box && model( box );
+		if ( t ) {
+			t.playing = false;
+			mark( box );
+		}
+	} );
 
 	function setup( box ) {
 		var row = box.querySelector( '.' + P + '-hist' );
@@ -680,10 +917,11 @@
 			return;
 		}
 		row.setAttribute( 'data-hs', '1' );
+		model( box );
 		row.addEventListener( 'click', function ( e ) {
 			var t = e.target.closest ? e.target.closest( '.' + P + '-hn' ) : null;
 			if ( t && row.contains( t ) ) {
-				go( box, parseInt( t.getAttribute( 'data-s' ), 10 ) );
+				choose( box, t );
 			}
 		} );
 		row.addEventListener( 'keydown', function ( e ) {
@@ -691,7 +929,7 @@
 			if ( ( e.key === 'Enter' || e.key === ' ' ) && t.classList && t.classList.contains( P + '-hn' ) ) {
 				e.preventDefault();
 				e.stopPropagation();
-				go( box, parseInt( t.getAttribute( 'data-s' ), 10 ) );
+				choose( box, t );
 			}
 		} );
 		if ( window.MutationObserver ) {
