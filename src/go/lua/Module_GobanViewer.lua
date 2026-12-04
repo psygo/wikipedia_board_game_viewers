@@ -32,6 +32,7 @@
 --   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 2.1em per
 --             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
+--   frame     yes/no: a frame like an image thumbnail's (border, padding, background) around the board and its caption. Default no.
 --   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
 --             move) and « » cost bytes on every move, ⏮ ⏭ more as the game goes on: a board gets
@@ -811,6 +812,7 @@ local function build( args )
 	if not ( { none = true, left = true, right = true, center = true } )[ align ] then
 		fail( 'align=' .. align .. ': none, left, right or center' )
 	end
+	local boxed = flag( args.frame, false )
 	local id = trim( args.id )
 	if id and not id:match( '^%w+$' ) then fail( 'id=' .. id .. ': letters and digits only' ) end
 	-- nil: the default step, within the budget; false: no « »; a number: that step, whatever the size
@@ -862,7 +864,7 @@ local function build( args )
 	end
 	local caption = trim( args.caption )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, ' style="width:', width, ';', g.size, '">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, ' style="width:', width, ';', g.size, '">',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',
 		numbersFlag or '',

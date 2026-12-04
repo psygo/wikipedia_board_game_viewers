@@ -62,6 +62,8 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>align</code> || <code>none</code>, <code>left</code>, <code>right</code> or <code>center</code>. || none
 |-
+| <code>frame</code> || <code>yes</code> or <code>no</code>: a frame like the one of an image thumbnail (border, padding, background) around the board and its <code>caption</code>, which goes inside it. With <code>align=right</code> it takes the place of <code>&#91;&#91;File:…&#124;thumb&#124;right&#93;&#93;</code>. Use a pixel <code>width</code>: the frame is then 8 px wider than the board. || no
+|-
 | <code>jump</code> || How many moves « » skip, or <code>no</code> for no « ». Each button lists what changes on the board, on every move: « » cost about 900 bytes per move (more than doubling a long game), ⏮ ⏭ more as the game goes on. A board gets both when it stays under 200,000 bytes, else only « », else neither; a number given here keeps « » whatever their size: with <code>jump=10</code> a 268-move game is 416 KB of HTML, about 40% of the page's limit through the template. || 10
 |-
 | <code>comments</code> || <code>yes</code> or <code>no</code>: the record's comments (<code>C</code>) in a box under the board. || yes

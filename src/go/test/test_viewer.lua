@@ -454,6 +454,9 @@ has( 'width in px is a most: the board of whole odd tiles plus 2 px', build( { s
 for _, c in ipairs( { { 191, 191 }, { 200, 191 }, { 224, 191 }, { 225, 225 }, { 258, 225 }, { 259, 259 }, { 157, 157 }, { 189, 157 } } ) do
 	has( 'a 17 x 17 board in ' .. c[ 1 ] .. 'px is ' .. c[ 2 ] .. 'px wide', build( { sgf = '(;SZ[17];B[ee])', width = c[ 1 ] .. 'px' } ), 'style="width:' .. c[ 2 ] .. 'px;' )
 end
+has( 'frame=yes: the class of the framed viewer', build( { sgf = '(;SZ[9];B[ee])', frame = 'yes' } ), 'class="gbv gbv-boxed"' )
+has( 'frame with align', build( { sgf = '(;SZ[9];B[ee])', frame = 'yes', align = 'right' } ), 'class="gbv gbv-right gbv-boxed"' )
+check( 'no frame by default', not build( { sgf = '(;SZ[9];B[ee])' } ):find( 'gbv-boxed', 1, true ) )
 has( 'size is the same parameter', build( { sgf = '(;SZ[9];B[ee])', size = '30em' } ), 'style="width:30em;' )
 has( 'caption is wikitext', html, "<div class=\"gbv-caption\">A ''caption''</div>" )
 

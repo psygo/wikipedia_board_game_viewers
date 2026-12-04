@@ -42,6 +42,19 @@
 	clear: right;
 	margin: 0.5em 0 1em 1.4em;
 }
+/* frame=yes: the frame of an image thumbnail. The viewer is as wide as its board plus 2 px (see the
+   module), so 2 px of padding on each side and the border make 4 px from the frame to the board, as around a
+   picture. The caption is inside, under the board. */
+.gbv-boxed {
+	box-sizing: content-box;
+	padding: 3px 2px;
+	border: 1px solid var( --border-color-base, #a2a9b1 );
+	background: var( --background-color-interactive-subtle, #f8f9fa );
+}
+.gbv-boxed > .gbv-caption {
+	margin-top: 3px;
+	text-align: center;
+}
 .gbv-center {
 	margin-left: auto;
 	margin-right: auto;
