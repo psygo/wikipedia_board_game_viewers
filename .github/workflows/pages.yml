@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # the list of the run's artifacts (the wait before deploy-pages)
   pages: write
   id-token: write
 
@@ -32,5 +33,19 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
+      # deploy-pages looks the artifact up in the run's list of artifacts, which can lag behind the upload: about half a
+      # second after the upload was finalized it sometimes found none ("Fetching artifact metadata failed", "Found 0
+      # artifact(s)"). Wait until the list has it, for at most a minute.
+      - name: Wait until the artifact is listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.total_count' || echo 0)
+            if [ "${n:-0}" -ge 1 ]; then echo "listed after $i look(s)"; exit 0; fi
+            sleep 2
+          done
+          echo "::error::the github-pages artifact is still not listed after a minute"
+          exit 1
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
