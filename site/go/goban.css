@@ -557,7 +557,8 @@
 }
 /* no focus ring after a click of the mouse: the optional key script marks the viewer gbv-mouse, and
    takes the mark away when the Tab key is used (TemplateStyles rejects :focus) */
-.gbv-mouse .gbv-btn:focus {
+.gbv-mouse .gbv-btn:focus,
+.gbv-mouse .gbv-hn:focus {
 	outline: none;
 }
 .gbv-btn.gbv-off {
@@ -705,19 +706,19 @@ html.client-nojs .gbv-numbtn {
 /* a column of nodes in the board's frame, outside it on the right (room is made by the viewer's margin): a diamond
    for the start, a dot in the colour of the side that moved, the move beside it; the position shown is larger. */
 .gbv-tree {
-	margin-right: calc( 8.8em * var( --hs, 1 ) );
-	max-width: calc( 100% - 8.8em * var( --hs, 1 ) );
+	margin-right: calc( 9.8em * var( --hs, 1 ) );
+	max-width: calc( 100% - 9.8em * var( --hs, 1 ) );
 }
 /* floated right: the tree stays at the right of the board, so the viewer keeps room for it at its right */
 .gbv-right.gbv-tree {
-	margin-right: calc( 8.8em * var( --hs, 1 ) );
+	margin-right: calc( 9.8em * var( --hs, 1 ) );
 }
 .gbv-hist {
 	position: absolute;
 	top: 0;
 	bottom: 0;
 	left: 100%;
-	width: 8em;
+	width: 9em;
 	margin-left: 1em;
 	overflow-x: hidden;
 	overflow-y: auto;
@@ -742,6 +743,7 @@ html.client-nojs .gbv-numbtn {
 	overflow-x: auto;
 }
 .gbv-hlanes .gbv-hn {
+	position: absolute;
 	background: none;
 }
 .gbv-hline {

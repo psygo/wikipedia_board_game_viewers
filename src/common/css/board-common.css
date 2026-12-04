@@ -173,7 +173,8 @@
 }
 /* no focus ring after a click of the mouse: the optional key script marks the viewer bv-mouse, and
    takes the mark away when the Tab key is used (TemplateStyles rejects :focus) */
-.bv-mouse .bv-btn:focus {
+.bv-mouse .bv-btn:focus,
+.bv-mouse .bv-hn:focus {
 	outline: none;
 }
 .bv-btn.bv-off {
@@ -354,19 +355,19 @@ html.client-nojs .bv-bar {
 /* a column of nodes in the board's frame, outside it on the right (room is made by the viewer's margin): a diamond
    for the start, a dot in the colour of the side that moved, the move beside it; the position shown is larger. */
 .bv-tree {
-	margin-right: calc( 8.8em * var( --hs, 1 ) );
-	max-width: calc( 100% - 8.8em * var( --hs, 1 ) );
+	margin-right: calc( 9.8em * var( --hs, 1 ) );
+	max-width: calc( 100% - 9.8em * var( --hs, 1 ) );
 }
 /* floated right: the tree stays at the right of the board, so the viewer keeps room for it at its right */
 .bv-right.bv-tree {
-	margin-right: calc( 8.8em * var( --hs, 1 ) );
+	margin-right: calc( 9.8em * var( --hs, 1 ) );
 }
 .bv-hist {
 	position: absolute;
 	top: 0;
 	bottom: 0;
 	left: 100%;
-	width: 8em;
+	width: 9em;
 	margin-left: 1em;
 	overflow-x: hidden;
 	overflow-y: auto;
@@ -391,6 +392,7 @@ html.client-nojs .bv-bar {
 	overflow-x: auto;
 }
 .bv-hlanes .bv-hn {
+	position: absolute;
 	background: none;
 }
 .bv-hline {

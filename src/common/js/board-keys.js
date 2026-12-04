@@ -61,6 +61,14 @@
 		return button && !button.classList.contains( 'bv-off' ) ? button : null;
 	}
 
+	// a press of the mouse (or a finger) in the viewer: no focus ring until the Tab key is used
+	document.addEventListener( 'pointerdown', function ( e ) {
+		var frame = e.target.closest && e.target.closest( '.bv-frame' );
+		if ( frame ) {
+			frame.classList.add( 'bv-mouse' );
+		}
+	}, true );
+
 	document.addEventListener( 'click', function ( e ) {
 		var button = e.target.closest && e.target.closest( '.bv-btn' );
 		if ( !button ) {
@@ -96,6 +104,7 @@
 			return;
 		}
 		e.preventDefault();
+		frame.classList.add( 'bv-mouse' );
 		var back = e.key === 'ArrowLeft';
 		var step = back ? 'prev' : 'next';
 		var jump = e.shiftKey && live( frame, back ? 'back' : 'fwd' );
@@ -194,7 +203,7 @@
 ( function () {
 	var BOX = '.bv';
 	var P = 'bv';
-	var ROW = 1.9, STEP = 1.4, X0 = 0.9, MAXPLAY = 400; // em of the column: a row, a lane, the first lane's line
+	var ROW = 1.9, STEP = 4.4, X0 = 0.9, MAXPLAY = 400; // em of the column: a row, a lane, the first lane's line
 	if ( typeof document === 'undefined' || typeof window === 'undefined' || !document.querySelectorAll || !document.addEventListener ) {
 		return;
 	}
@@ -229,6 +238,8 @@
 			} );
 			if ( !t.main[ 0 ] ) {
 				t = null;
+			} else {
+				t.numbered = !!( t.main[ 1 ] && /^\d+\.\s/.test( t.main[ 1 ].text ) ); // Go: "12. Q16"
 			}
 		}
 		box.__tree = t;
@@ -240,49 +251,61 @@
 		return b !== null ? t.all[ parseInt( b, 10 ) ] : t.main[ parseInt( el.getAttribute( 'data-s' ), 10 ) ];
 	}
 
-	// the lanes a subtree needs at the right of its own: the branches of a node (all its children but the first, which
-	// goes on in the node's lane) each take the next lanes, one after the other
+	// the lanes a subtree needs at the right of its own lane: the line goes on in the node's lane, and the branches (its
+	// other children) take the lanes after those of the line's own branches
 	function span( n ) {
-		var i, o = 1, s = 0, k;
+		var k0 = n.kids[ 0 ] ? span( n.kids[ 0 ] ) : 0, o = k0 + 1, w = k0, i;
 		n.off = [];
 		for ( i = 1; i < n.kids.length; i++ ) {
 			n.off[ i ] = o;
-			o += span( n.kids[ i ] ) + 1;
-			s = o - 1;
+			w = o + span( n.kids[ i ] );
+			o = w + 1;
 		}
-		k = n.kids[ 0 ] ? span( n.kids[ 0 ] ) : 0;
-		return ( n.sp = Math.max( s, k ) );
+		return ( n.sp = w );
 	}
-	// the rows: a node, its branches (each whole), then the line goes on
-	function place( n, lane, order ) {
+	// the rows are the depth of the node: a branch starts on the row of the node that goes on, in a lane at its right
+	function place( n, lane, row, order ) {
 		var i;
 		while ( n ) {
 			n.lane = lane;
-			n.row = order.length;
+			n.row = row++;
 			order.push( n );
 			for ( i = 1; i < n.kids.length; i++ ) {
-				place( n.kids[ i ], lane + n.off[ i ], order );
+				place( n.kids[ i ], lane + n.off[ i ], row, order );
 			}
 			n = n.kids[ 0 ];
 		}
 	}
-	function line( t, left, top, w, h ) {
-		var d = document.createElement( 'span' );
+	// a line (a vertical one, or a slanted one for a branch) from the dot of a node to the dot of its child
+	function line( t, x1, y1, x2, y2 ) {
+		var d = document.createElement( 'span' ), dx = x2 - x1, dy = y2 - y1;
 		d.className = P + '-hline';
-		d.style.left = 'calc(' + left + 'em - 1px)';
-		d.style.top = 'calc(' + top + 'em - ' + ( h === 0 ? 1 : 0 ) + 'px)';
-		d.style.width = w === 0 ? '2px' : 'calc(' + w + 'em + 2px)';
-		d.style.height = h === 0 ? '2px' : h + 'em';
+		d.style.left = 'calc(' + x1 + 'em - ' + ( dx === 0 ? 1 : 0 ) + 'px)';
+		d.style.top = 'calc(' + y1 + 'em' + ( dx === 0 ? '' : ' - 1px' ) + ')';
+		if ( dx === 0 ) {
+			d.style.width = '2px';
+			d.style.height = dy + 'em';
+		} else {
+			d.style.width = Math.sqrt( dx * dx + dy * dy ) + 'em';
+			d.style.height = '2px';
+			d.style.transformOrigin = '0 50%';
+			d.style.transform = 'rotate(' + Math.atan2( dy, dx ) + 'rad)';
+		}
 		t.row.appendChild( d );
 	}
 
-	// draws the column again from the tree: with lanes, once there is a branch
+	// draws the column again from the tree, by lanes
 	function render( t ) {
 		var order = [], i, n, p, el, x = function ( l ) {
 			return X0 + l * STEP;
+		}, y = function ( r ) {
+			return ( r + 0.5 ) * ROW;
 		};
 		span( t.main[ 0 ] );
-		place( t.main[ 0 ], 0, order );
+		place( t.main[ 0 ], 0, 0, order );
+		order.sort( function ( a, b ) {
+			return a.row - b.row || a.lane - b.lane;
+		} );
 		t.row.textContent = '';
 		if ( !t.lanes ) {
 			t.lanes = true;
@@ -291,12 +314,7 @@
 		for ( i = 1; i < order.length; i++ ) {
 			n = order[ i ];
 			p = n.parent;
-			if ( n.lane !== p.lane ) {
-				// a branch: a line at its own row from the line it leaves (which runs on past the branches, to the node that goes on)
-				line( t, x( p.lane ), ( n.row + 0.5 ) * ROW, x( n.lane ) - x( p.lane ), 0 );
-			} else {
-				line( t, x( n.lane ), ( p.row + 0.5 ) * ROW, 0, ( n.row - p.row ) * ROW );
-			}
+			line( t, x( p.lane ), y( p.row ), x( n.lane ), y( n.row ) );
 		}
 		for ( i = 0; i < order.length; i++ ) {
 			n = order[ i ];
@@ -305,13 +323,43 @@
 			el.setAttribute( n.id < 0 ? 'data-s' : 'data-b', n.id < 0 ? n.s : n.id );
 			el.setAttribute( 'role', 'button' );
 			el.setAttribute( 'tabindex', '0' );
-			el.style.paddingLeft = 0.2 + n.lane * STEP + 'em';
+			el.style.top = n.row * ROW + 'em';
+			el.style.left = n.lane * STEP + 'em';
 			if ( n.id < 0 ) {
 				el.innerHTML = n.html;
 			} else {
-				el.textContent = n.text;
+				el.textContent = ( t.numbered ? depth( n ) + '. ' : '' ) + n.text;
 			}
 			t.row.appendChild( el );
+		}
+	}
+
+	// the moves from the start to a node
+	function depth( n ) {
+		var d = 0;
+		while ( n && n.parent ) {
+			d++;
+			n = n.parent;
+		}
+		return d;
+	}
+
+	// the number in the bar of the viewer follows the play (the moves from the start), and goes back to the record's
+	function renumber( box, t ) {
+		var navs = box.querySelectorAll( '.' + P + '-nav' ), i, b, d = depth( t.cur );
+		for ( i = 0; i < navs.length; i++ ) {
+			b = navs[ i ].querySelector( '.' + P + '-bar b' );
+			if ( !b ) {
+				continue;
+			}
+			if ( b.getAttribute( 'data-n0' ) === null ) {
+				b.setAttribute( 'data-n0', b.textContent );
+			}
+			if ( !navs[ i ].classList.contains( 'mw-collapsed' ) ) {
+				b.textContent = t.playing ? d : b.getAttribute( 'data-n0' );
+			} else if ( b.textContent !== b.getAttribute( 'data-n0' ) ) {
+				b.textContent = b.getAttribute( 'data-n0' );
+			}
 		}
 	}
 
@@ -334,6 +382,7 @@
 				list[ i ].classList.toggle( P + '-hcur', on );
 			}
 		}
+		renumber( box, t );
 		return cur;
 	}
 
@@ -352,7 +401,11 @@
 	}
 
 	function choose( box, el ) {
-		var t = model( box ), n = t && nodeOf( t, el );
+		var t = model( box );
+		visit( box, t && nodeOf( t, el ) );
+	}
+	function visit( box, n ) {
+		var t = model( box );
 		if ( !n ) {
 			return;
 		}
@@ -383,6 +436,35 @@
 		return ' ' + P + '-h' + ( p.s === 0 ? m[ 1 ] : ( m[ 1 ] === 'l' ? 'd' : 'l' ) );
 	}
 
+	var lastBox = null; // the viewer the reader played in last
+
+	// the arrow keys walk the tree once the reader has played: ← to the node before, → to the one after (the first branch)
+	window.addEventListener( 'keydown', function ( e ) {
+		var el = e.target, box, t, n;
+		if ( ( e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' ) || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ) {
+			return;
+		}
+		if ( el && el.closest && el.closest( 'input, textarea, select, [contenteditable]' ) ) {
+			return;
+		}
+		box = el && el.closest ? el.closest( BOX ) : null;
+		if ( !box && lastBox && ( el === document.body || el === document.documentElement ) ) {
+			box = lastBox;
+		}
+		t = box && model( box );
+		if ( !t || !t.all.length ) {
+			return;
+		}
+		e.preventDefault();
+		e.stopPropagation();
+		var frame = box.querySelector( '.' + P + '-frame' ) || box;
+		frame.classList.add( P + '-mouse' );
+		n = e.key === 'ArrowLeft' ? t.cur.parent : t.cur.kids[ 0 ];
+		if ( n ) {
+			visit( box, n );
+		}
+	}, true );
+
 	function last( s ) {
 		var w = ( s || '' ).replace( /\s+$/, '' ).split( /\s+/ );
 		return w[ w.length - 1 ];
@@ -397,6 +479,7 @@
 			t.cur = t.main[ shown( box ) ] || t.main[ 0 ];
 			t.playing = true;
 		}
+		lastBox = box;
 		p = t.cur;
 		kid = p.kids[ 0 ];
 		// the record's next move played again: the play stays on the line of the record
