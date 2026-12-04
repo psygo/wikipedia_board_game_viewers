@@ -34,7 +34,8 @@ return {
 			han = 'Han',
 			caption = 'A position given as a FEN: the lines of the palaces are paths too.',
 		} },
-		flipped = { 'moves', 'flip', 'width', 'caption', {
+		flipped = { 'moves', 'flip', 'width', 'caption', 'history', {
+			history = 'yes',
 			moves = 'e3e4 e6e5',
 			flip = 'yes',
 			width = '24em',

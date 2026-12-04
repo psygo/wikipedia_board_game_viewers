@@ -26,7 +26,8 @@ return {
 			width = '48em',
 			align = 'right',
 		} },
-		tsumego = { 'sgf', 'region', 'width', 'caption', {
+		tsumego = { 'sgf', 'region', 'width', 'caption', 'history', {
+			history = 'yes',
 			sgf = sgf( 'tsumego' ),
 			region = 'K19:T9',
 			width = '40em',
@@ -49,7 +50,8 @@ return {
 			width = '32em',
 			caption = 'The lower left corner after move 31, where the record marks two points, A and 1.',
 		} },
-		large = { 'sgf', 'width', 'sound', {
+		large = { 'sgf', 'width', 'sound', 'history', {
+			history = 'yes',
 			sgf = sgf( 'example_19x19' ),
 			sound = 'yes',
 			width = '48em',

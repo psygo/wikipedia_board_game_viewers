@@ -701,40 +701,79 @@ html.client-nojs .gbv-numbtn {
 	}
 }
 
-/* ---------------------------------------------------------------- history=yes: the moves as nodes */
+/* ---------------------------------------------------------------- history=yes: the moves as a tree beside the board */
+/* a column of nodes in the board's frame, outside it on the right (room is made by the viewer's margin): a diamond
+   for the start, a dot in the colour of the side that moved, the move beside it; the position shown is larger. */
+.gbv-tree {
+	margin-right: 7em;
+	max-width: calc( 100% - 7em );
+}
+/* floated right: the tree is at the left of the board */
+.gbv-right.gbv-tree {
+	margin-right: 0;
+	margin-left: 8.4em;
+}
+.gbv-right > .gbv-frame > .gbv-hist,
+.gbv-right > .gbv-box > .gbv-frame > .gbv-hist {
+	left: auto;
+	right: 100%;
+	margin-left: 0;
+	margin-right: 0.4em;
+}
+@media ( max-width: 960px ) {
+	.gbv-right.gbv-tree {
+		margin-left: auto;
+		margin-right: 7em;
+	}
+	.gbv-right > .gbv-frame > .gbv-hist,
+	.gbv-right > .gbv-box > .gbv-frame > .gbv-hist {
+		left: 100%;
+		right: auto;
+		margin-left: 0.4em;
+		margin-right: 0;
+	}
+}
 .gbv-hist {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25em 0.3em;
-	max-height: 9em;
-	margin-top: 0.5em;
-	overflow: auto;
-	font-size: 90%;
-	line-height: 1.3;
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 100%;
+	width: 8em;
+	margin-left: 0.4em;
+	overflow-x: hidden;
+	overflow-y: auto;
+	font-size: 80%;
+	line-height: 1;
 }
 .gbv-hn {
-	display: inline-flex;
+	display: flex;
 	align-items: center;
-	gap: 0.3em;
-	padding: 0.05em 0.5em;
-	border: 1px solid var( --border-color-base, #a2a9b1 );
-	border-radius: 1em;
-	background: var( --background-color-interactive-subtle, #f8f9fa );
-	color: var( --color-base, #202122 );
+	gap: 0.45em;
+	height: 1.9em;
+	padding-left: 0.2em;
+	box-sizing: border-box;
 	white-space: nowrap;
+	color: var( --color-subtle, #54595d );
 	cursor: pointer;
+	background: linear-gradient( #a2a9b1, #a2a9b1 ) no-repeat 0.8em 0 / 2px 100%;
 }
-.gbv-hn:hover {
-	border: 1px solid var( --color-progressive, #36c );
+.gbv-hn:first-child {
+	background-position: 0.8em 100%;
+	background-size: 2px 50%;
 }
-.gbv-hl::before,
-.gbv-hd::before {
+.gbv-hn:last-child {
+	background-size: 2px 50%;
+}
+.gbv-hn::before {
 	content: '';
-	width: 0.7em;
-	height: 0.7em;
+	flex: none;
+	width: 0.9em;
+	height: 0.9em;
+	margin: 0 0.15em 0 0.2em;
 	box-sizing: border-box;
 	border: 1px solid var( --color-base, #202122 );
 	border-radius: 50%;
+	background: #fff;
 }
 .gbv-hl::before {
 	background: #fff;
@@ -742,8 +781,23 @@ html.client-nojs .gbv-numbtn {
 .gbv-hd::before {
 	background: #202122;
 }
+.gbv-hroot::before {
+	border-radius: 0;
+	transform: rotate( 45deg ) scale( 0.8 );
+}
+.gbv-hn:hover {
+	color: var( --color-progressive, #36c );
+}
+.gbv-hn:hover::before {
+	border: 2px solid var( --color-progressive, #36c );
+}
 .gbv-hcur {
-	border: 1px solid var( --color-progressive, #36c );
-	background: var( --background-color-progressive-subtle, #eaf3ff );
+	color: var( --color-base, #202122 );
 	font-weight: bold;
+}
+.gbv-hcur::before {
+	width: 1.3em;
+	height: 1.3em;
+	margin: 0 0.0em 0 0;
+	border: 2px solid var( --color-progressive, #36c );
 }

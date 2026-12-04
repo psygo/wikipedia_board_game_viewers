@@ -34,7 +34,8 @@ return {
 			black = 'Black',
 			caption = 'A position: each side\'s checkers in its own numbers, with the bar and the checkers borne off.',
 		} },
-		flipped = { 'moves', 'flip', 'width', 'caption', {
+		flipped = { 'moves', 'flip', 'width', 'caption', 'history', {
+			history = 'yes',
 			moves = '31: 8/5 6/5',
 			flip = 'yes',
 			width = '43em',

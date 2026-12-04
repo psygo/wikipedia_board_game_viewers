@@ -58,6 +58,7 @@ A position given as a [[Forsyth–Edwards Notation|FEN]], with the moves of its 
 |width=24em
 |title=White to play and mate in one
 |caption=A smothered mate.
+|history=yes
 }}
 
 == A long game ==
@@ -77,6 +78,7 @@ The [[Immortal Game]] (London, 1851).
 15. Bxf4 Qf6 16. Nc3 Bc5 17. Nd5 Qxb2 18. Bd6 Bxg1 19. e5 Qxa1+ 20. Ke2 Na6
 21. Nxg7+ Kd8 22. Qf6+ Nxf6 23. Be7# 1-0</nowiki>
 |width=30em
+|history=yes
 }}
 
 == Wikitext ==
@@ -123,6 +125,7 @@ Each board is one call of {{tl|Chess game viewer}}.
 |width=24em
 |title=White to play and mate in one
 |caption=A smothered mate.
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">
@@ -136,5 +139,6 @@ Each board is one call of {{tl|Chess game viewer}}.
 [Result "1-0"]
 1. e4 e5 2. Nf3 …
 |width=30em
+|history=yes
 }}
 </syntaxhighlight>

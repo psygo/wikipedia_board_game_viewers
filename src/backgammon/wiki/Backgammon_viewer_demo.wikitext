@@ -36,6 +36,7 @@ The start of a game, with <code>flip=yes</code>.
 |flip=yes
 |width=43em
 |caption=After 1) 31: 8/5 6/5, from Black's side.
+|history=yes
 }}
 
 == Wikitext ==
@@ -70,5 +71,6 @@ Each board is one call of {{tl|Backgammon viewer}}.
 |flip=yes
 |width=43em
 |caption=After 1) 31: 8/5 6/5, from Black's side.
+|history=yes
 }}
 </syntaxhighlight>

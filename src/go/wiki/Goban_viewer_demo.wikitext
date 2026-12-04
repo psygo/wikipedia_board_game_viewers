@@ -57,6 +57,7 @@ A corner problem and its solution, from a problem set published in 2026. The rec
 |region=K19:T9
 |width=40em
 |caption=The problem: step through the solution with the arrows.
+|history=yes
 }}
 
 == A numbered figure ==
@@ -96,6 +97,7 @@ C[An illustrative record made for this demo, not a real game. Step through it wi
 ;W[li];B[kk];W[kl];B[jk]C[The end of the example.])</nowiki>
 |width=48em
 |sound=yes
+|history=yes
 }}
 
 == Wikitext ==
@@ -125,6 +127,7 @@ PC[Fukudaya, Kioicho, Tokyo] …)
 |region=K19:T9
 |width=40em
 |caption=The problem: step through the solution with the arrows.
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">
@@ -153,5 +156,6 @@ PC[Fukudaya, Kioicho, Tokyo] …)
 |sgf=(;GM[1]FF[4]CA[UTF-8]SZ[19]KM[7]GN[An example 19×19 game] …)
 |width=48em
 |sound=yes
+|history=yes
 }}
 </syntaxhighlight>

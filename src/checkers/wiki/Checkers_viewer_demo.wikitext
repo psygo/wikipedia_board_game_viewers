@@ -26,6 +26,7 @@ A position with the moves of its solution: Black makes a double jump.
 |width=24em
 |title=Black to move: a double jump
 |caption=The jump from 10 takes the pieces on 14 and 22.
+|history=yes
 }}
 
 == A diagram ==
@@ -59,6 +60,7 @@ Each board is one call of {{tl|Checkers viewer}}.
 |width=24em
 |title=Black to move: a double jump
 |caption=The jump from 10 takes the pieces on 14 and 22.
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

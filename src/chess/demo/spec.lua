@@ -32,7 +32,8 @@ return {
 			width = '24em',
 			caption = 'The end of the Opera Game: 17. Rd8#.',
 		} },
-		problem = { 'fen', 'moves', 'flip', 'coords', 'width', 'title', 'caption', {
+		problem = { 'fen', 'moves', 'flip', 'coords', 'width', 'title', 'caption', 'history', {
+			history = 'yes',
 			fen = '6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1',
 			moves = '1. Nf7#',
 			flip = 'yes',
@@ -41,7 +42,8 @@ return {
 			title = 'White to play and mate in one',
 			caption = 'A smothered mate.',
 		} },
-		immortal = { 'pgn', 'width', {
+		immortal = { 'pgn', 'width', 'history', {
+			history = 'yes',
 			pgn = pgn( 'immortal_game' ),
 			width = '30em',
 		} },

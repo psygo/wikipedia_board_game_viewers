@@ -26,7 +26,8 @@ return {
 			hands = 'pieces',
 			align = 'right',
 		} },
-		problem = { 'sfen', 'moves', 'width', 'title', 'caption', {
+		problem = { 'sfen', 'moves', 'width', 'title', 'caption', 'history', {
+			history = 'yes',
 			sfen = '4k4/9/4G4/9/9/9/9/9/4K4 b G 1',
 			moves = 'G*5b',
 			width = '36em',

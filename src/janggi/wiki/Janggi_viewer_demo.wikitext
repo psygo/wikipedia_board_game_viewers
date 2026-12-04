@@ -33,6 +33,7 @@ The start of a game, with <code>flip=yes</code>.
 |flip=yes
 |width=24em
 |caption=After 1. e3e4 e6e5, from Han's side.
+|history=yes
 }}
 
 == Wikitext ==
@@ -64,5 +65,6 @@ Each board is one call of {{tl|Janggi viewer}}.
 |flip=yes
 |width=24em
 |caption=After 1. e3e4 e6e5, from Han's side.
+|history=yes
 }}
 </syntaxhighlight>

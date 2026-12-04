@@ -34,7 +34,8 @@ return {
 			black = 'Black',
 			caption = 'An endgame position given as a FEN.',
 		} },
-		flipped = { 'iccs', 'flip', 'width', 'caption', {
+		flipped = { 'iccs', 'flip', 'width', 'caption', 'history', {
+			history = 'yes',
 			iccs = 'h2e2 h9g7',
 			flip = 'yes',
 			width = '24em',

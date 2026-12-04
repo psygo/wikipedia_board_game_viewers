@@ -190,7 +190,7 @@ The post-expand include size of a page is limited to 2,097,152 bytes, and a long
 
 ## History row (`history=yes`)
 
-With controls, `history=yes` adds a row of nodes under the board: `start` and one node for each position, a dot
+With controls, `history=yes` adds a column of nodes (a tree in one line) beside the board: `start` and one node for each position, a dot
 in the colour of the side that moved and the move as the game writes it (chess: coordinate notation, `e2e4`;
 Go: the point, `Q16`). The node of the position shown is marked. The row is plain HTML, so without the optional
 script it is the list of the moves; with `goban-keys.js` / `board-keys.js` a node is a button that goes to its

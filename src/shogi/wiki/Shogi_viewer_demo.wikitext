@@ -23,6 +23,7 @@ A position given as an SFEN, with the move of its solution.
 |width=36em
 |title=Black to play and mate in one
 |caption=The gold on 5c backs the one that is dropped.
+|history=yes
 }}
 
 == A diagram ==
@@ -58,6 +59,7 @@ Each board is one call of {{tl|Shogi viewer}}.
 |width=36em
 |title=Black to play and mate in one
 |caption=The gold on 5c backs the one that is dropped.
+|history=yes
 }}
 </syntaxhighlight>
 <syntaxhighlight lang="wikitext">

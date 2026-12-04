@@ -23,7 +23,8 @@ return {
 			pdn = pdn( 'example_game' ),
 			align = 'right',
 		} },
-		problem = { 'fen', 'moves', 'coords', 'width', 'title', 'caption', {
+		problem = { 'fen', 'moves', 'coords', 'width', 'title', 'caption', 'history', {
+			history = 'yes',
 			fen = 'B:W14,22,29,30:B10,12',
 			moves = '10x17x26',
 			coords = 'yes',

@@ -488,7 +488,7 @@ function C.download( args, text, ext )
 	return ' data-record="' .. text .. '" data-ext="' .. ext .. '"'
 end
 
--- history=yes: the moves of the game as a row of nodes under the board: a dot (in the colour of the side that
+-- history=yes: the moves of the game as a column of nodes beside the board: a dot (in the colour of the side that
 -- moved, for the games with sides) and the move as the game writes it; the node of the position shown is marked.
 -- With the optional script board-keys.js a node is a button that goes to its position; without it the row is
 -- the list of moves. o: gid, last, start (the position shown first), states, interactive, first ('light' or
@@ -502,7 +502,7 @@ function C.history( args, o )
 	for s = 0, o.last do
 		local text = s == 0 and 'start' or ( o.label and o.label( s ) ) or ( o.states[ s ] and o.states[ s ].text ) or tostring( s )
 		local side = ( s > 0 and o.first ) and ( ( s % 2 == 1 ) == ( o.first == 'light' ) and ' bv-hl' or ' bv-hd' ) or ''
-		out[ #out + 1 ] = '<span class="bv-hn' .. side .. ( s == o.start and ' bv-hcur' or '' ) .. '" data-s="' .. s .. '" role="button" tabindex="0">' .. text .. '</span>'
+		out[ #out + 1 ] = '<span class="bv-hn' .. ( s == 0 and ' bv-hroot' or side ) .. ( s == o.start and ' bv-hcur' or '' ) .. '" data-s="' .. s .. '" role="button" tabindex="0">' .. text .. '</span>'
 	end
 	out[ #out + 1 ] = '</div>'
 	return table.concat( out )
@@ -510,16 +510,16 @@ end
 
 function C.viewer( o )
 	return table.concat( {
-		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '',
+		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '', ( o.history or '' ) ~= '' and ' bv-tree' or '',
 		'" style="width:', o.width, ';', C.tileStyle( o.wood ), '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', o.download or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
 		o.grid, '</div></div>',
 		o.navs or '',
+		o.history or '',
 		'</div>',
 		o.below or '',
-		o.history or '',
 		o.caption and ( '<div class="bv-caption">' .. o.caption .. '</div>' ) or '',
 		'</div>',
 	} )

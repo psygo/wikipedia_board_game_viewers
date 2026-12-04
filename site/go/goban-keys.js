@@ -627,7 +627,7 @@
 }() );
 
 /*
- * History: the row of nodes of a viewer made with history=yes (gbv-hist). With this script a node is a button that
+ * History: the column of nodes of a viewer made with history=yes (gbv-hist). With this script a node is a button that
  * goes to its position, by pressing the buttons of the viewer (‹ ›), and the node of the position shown is
  * marked as the reader steps. Without it the row is the list of the moves.
  */
@@ -699,7 +699,7 @@
 				var cur = mark( box );
 				// keep the node of the position shown in view, inside the row only
 				if ( cur && row.scrollHeight > row.clientHeight ) {
-					var top = cur.offsetTop - row.offsetTop;
+					var top = cur.offsetTop - ( cur.offsetParent === row ? 0 : row.offsetTop );
 					if ( top < row.scrollTop || top + cur.offsetHeight > row.scrollTop + row.clientHeight ) {
 						row.scrollTop = Math.max( 0, top - row.clientHeight / 2 );
 					}
