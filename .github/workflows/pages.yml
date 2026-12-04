@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  actions: read # the list of the run's artifacts (the wait before deploy-pages)
   pages: write
   id-token: write
 
@@ -23,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url || steps.deployment3.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,19 +32,21 @@ jobs:
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: _site
-      # deploy-pages looks the artifact up in the run's list of artifacts, which can lag behind the upload: about half a
+      # deploy-pages looks the artifact up through the Actions artifact service, whose list can lag behind the upload: half a
       # second after the upload was finalized it sometimes found none ("Fetching artifact metadata failed", "Found 0
-      # artifact(s)"). Wait until the list has it, for at most a minute.
-      - name: Wait until the artifact is listed
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          for i in $(seq 1 30); do
-            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" --jq '.total_count' || echo 0)
-            if [ "${n:-0}" -ge 1 ]; then echo "listed after $i look(s)"; exit 0; fi
-            sleep 2
-          done
-          echo "::error::the github-pages artifact is still not listed after a minute"
-          exit 1
+      # artifact(s)"), even when the REST API already listed it. A failed try waits and tries again (three tries in all);
+      # the run fails only if the last one does.
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        continue-on-error: true
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: sleep 45
+      - id: deployment3
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
