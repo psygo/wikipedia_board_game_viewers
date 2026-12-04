@@ -44,9 +44,10 @@
 }
 /* frame=yes: the frame of an image thumbnail. The viewer is as wide as its board plus 2 px (see the
    module), so 2 px of padding on each side and the border make 4 px from the frame to the board, as around a
-   picture. The caption is inside, under the board. */
+   picture. The frame is part of the width (border-box; the module adds its 6 px to a width in pixels), so that
+   max-width: 100% keeps it inside the column. The caption is inside, under the board. */
 .gbv-boxed {
-	box-sizing: content-box;
+	box-sizing: border-box;
 	padding: 3px 2px;
 	border: 1px solid var( --border-color-base, #a2a9b1 );
 	background: var( --background-color-interactive-subtle, #f8f9fa );

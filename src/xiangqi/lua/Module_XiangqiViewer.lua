@@ -26,6 +26,7 @@
 --   flip      yes/no: Black at the bottom. Default no.
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3em per file.
 --   align     none (default), left, right or center.
+--   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.txt). Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
@@ -335,6 +336,7 @@ local function build( args )
 		}, meta, interactive and last or nil )
 	end
 	return C.viewer( {
+		download = C.download( args, record or trim( args.fen ), record and 'txt' or 'fen' ),
 		need = need, game = 'xv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 9 * TILE ) .. 'em' ), align = C.align( args ),
 		wood = 9 + 2 * PAD + ( coords and MARGIN or 0 ), boardClass = coords and 'xv-xy' or nil,
 		head = head, label = MSG.board, w = 9, h = 10, grid = table.concat( grid ) .. layers .. pal,

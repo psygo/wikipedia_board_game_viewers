@@ -26,6 +26,7 @@
 --   flip      yes/no: White at the top. Default no.
 --   width     the size of the viewer: em, px (or just a number) or %. Default: 3.2em per square.
 --   align     none (default), left, right or center.
+--   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.pdn). Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   animation how long a piece takes to slide to its square with the optional script board-animate.js: 300, 300ms, 0.3s or no. Default 300 ms.
 --   sound     yes/no: a short sound for each move (a lower one when a piece is taken), made by the optional script board-animate.js. Default no.
@@ -282,9 +283,9 @@ local function header( tags, args, plies )
 end
 
 local function build( args )
-	local tags, tokens = {}, {}
+	local tags, tokens, text = {}, {}, nil
 	local hasRecord = trim( args.pdn ) or trim( args[ 1 ] ) or trim( args.page )
-	if hasRecord then tags, tokens = parsePDN( C.record( args, 'pdn' ) ) end
+	if hasRecord then text = C.record( args, 'pdn' ); tags, tokens = parsePDN( text ) end
 	if not hasRecord and not trim( args.fen ) then fail( 'no record: give pdn=, page= or fen=' ) end
 	local start, err = parseFEN( trim( args.fen ) or trim( tags.FEN ) or START )
 	if not start then fail( err ) end
@@ -358,6 +359,7 @@ local function build( args )
 		layers, below = C.fixed( items, s0 ), ''
 	end
 	return C.viewer( {
+		download = C.download( args, text or trim( args.fen ), text and 'pdn' or 'fen' ),
 		game = 'dv', anim = C.animation( args ), sound = C.flag( args.sound, false ), width = C.width( args ) or ( num( 8 * TILE ) .. 'em' ), align = C.align( args ), wood = 8 + 2 * PAD,
 		head = C.flag( args.info, true ) and header( tags, args, interactive and last or nil ) or '',
 		label = MSG.board, w = 8, h = 8, grid = table.concat( grid ) .. layers .. pal,

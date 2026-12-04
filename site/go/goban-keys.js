@@ -555,3 +555,73 @@
 		} );
 	}
 }() );
+
+/*
+ * Download button: a viewer made with download=yes keeps its record in data-record (and the extension of the
+ * file in data-ext). This adds a button at the end of the viewer that saves it as a file, in the format the
+ * viewer was given: the record itself, with no conversion. Without this script the viewer is the same, with no
+ * button.
+ */
+( function () {
+	var BOX = '.gbv';
+	var STYLE = '.gbv-dl{display:block;margin:.4em 0 0 auto;padding:.15em .7em;font:inherit;font-size:.85em;cursor:pointer}';
+	if ( typeof document === 'undefined' || typeof window === 'undefined' || !document.querySelectorAll || !window.Blob || !window.URL || !URL.createObjectURL ) {
+		return;
+	}
+
+	function save( box ) {
+		var text = box.getAttribute( 'data-record' );
+		var ext = box.getAttribute( 'data-ext' ) || 'txt';
+		var blob = new Blob( [ text ], { type: 'text/plain;charset=utf-8' } );
+		var url = URL.createObjectURL( blob );
+		var a = document.createElement( 'a' );
+		a.href = url;
+		a.download = 'game.' + ext;
+		a.style.display = 'none';
+		document.body.appendChild( a );
+		a.click();
+		document.body.removeChild( a );
+		setTimeout( function () {
+			URL.revokeObjectURL( url );
+		}, 1000 );
+	}
+
+	function setup( box ) {
+		if ( box.getAttribute( 'data-dl' ) ) {
+			return;
+		}
+		box.setAttribute( 'data-dl', '1' );
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'gbv-dl';
+		b.textContent = '\u2193 .' + ( box.getAttribute( 'data-ext' ) || 'txt' );
+		b.title = 'Download the record as a .' + ( box.getAttribute( 'data-ext' ) || 'txt' ) + ' file';
+		b.addEventListener( 'click', function () {
+			save( box );
+		} );
+		box.appendChild( b );
+	}
+
+	var style = document.createElement( 'style' );
+	style.textContent = STYLE;
+	document.head.appendChild( style );
+
+	function scan( root ) {
+		var list = ( root || document ).querySelectorAll( BOX + '[data-record]' );
+		for ( var i = 0; i < list.length; i++ ) {
+			setup( list[ i ] );
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', function () {
+			scan();
+		} );
+	} else {
+		scan();
+	}
+	if ( window.mw && mw.hook ) {
+		mw.hook( 'wikipage.content' ).add( function ( $c ) {
+			scan( $c && $c[ 0 ] );
+		} );
+	}
+}() );

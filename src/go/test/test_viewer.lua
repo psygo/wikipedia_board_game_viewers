@@ -455,6 +455,13 @@ for _, c in ipairs( { { 191, 191 }, { 200, 191 }, { 224, 191 }, { 225, 225 }, { 
 	has( 'a 17 x 17 board in ' .. c[ 1 ] .. 'px is ' .. c[ 2 ] .. 'px wide', build( { sgf = '(;SZ[17];B[ee])', width = c[ 1 ] .. 'px' } ), 'style="width:' .. c[ 2 ] .. 'px;' )
 end
 has( 'frame=yes: the class of the framed viewer', build( { sgf = '(;SZ[9];B[ee])', frame = 'yes' } ), 'class="gbv gbv-boxed"' )
+do
+	local w = build( { sgf = '(;SZ[9];B[ee])', width = '300px' } ):match( 'style="width:(%d+)px;' )
+	local wf = build( { sgf = '(;SZ[9];B[ee])', width = '300px', frame = 'yes' } ):match( 'style="width:(%d+)px;' )
+	eq( 'frame: the 6 px of border and padding are part of the width', tonumber( wf ), tonumber( w ) + 6 )
+end
+local dl = build( { sgf = '(;SZ[9];B[ee]C[a "b" {{d}} | e_f~g\nh];W[ff])', download = 'yes' } )
+has( 'download: the record in data-record, written with character references', dl, 'data-record="(;SZ&#91;9&#93;;B&#91;ee&#93;C&#91;a &#34;b&#34; &#123;&#123;d&#125;&#125; &#124; e&#95;f&#126;g&#10;h&#93;' )
 has( 'frame with align', build( { sgf = '(;SZ[9];B[ee])', frame = 'yes', align = 'right' } ), 'class="gbv gbv-right gbv-boxed"' )
 check( 'no frame by default', not build( { sgf = '(;SZ[9];B[ee])' } ):find( 'gbv-boxed', 1, true ) )
 has( 'size is the same parameter', build( { sgf = '(;SZ[9];B[ee])', size = '30em' } ), 'style="width:30em;' )

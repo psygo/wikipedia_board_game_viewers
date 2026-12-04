@@ -32,6 +32,7 @@
 --   width     the size of the viewer: e.g. 30em, 420px (or just 420) or 100%. Default: 2.1em per
 --             intersection. Never wider than the column. size is the same parameter.
 --   align     none (default), left, right or center.
+--   download  yes/no: the record as given is kept in the page (data-record) and, with the optional script goban-keys.js, a button saves it as a .sgf file. Default no.
 --   frame     yes/no: a frame like an image thumbnail's (border, padding, background) around the board and its caption. Default no.
 --   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
@@ -755,6 +756,17 @@ local function fail( msg )
 end
 
 -- Builds the viewer from the arguments. Raises { viewer = true, msg } on bad input.
+-- download=yes: the record as given, in the attribute data-record (data-ext="sgf"), for the optional script
+-- goban-keys.js to save as a file. Characters the parser or the attribute could take for markup are written as
+-- character references. Go keeps its own copy of what Module:BoardCommon does for the other games.
+local MAXREC = 60000
+local function downloadAttrs( args, text )
+	if not flag( args.download, false ) then return '' end
+	if #text > MAXREC then fail( 'download=yes: the record is longer than ' .. MAXREC .. ' characters' ) end
+	text = text:gsub( '\r\n?', '\n' ):gsub( '[&<>"\'%[%]{}|~_\n]', function( c ) return '&#' .. c:byte() .. ';' end )
+	return ' data-record="' .. text .. '" data-ext="sgf"'
+end
+
 local function build( args )
 	local text = trim( args.sgf ) or trim( args[ 1 ] )
 	if text then
@@ -807,6 +819,12 @@ local function build( args )
 		end
 	else
 		width = num( g.wood * TILE ) .. 'em'
+	end
+	-- A frame (border-box, 3 px of padding and 1 px of border on each side) is part of the width, so that the
+	-- width= given and the width the reader sees are the same, and max-width: 100% keeps it inside the column.
+	if flag( args.frame, false ) then
+		local n, unit = width:match( '^(%d+%.?%d*)(px)$' )
+		if n then width = ( tonumber( n ) + 6 ) .. 'px' end
 	end
 	local align = trim( args.align ) or 'none'
 	if not ( { none = true, left = true, right = true, center = true } )[ align ] then
@@ -864,7 +882,7 @@ local function build( args )
 	end
 	local caption = trim( args.caption )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, ' style="width:', width, ';', g.size, '">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, downloadAttrs( args, text ), ' style="width:', width, ';', g.size, '">',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',
 		numbersFlag or '',

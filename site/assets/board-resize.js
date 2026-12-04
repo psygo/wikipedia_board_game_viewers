@@ -22,6 +22,21 @@
 	var BAND = 8; // px: how deep the edge is, at most (no deeper than the board's wood, at least 5 px)
 	var MIN = 200; // px: the narrowest a viewer can be made
 
+	// The width the viewer may grow to: that of the element around it, but not of one that is only as wide as the
+	// viewer (an inline-block or floated frame, such as the box of a picture in a timeline): its parent's, then.
+	function roomOf( box ) {
+		var p = box.parentNode;
+		while ( p && p.nodeType === 1 && p.getBoundingClientRect && p.parentNode && p.parentNode.nodeType === 1 ) {
+			var cs = window.getComputedStyle( p );
+			if ( cs.display.indexOf( 'inline' ) === 0 || cs.cssFloat !== 'none' || cs.width === 'min-content' || /min-content|fit-content/.test( p.style.width ) ) {
+				p = p.parentNode;
+			} else {
+				break;
+			}
+		}
+		return p && p.getBoundingClientRect ? p.getBoundingClientRect().width : Infinity;
+	}
+
 	if ( !window.addEventListener || !document.documentElement.closest ) {
 		return;
 	}
@@ -131,7 +146,7 @@
 		e.preventDefault();
 		e.stopPropagation();
 		r = hit.board.getBoundingClientRect();
-		var parent = hit.box.parentNode && hit.box.parentNode.getBoundingClientRect ? hit.box.parentNode.getBoundingClientRect().width : Infinity;
+		var parent = roomOf( hit.box );
 		drag = {
 			box: hit.box, edge: edge, x: e.clientX, y: e.clientY, w: hit.box.getBoundingClientRect().width,
 			ratio: r.width / r.height, anchor: anchorOf( hit.box ), max: Math.max( MIN, parent ), moved: false, id: e.pointerId

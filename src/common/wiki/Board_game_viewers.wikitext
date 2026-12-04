@@ -160,3 +160,4 @@ Without any script a viewer shows its first position and steps with the buttons.
 == Notes ==
 * A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.
 * Every viewer's size is set by <code>width</code>, and it floats with <code>align</code>; under 960&nbsp;px wide it takes the column.
+* <code>download=yes</code> keeps the record in the page, and with the optional script (the arrow-key gadget) a button under the board saves it as a file: <code>.sgf</code> for Go, <code>.pgn</code> for chess, <code>.pdn</code> for checkers, <code>.usi</code> for shogi, <code>.json</code> for mahjong, <code>.txt</code> for xiangqi, janggi and backgammon. The file holds the record as it was given, with no conversion. The records are up to 60,000 characters.

@@ -475,10 +475,23 @@ function C.narrow( width, need )
 	return v and v / 16 < need or false
 end
 
+-- download=yes: the record as the viewer was given it (or the position), as the attribute data-record with the
+-- extension of the file in data-ext, for the optional script to save as a file (board-keys.js adds the button).
+-- Characters the parser or the attribute could take for markup are written as character references. Returns
+-- the attributes, or '' without download=yes.
+local MAXREC = 60000
+function C.download( args, text, ext )
+	if not C.flag( args.download, false ) then return '' end
+	if not text or text == '' then C.fail( 'download=yes: there is nothing to download' ) end
+	if #text > MAXREC then C.fail( 'download=yes: the record is longer than ' .. MAXREC .. ' characters' ) end
+	text = text:gsub( '\r\n?', '\n' ):gsub( '[&<>"\'%[%]{}|~_\n]', function( c ) return '&#' .. c:byte() .. ';' end )
+	return ' data-record="' .. text .. '" data-ext="' .. ext .. '"'
+end
+
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '',
-		'" style="width:', o.width, ';', C.tileStyle( o.wood ), '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', '>',
+		'" style="width:', o.width, ';', C.tileStyle( o.wood ), '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', o.download or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
