@@ -42,17 +42,26 @@
 	clear: right;
 	margin: 0.5em 0 1em 1.4em;
 }
-/* frame=yes: the frame of an image thumbnail. The viewer is as wide as its board plus 2 px (see the
-   module), so 2 px of padding on each side and the border make 4 px from the frame to the board, as around a
-   picture. The frame is part of the width (border-box; the module adds its 6 px to a width in pixels), so that
-   max-width: 100% keeps it inside the column. The caption is inside, under the board. */
-.gbv-boxed {
+/* frame=yes: the frame of an image thumbnail, around the board, its buttons and its caption, and only as wide
+   as the board (the viewer itself is the box that the board is sized from: its width less the frame's 8 px, see
+   the module), so on a narrow column the frame still hugs the board. It is placed like the viewer would be:
+   left, or at the right of a viewer floated right, or in the middle. The caption wraps at the board's width. */
+.gbv-boxed > .gbv-box {
 	box-sizing: border-box;
-	padding: 3px 2px;
+	width: fit-content;
+	max-width: 100%;
+	padding: 3px;
 	border: 1px solid var( --border-color-base, #a2a9b1 );
 	background: var( --background-color-interactive-subtle, #f8f9fa );
 }
-.gbv-boxed > .gbv-caption {
+.gbv-boxed.gbv-right > .gbv-box {
+	margin-left: auto;
+}
+.gbv-boxed.gbv-center > .gbv-box {
+	margin-left: auto;
+	margin-right: auto;
+}
+.gbv-boxed .gbv-caption {
 	margin-top: 3px;
 	text-align: center;
 }

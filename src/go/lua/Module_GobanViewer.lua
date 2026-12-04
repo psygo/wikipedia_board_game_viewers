@@ -331,6 +331,10 @@ local function geometry( cols, rows, rg, coords )
 	-- their font size. Inline, because TemplateStyles rejects container-type, cqw, custom properties
 	-- and var() in font-size (the wikitext sanitizer, which checks style attributes, allows them).
 	g.size = 'container-type:inline-size;--t:calc(2*round(down,(' .. num( math.floor( 1e6 / g.wood ) / 1e4 ) .. 'cqw - 1px)/2,1px) + 1px)'
+	-- With frame=yes the frame (3 px of padding and 1 px of border on each side) is inside the viewer's width, so
+	-- the room for the board is the width less 8 px.
+	g.sizeBoxed = 'container-type:inline-size;--t:calc(2*round(down,(' .. num( math.floor( 1e6 / g.wood ) / 1e4 ) .. 'cqw - '
+		.. num( math.ceil( ( 1 + 8 / g.wood ) * 1e4 ) / 1e4 ) .. 'px)/2,1px) + 1px)'
 	g.font = 'font-size:var(--t)'
 	function g.x( c ) return g.m + c - g.c0 end
 	function g.y( r ) return r - g.r0 end
@@ -820,17 +824,18 @@ local function build( args )
 	else
 		width = num( g.wood * TILE ) .. 'em'
 	end
-	-- A frame (border-box, 3 px of padding and 1 px of border on each side) is part of the width, so that the
-	-- width= given and the width the reader sees are the same, and max-width: 100% keeps it inside the column.
-	if flag( args.frame, false ) then
-		local n, unit = width:match( '^(%d+%.?%d*)(px)$' )
-		if n then width = ( tonumber( n ) + 6 ) .. 'px' end
+	local boxed = flag( args.frame, false )
+	-- A frame (3 px of padding and 1 px of border on each side) is inside the viewer's width, as the board is
+	-- only what is left: the width given is that of the board and its frame is 8 px wider, as around a picture.
+	if boxed then
+		local n = width:match( '^(%d+%.?%d*)px$' )
+		if n then width = ( tonumber( n ) + 8 ) .. 'px' end
+		g.size = g.sizeBoxed
 	end
 	local align = trim( args.align ) or 'none'
 	if not ( { none = true, left = true, right = true, center = true } )[ align ] then
 		fail( 'align=' .. align .. ': none, left, right or center' )
 	end
-	local boxed = flag( args.frame, false )
 	local id = trim( args.id )
 	if id and not id:match( '^%w+$' ) then fail( 'id=' .. id .. ': letters and digits only' ) end
 	-- nil: the default step, within the budget; false: no « »; a number: that step, whatever the size
@@ -883,6 +888,7 @@ local function build( args )
 	local caption = trim( args.caption )
 	local html = {
 		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, downloadAttrs( args, text ), ' style="width:', width, ';', g.size, '">',
+		boxed and '<div class="gbv-box">' or '',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',
 		numbersFlag or '',
@@ -897,6 +903,7 @@ local function build( args )
 		'</div>',
 		interactive and '' or below,
 		caption and ( '<div class="gbv-caption">' .. caption .. '</div>' ) or '',
+		boxed and '</div>' or '',
 		'</div>',
 	}
 	return table.concat( html )

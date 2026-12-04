@@ -599,7 +599,7 @@
 		b.addEventListener( 'click', function () {
 			save( box );
 		} );
-		box.appendChild( b );
+		( box.querySelector( '.gbv-box' ) || box ).appendChild( b );
 	}
 
 	var style = document.createElement( 'style' );
