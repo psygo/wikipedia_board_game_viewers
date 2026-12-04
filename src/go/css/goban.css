@@ -22,7 +22,7 @@
  * on ::before of custom collapsibles.
  *
  * Checked against the TemplateStyles sanitizer (see Docs.md for how). Besides the above, it rejects
- * :has(), :focus-visible, @container, text-wrap, pointer-events, var() in border-color (but not in
+ * :has(), :focus, @container, text-wrap, pointer-events, var() in border-color (but not in
  * the border shorthand, color, background or outline), and gradient colour stops with two positions.
  */
 .gbv {
@@ -556,7 +556,7 @@
 	background: var( --background-color-interactive-subtle--active, #dadde3 );
 }
 /* no focus ring after a click of the mouse: the optional key script marks the viewer gbv-mouse, and
-   takes the mark away when the Tab key is used (TemplateStyles rejects :focus-visible) */
+   takes the mark away when the Tab key is used (TemplateStyles rejects :focus) */
 .gbv-mouse .gbv-btn:focus {
 	outline: none;
 }
@@ -725,7 +725,7 @@ html.client-nojs .gbv-numbtn {
 	cursor: pointer;
 }
 .gbv-hn:hover,
-.gbv-hn:focus-visible {
+.gbv-hn:focus {
 	border-color: var( --color-progressive, #36c );
 	outline: none;
 }

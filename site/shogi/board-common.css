@@ -172,7 +172,7 @@
 	background: var( --background-color-interactive-subtle--active, #dadde3 );
 }
 /* no focus ring after a click of the mouse: the optional key script marks the viewer bv-mouse, and
-   takes the mark away when the Tab key is used (TemplateStyles rejects :focus-visible) */
+   takes the mark away when the Tab key is used (TemplateStyles rejects :focus) */
 .bv-mouse .bv-btn:focus {
 	outline: none;
 }
@@ -374,7 +374,7 @@ html.client-nojs .bv-bar {
 	cursor: pointer;
 }
 .bv-hn:hover,
-.bv-hn:focus-visible {
+.bv-hn:focus {
 	border-color: var( --color-progressive, #36c );
 	outline: none;
 }
