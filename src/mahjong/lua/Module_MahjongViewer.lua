@@ -35,6 +35,7 @@
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.json). Default no.
 --   history   yes/no: the moves as a column of nodes (a tree in one line) beside the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
+--   treesize  a number from 0.5 to 3: the scale of the tree of history. Default 1.
 --   jump      how many steps « and » skip, default 10; no: no « ».
 --   animation how long a tile takes to slide with the optional script board-animate.js: 300, 300ms, 0.3s or no.
 --   sound     yes/no: a short sound for each step, made by the optional script board-animate.js. Default no.

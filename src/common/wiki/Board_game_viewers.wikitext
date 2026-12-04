@@ -34,12 +34,14 @@ A 19×19 game, written as SGF.
 |sgf=<nowiki>(;GM[1]SZ[19]KM[5.5]PB[Black]PW[White];B[pd];W[dp];B[pp];W[dd];B[qf];W[nc];B[jj];W[jd])</nowiki>
 |width=48em
 |move=end
+|history=yes
 }}
 </syntaxhighlight>
 {{Goban viewer
 |sgf=<nowiki>(;GM[1]SZ[19]KM[5.5]PB[Black]PW[White];B[pd];W[dp];B[pp];W[dd];B[qf];W[nc];B[jj];W[jd])</nowiki>
 |width=48em
 |move=end
+|history=yes
 }}
 
 === Chess ===
@@ -51,12 +53,14 @@ The Ruy Lopez, Exchange Variation, written as PGN, shown at its last move: the p
 |pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1</nowiki>
 |move=end
 |width=40em
+|history=yes
 }}
 </syntaxhighlight>
 {{Chess game viewer
 |pgn=<nowiki>1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Bxc6 dxc6 5. O-O f6 6. d4 exd4 7. Nxd4 c5 8. Nb3 Qxd1 9. Rxd1</nowiki>
 |move=end
 |width=40em
+|history=yes
 }}
 
 === Shogi ===
@@ -67,11 +71,13 @@ A bishop exchange, written as USI: the captured bishops go to the hands.
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
 |width=54em
+|history=yes
 }}
 </syntaxhighlight>
 {{Shogi viewer
 |usi=<nowiki>position startpos moves 7g7f 3c3d 8h2b+ 3a2b</nowiki>
 |width=54em
+|history=yes
 }}
 
 === Xiangqi ===
@@ -82,11 +88,13 @@ A central cannon opening, with the moves in ICCS.
 {{Xiangqi viewer
 |iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
 |width=40em
+|history=yes
 }}
 </syntaxhighlight>
 {{Xiangqi viewer
 |iccs=<nowiki>h2e2 h9g7 h0g2 b9c7</nowiki>
 |width=40em
+|history=yes
 }}
 
 === Janggi ===
@@ -97,11 +105,13 @@ An opening, with the same coordinates as xiangqi.
 {{Janggi viewer
 |moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
 |width=40em
+|history=yes
 }}
 </syntaxhighlight>
 {{Janggi viewer
 |moves=<nowiki>e3e4 e6e5 b0c2 b9c7</nowiki>
 |width=40em
+|history=yes
 }}
 
 === Checkers ===
@@ -112,11 +122,13 @@ English draughts, written as PDN.
 {{Checkers viewer
 |pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
 |width=40em
+|history=yes
 }}
 </syntaxhighlight>
 {{Checkers viewer
 |pdn=<nowiki>1. 11-15 23-19 2. 8-11 22-17</nowiki>
 |width=40em
+|history=yes
 }}
 
 === Backgammon ===
@@ -127,11 +139,13 @@ Two turns, a checker at a time: the dice and then the moves.
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
 |width=47em
+|history=yes
 }}
 </syntaxhighlight>
 {{Backgammon viewer
 |moves=<nowiki>31: 8/5 6/5 41: 24/23 13/9</nowiki>
 |width=47em
+|history=yes
 }}
 
 === Mahjong ===
@@ -142,11 +156,13 @@ The start of a riichi round, from a log in the JSON of Tenhou's replays: a few d
 {{Mahjong viewer
 |log=<nowiki>{"name":["East","South","West","North"],"log":[[[0,0,0],[25000,25000,25000,25000],[41],[],[11,12,13,22,23,24,33,34,35,41,41,45,46],[27,47],[46,60],[14,15,16,25,26,28,36,37,38,42,42,43,44],[],[],[17,18,19,21,21,46,46,31,32,39,43,44,47],["46p4646"],[21],[11,12,13,15,16,17,25,26,27,36,37,38,45],[39],[60]]]}</nowiki>
 |width=54em
+|history=yes
 }}
 </syntaxhighlight>
 {{Mahjong viewer
 |log=<nowiki>{"name":["East","South","West","North"],"log":[[[0,0,0],[25000,25000,25000,25000],[41],[],[11,12,13,22,23,24,33,34,35,41,41,45,46],[27,47],[46,60],[14,15,16,25,26,28,36,37,38,42,42,43,44],[],[],[17,18,19,21,21,46,46,31,32,39,43,44,47],["46p4646"],[21],[11,12,13,15,16,17,25,26,27,36,37,38,45],[39],[60]]]}</nowiki>
 |width=54em
+|history=yes
 }}
 
 == Optional scripts ==
@@ -161,3 +177,4 @@ Without any script a viewer shows its first position and steps with the buttons.
 * A record is checked as it is read, with the rules of the game (how far, is stated in each module's documentation), so a record that shows is a game that could be played.
 * Every viewer's size is set by <code>width</code>, and it floats with <code>align</code>; under 960&nbsp;px wide it takes the column.
 * <code>download=yes</code> keeps the record in the page, and with the optional script (the arrow-key gadget) a button under the board saves it as a file: <code>.sgf</code> for Go, <code>.pgn</code> for chess, <code>.pdn</code> for checkers, <code>.usi</code> for shogi, <code>.json</code> for mahjong, <code>.txt</code> for xiangqi, janggi and backgammon. The file holds the record as it was given, with no conversion. The records are up to 60,000 characters.
+* <code>history=yes</code> adds a tree beside the board: a column of nodes, one for each position, with the move beside it (coordinate notation for chess, such as <code>e2e4</code>). With the optional script a click on a node goes to that position. <code>treesize=</code> (0.5 to 3) scales it. The tree follows the main line only.

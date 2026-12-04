@@ -30,6 +30,7 @@
 --   align     none (default), left, right or center.
 --   download  yes/no: the record (or position) as given is kept in the page and, with the optional script board-keys.js, a button saves it as a file (.usi). Default no.
 --   history   yes/no: the moves as a column of nodes (a tree in one line) beside the board (with the optional script board-keys.js, buttons that go to their position). Needs the buttons. Default no.
+--   treesize  a number from 0.5 to 3: the scale of the tree of history. Default 1.
 --   jump      how many moves « and » skip, default 10; no: no « ».
 --   hands     pieces (default): the pieces in hand drawn in two columns beside the board, White's at the top left and Black's at the
 --             bottom right (the other way round with flip=yes): a place for each kind, faded when there is none and with a count when

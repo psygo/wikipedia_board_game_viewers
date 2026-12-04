@@ -34,6 +34,7 @@
 --   align     none (default), left, right or center.
 --   download  yes/no: the record as given is kept in the page (data-record) and, with the optional script goban-keys.js, a button saves it as a .sgf file. Default no.
 --   history   yes/no: the moves as a column of nodes (a tree in one line) beside the board (with the optional script goban-keys.js, buttons that go to their position). Needs the buttons. Default no.
+--   treesize  a number from 0.5 to 3: the scale of the tree of history. Default 1.
 --   frame     yes/no: a frame like an image thumbnail's (border, padding, background) around the board and its caption. Default no.
 --   sound     yes/no: a short sound for each move (a lower one when stones are taken), made by the optional script board-animate.js. Default no.
 --   jump      how many moves « and » skip, default 10; no: no « ». The buttons ⏮ ⏭ (first and last
@@ -780,7 +781,12 @@ local MAXHIST = 400
 local function historyHtml( args, g, game, s0, interactive )
 	if not flag( args.history, false ) or not interactive then return '' end
 	if game.last > MAXHIST then fail( 'history=yes: the game has more than ' .. MAXHIST .. ' positions' ) end
-	local out = { '<div class="gbv-hist" role="group" aria-label="Moves">' }
+	local hs = trim( args.treesize )
+	if hs then
+		hs = tonumber( hs )
+		if not hs or hs < 0.5 or hs > 3 then fail( 'treesize=' .. tostring( args.treesize ) .. ': a number from 0.5 to 3' ) end
+	end
+	local out = { '<div class="gbv-hist"', hs and ( ' data-hs="' .. num( hs ) .. '"' ) or '', ' role="group" aria-label="Moves">' }
 	for s = 0, game.last do
 		local st, text, side = game.states[ s ], 'start', ''
 		if s > 0 then
@@ -912,7 +918,7 @@ local function build( args )
 	local caption = trim( args.caption )
 	local hist = historyHtml( args, g, game, s0, interactive )
 	local html = {
-		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', hist ~= '' and ' gbv-tree' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, downloadAttrs( args, text ), ' style="width:', width, ';', g.size, '">',
+		'<div class="gbv', align ~= 'none' and ( ' gbv-' .. align ) or '', boxed and ' gbv-boxed' or '', hist ~= '' and ' gbv-tree' or '', '"', flag( args.sound, false ) and ' data-sound="yes"' or '', autoplay, downloadAttrs( args, text ), ' style="width:', width, ';', g.size, hist:match( 'data%-hs="([%d.]+)"' ) and ( ';--hs:' .. hist:match( 'data%-hs="([%d.]+)"' ) ) or '', '">',
 		boxed and '<div class="gbv-box">' or '',
 		flag( args.info, true ) and header( root, args, interactive and game.states[ game.last ].number ) or '',
 		'<div class="gbv-frame">',

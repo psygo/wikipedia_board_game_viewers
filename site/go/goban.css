@@ -705,13 +705,13 @@ html.client-nojs .gbv-numbtn {
 /* a column of nodes in the board's frame, outside it on the right (room is made by the viewer's margin): a diamond
    for the start, a dot in the colour of the side that moved, the move beside it; the position shown is larger. */
 .gbv-tree {
-	margin-right: 7em;
-	max-width: calc( 100% - 7em );
+	margin-right: calc( 8.2em * var( --hs, 1 ) );
+	max-width: calc( 100% - 8.2em * var( --hs, 1 ) );
 }
 /* floated right: the tree is at the left of the board */
 .gbv-right.gbv-tree {
 	margin-right: 0;
-	margin-left: 8.4em;
+	margin-left: calc( 8.2em * var( --hs, 1 ) + 1.4em );
 }
 .gbv-right > .gbv-frame > .gbv-hist,
 .gbv-right > .gbv-box > .gbv-frame > .gbv-hist {
@@ -723,7 +723,7 @@ html.client-nojs .gbv-numbtn {
 @media ( max-width: 960px ) {
 	.gbv-right.gbv-tree {
 		margin-left: auto;
-		margin-right: 7em;
+		margin-right: calc( 8.2em * var( --hs, 1 ) );
 	}
 	.gbv-right > .gbv-frame > .gbv-hist,
 	.gbv-right > .gbv-box > .gbv-frame > .gbv-hist {
@@ -742,7 +742,7 @@ html.client-nojs .gbv-numbtn {
 	margin-left: 0.4em;
 	overflow-x: hidden;
 	overflow-y: auto;
-	font-size: 80%;
+	font-size: calc( 95% * var( --hs, 1 ) );
 	line-height: 1;
 }
 .gbv-hn {
@@ -755,10 +755,10 @@ html.client-nojs .gbv-numbtn {
 	white-space: nowrap;
 	color: var( --color-subtle, #54595d );
 	cursor: pointer;
-	background: linear-gradient( #a2a9b1, #a2a9b1 ) no-repeat 0.8em 0 / 2px 100%;
+	background: linear-gradient( #a2a9b1, #a2a9b1 ) no-repeat 0.85em 0 / 2px 100%;
 }
 .gbv-hn:first-child {
-	background-position: 0.8em 100%;
+	background-position: 0.85em 100%;
 	background-size: 2px 50%;
 }
 .gbv-hn:last-child {
@@ -767,8 +767,8 @@ html.client-nojs .gbv-numbtn {
 .gbv-hn::before {
 	content: '';
 	flex: none;
-	width: 0.9em;
-	height: 0.9em;
+	width: 1em;
+	height: 1em;
 	margin: 0 0.15em 0 0.2em;
 	box-sizing: border-box;
 	border: 1px solid var( --color-base, #202122 );
@@ -796,8 +796,8 @@ html.client-nojs .gbv-numbtn {
 	font-weight: bold;
 }
 .gbv-hcur::before {
-	width: 1.3em;
-	height: 1.3em;
-	margin: 0 0.0em 0 0;
+	width: 1.4em;
+	height: 1.4em;
+	margin: 0;
 	border: 2px solid var( --color-progressive, #36c );
 }

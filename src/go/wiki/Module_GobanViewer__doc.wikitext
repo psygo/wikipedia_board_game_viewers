@@ -66,6 +66,10 @@ One corner of a problem, with its solution to step through:
 |-
 | <code>download</code> || <code>yes</code> or <code>no</code>: keep the record in the page (up to 60,000 characters); with the optional script <code>goban-keys.js</code> a button under the board saves it as a <code>.sgf</code> file, as it was given. || no
 |-
+| <code>history</code> || <code>yes</code> or <code>no</code>: a tree beside the board (a column of nodes, one for each position, with the move beside it); with the optional script <code>goban-keys.js</code> a click on a node goes to that position. Needs the buttons. Up to 400 positions. Default <code>no</code>.
+|-
+| <code>treesize</code> || A number from 0.5 to 3: the scale of the tree of <code>history</code>. Default 1.
+|-
 | <code>jump</code> || How many moves « » skip, or <code>no</code> for no « ». Each button lists what changes on the board, on every move: « » cost about 900 bytes per move (more than doubling a long game), ⏮ ⏭ more as the game goes on. A board gets both when it stays under 200,000 bytes, else only « », else neither; a number given here keeps « » whatever their size: with <code>jump=10</code> a 268-move game is 416 KB of HTML, about 40% of the page's limit through the template. || 10
 |-
 | <code>comments</code> || <code>yes</code> or <code>no</code>: the record's comments (<code>C</code>) in a box under the board. || yes

@@ -498,7 +498,12 @@ local MAXHIST = 400
 function C.history( args, o )
 	if not C.flag( args.history, false ) or not o.interactive then return '' end
 	if o.last > MAXHIST then C.fail( 'history=yes: the game has more than ' .. MAXHIST .. ' positions' ) end
-	local out = { '<div class="bv-hist" role="group" aria-label="Moves">' }
+	local hs = C.trim( args.treesize )
+	if hs then
+		hs = tonumber( hs )
+		if not hs or hs < 0.5 or hs > 3 then C.fail( 'treesize=' .. tostring( args.treesize ) .. ': a number from 0.5 to 3' ) end
+	end
+	local out = { '<div class="bv-hist"', hs and ( ' data-hs="' .. C.num( hs ) .. '"' ) or '', ' role="group" aria-label="Moves">' }
 	for s = 0, o.last do
 		local text = s == 0 and 'start' or ( o.label and o.label( s ) ) or ( o.states[ s ] and o.states[ s ].text ) or tostring( s )
 		local side = ( s > 0 and o.first ) and ( ( s % 2 == 1 ) == ( o.first == 'light' ) and ' bv-hl' or ' bv-hd' ) or ''
@@ -511,7 +516,7 @@ end
 function C.viewer( o )
 	return table.concat( {
 		'<div class="bv ', o.game, o.align ~= 'none' and ( ' bv-' .. o.align ) or '', C.narrow( o.width, o.need ) and ' bv-lo' or '', ( o.history or '' ) ~= '' and ' bv-tree' or '',
-		'" style="width:', o.width, ';', C.tileStyle( o.wood ), '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', o.download or '', '>',
+		'" style="width:', o.width, ';', C.tileStyle( o.wood ), ( o.history or '' ) ~= '' and o.history:match( 'data%-hs="([%d.]+)"' ) and ( ';--hs:' .. o.history:match( 'data%-hs="([%d.]+)"' ) ) or '', '"', o.need and ( ' data-need="' .. C.num( o.need ) .. '"' ) or '', o.anim and ( ' data-anim="' .. o.anim .. '"' ) or '', o.sound and ' data-sound="yes"' or '', o.download or '', '>',
 		o.head or '',
 		'<div class="bv-frame"><div class="bv-board ', o.game, '-board', o.boardClass and ( ' ' .. o.boardClass ) or '', '" style="font-size:var(--t)">',
 		'<div class="bv-grid" role="img" aria-label="', o.label, '" style="width:', C.num( o.w ), 'em;height:', C.num( o.h ), 'em">',
