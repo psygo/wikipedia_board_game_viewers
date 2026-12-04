@@ -749,7 +749,7 @@
 			t = { box: box, row: row, main: [], all: [], cur: null, playing: false, lanes: false };
 			Array.prototype.forEach.call( row.querySelectorAll( '.' + P + '-hn' ), function ( el ) {
 				var s = parseInt( el.getAttribute( 'data-s' ), 10 );
-				t.main[ s ] = { s: s, id: -1, html: el.innerHTML, text: el.textContent, cls: el.className.replace( re, '' ), kids: [], parent: s > 0 ? t.main[ s - 1 ] : null, snap: null };
+				t.main[ s ] = { s: s, id: -1, el: el.cloneNode( true ), text: el.textContent, cls: el.className.replace( re, '' ), kids: [], parent: s > 0 ? t.main[ s - 1 ] : null, snap: null };
 				if ( s > 0 && t.main[ s - 1 ] ) {
 					t.main[ s - 1 ].kids.push( t.main[ s ] );
 				}
@@ -842,18 +842,19 @@
 		}
 		for ( i = 0; i < order.length; i++ ) {
 			n = order[ i ];
-			el = document.createElement( 'span' );
-			el.className = n.cls;
-			el.setAttribute( n.id < 0 ? 'data-s' : 'data-b', n.id < 0 ? n.s : n.id );
-			el.setAttribute( 'role', 'button' );
-			el.setAttribute( 'tabindex', '0' );
-			el.style.top = n.row * ROW + 'em';
-			el.style.left = n.lane * STEP + 'em';
+			// a node of the record: a copy of the one the module wrote (data-s, its text); one of the play: made here
 			if ( n.id < 0 ) {
-				el.innerHTML = n.html;
+				el = n.el.cloneNode( true );
 			} else {
+				el = document.createElement( 'span' );
+				el.setAttribute( 'data-b', n.id );
+				el.setAttribute( 'role', 'button' );
+				el.setAttribute( 'tabindex', '0' );
 				el.textContent = ( t.numbered ? depth( n ) + '. ' : '' ) + n.text;
 			}
+			el.className = n.cls;
+			el.style.top = n.row * ROW + 'em';
+			el.style.left = n.lane * STEP + 'em';
 			t.row.appendChild( el );
 		}
 	}
@@ -868,22 +869,20 @@
 		return d;
 	}
 
-	// the number in the bar of the viewer follows the play (the moves from the start), and goes back to the record's
+	// the number in the bar shown follows the play (the moves from the start); the bar it changed last (t.bar) gets the
+	// record's number back once it is hidden or the play has ended
 	function renumber( box, t ) {
-		var navs = box.querySelectorAll( '.' + P + '-nav' ), i, b, d = depth( t.cur );
-		for ( i = 0; i < navs.length; i++ ) {
-			b = navs[ i ].querySelector( '.' + P + '-bar b' );
-			if ( !b ) {
-				continue;
-			}
+		var nav = box.querySelector( '.' + P + '-nav:not(.mw-collapsed)' ), b = nav && nav.querySelector( '.' + P + '-bar b' );
+		if ( t.bar && ( t.bar !== b || !t.playing ) ) {
+			t.bar.textContent = t.bar.getAttribute( 'data-n0' );
+			t.bar = null;
+		}
+		if ( b && t.playing ) {
 			if ( b.getAttribute( 'data-n0' ) === null ) {
 				b.setAttribute( 'data-n0', b.textContent );
 			}
-			if ( !navs[ i ].classList.contains( 'mw-collapsed' ) ) {
-				b.textContent = t.playing ? d : b.getAttribute( 'data-n0' );
-			} else if ( b.textContent !== b.getAttribute( 'data-n0' ) ) {
-				b.textContent = b.getAttribute( 'data-n0' );
-			}
+			b.textContent = depth( t.cur );
+			t.bar = b;
 		}
 	}
 
@@ -1023,7 +1022,7 @@
 		if ( t.all.length >= MAXPLAY ) {
 			return;
 		}
-		n = { s: -1, id: t.all.length, text: d.label, html: null, cls: P + '-hn' + sideOf( t, p, d ), kids: [], parent: p, snap: d.snap };
+		n = { s: -1, id: t.all.length, text: d.label, el: null, cls: P + '-hn' + sideOf( t, p, d ), kids: [], parent: p, snap: d.snap };
 		t.all.push( n );
 		p.kids.push( n );
 		t.cur = n;
@@ -1045,10 +1044,12 @@
 
 	function setup( box ) {
 		var row = box.querySelector( '.' + P + '-hist' );
-		if ( !row || row.getAttribute( 'data-hs' ) ) {
+		// set up once: a property, not an attribute (data-hs is the module's treesize, and a copy of the viewer, which
+		// copies attributes, is set up again)
+		if ( !row || row.__setup ) {
 			return;
 		}
-		row.setAttribute( 'data-hs', '1' );
+		row.__setup = true;
 		model( box );
 		row.addEventListener( 'click', function ( e ) {
 			var t = e.target.closest ? e.target.closest( '.' + P + '-hn' ) : null;
@@ -1065,8 +1066,15 @@
 			}
 		} );
 		if ( window.MutationObserver ) {
-			new MutationObserver( function () {
-				var cur = mark( box );
+			new MutationObserver( function ( records ) {
+				var i, cur;
+				for ( i = 0; i < records.length && row.contains( records[ i ].target ); i++ ) {
+					// only the marks of the tree itself (mark() below): nothing to do
+				}
+				if ( i === records.length ) {
+					return;
+				}
+				cur = mark( box );
 				// keep the node of the position shown in view, inside the row only
 				if ( cur && row.scrollHeight > row.clientHeight ) {
 					var top = cur.offsetTop - ( cur.offsetParent === row ? 0 : row.offsetTop );
