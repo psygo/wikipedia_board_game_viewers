@@ -90,6 +90,15 @@
 	clip-path: polygon( 29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29% );
 	background: rgba( 255, 214, 51, 0.6 );
 }
+/* where the piece came from: a third of the size, so that it marks the point without hiding the board */
+.jv-hf {
+	width: 0.3733em;
+	height: 0.3733em;
+	margin: calc( 0.5em - 0.1867em );
+	width: calc( 2 * round( 0.1867em - 0.5px, 1px ) + 1px );
+	height: calc( 2 * round( 0.1867em - 0.5px, 1px ) + 1px );
+	margin: calc( round( down, 0.5em, 1px ) - round( 0.1867em - 0.5px, 1px ) );
+}
 /* a piece: an octagon of 2R + 1px, R = round( 0.46em - 0.5px, 1px ), centred on its intersection: a coloured
    octagon with a lighter one inside */
 .jv-p {

@@ -286,9 +286,9 @@ local function build( args )
 	local items = {}
 	for s = 1, last do
 		local st = states[ s ]
-		for _, sq in ipairs( st.from and { st.from, st.to } or {} ) do
+		for k, sq in ipairs( st.from and { st.from, st.to } or {} ) do
 			items[ #items + 1 ] = { born = s, died = s + 1 <= last and s + 1 or nil, draw = function( classes, id )
-				return '<span class="jv-h' .. attr( classes, id ) .. ' style="' .. xy( sq ) .. '"></span>'
+				return '<span class="jv-h' .. ( k == 1 and ' jv-hf' or '' ) .. attr( classes, id ) .. ' style="' .. xy( sq ) .. '"></span>'
 			end }
 		end
 	end

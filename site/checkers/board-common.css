@@ -354,33 +354,12 @@ html.client-nojs .bv-bar {
 /* a column of nodes in the board's frame, outside it on the right (room is made by the viewer's margin): a diamond
    for the start, a dot in the colour of the side that moved, the move beside it; the position shown is larger. */
 .bv-tree {
-	margin-right: calc( 8.2em * var( --hs, 1 ) );
-	max-width: calc( 100% - 8.2em * var( --hs, 1 ) );
+	margin-right: calc( 8.8em * var( --hs, 1 ) );
+	max-width: calc( 100% - 8.8em * var( --hs, 1 ) );
 }
-/* floated right: the tree is at the left of the board */
+/* floated right: the tree stays at the right of the board, so the viewer keeps room for it at its right */
 .bv-right.bv-tree {
-	margin-right: 0;
-	margin-left: calc( 8.2em * var( --hs, 1 ) + 1.4em );
-}
-.bv-right > .bv-frame > .bv-hist,
-.bv-right > .bv-box > .bv-frame > .bv-hist {
-	left: auto;
-	right: 100%;
-	margin-left: 0;
-	margin-right: 0.4em;
-}
-@media ( max-width: 960px ) {
-	.bv-right.bv-tree {
-		margin-left: auto;
-		margin-right: calc( 8.2em * var( --hs, 1 ) );
-	}
-	.bv-right > .bv-frame > .bv-hist,
-	.bv-right > .bv-box > .bv-frame > .bv-hist {
-		left: 100%;
-		right: auto;
-		margin-left: 0.4em;
-		margin-right: 0;
-	}
+	margin-right: calc( 8.8em * var( --hs, 1 ) );
 }
 .bv-hist {
 	position: absolute;
@@ -388,7 +367,7 @@ html.client-nojs .bv-bar {
 	bottom: 0;
 	left: 100%;
 	width: 8em;
-	margin-left: 0.4em;
+	margin-left: 1em;
 	overflow-x: hidden;
 	overflow-y: auto;
 	font-size: calc( 95% * var( --hs, 1 ) );
