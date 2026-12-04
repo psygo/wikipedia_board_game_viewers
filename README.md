@@ -95,52 +95,52 @@ Instead of pasting, `luajit tools/publish_wiki.lua` compares each page with its 
   </thead>
   <tbody>
     <tr>
-      <td><code>Module:SGF</code></td>
+      <td><a href="https://en.wikipedia.org/wiki/Module:SGF"><code>Module:SGF</code></a></td>
       <td><a href="src/go/lua/Module_SGF.lua"><code>src/go/lua/Module_SGF.lua</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>Module:SGF/doc</code></td>
+      <td><a href="https://en.wikipedia.org/wiki/Module:SGF/doc"><code>Module:SGF/doc</code></a></td>
       <td><a href="src/go/wiki/Module_SGF__doc.wikitext"><code>src/go/wiki/Module_SGF__doc.wikitext</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>Module:GobanViewer</code></td>
+      <td><a href="https://en.wikipedia.org/wiki/Module:GobanViewer"><code>Module:GobanViewer</code></a></td>
       <td><a href="src/go/lua/Module_GobanViewer.lua"><code>src/go/lua/Module_GobanViewer.lua</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>Module:GobanViewer/doc</code></td>
+      <td><a href="https://en.wikipedia.org/wiki/Module:GobanViewer/doc"><code>Module:GobanViewer/doc</code></a></td>
       <td><a href="src/go/wiki/Module_GobanViewer__doc.wikitext"><code>src/go/wiki/Module_GobanViewer__doc.wikitext</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>Module:GobanViewer/styles.css</code> (content model: Sanitized CSS)</td>
+      <td><a href="https://en.wikipedia.org/wiki/Module:GobanViewer/styles.css"><code>Module:GobanViewer/styles.css</code></a> (content model: Sanitized CSS)</td>
       <td><a href="src/go/css/goban.css"><code>src/go/css/goban.css</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>Template:Goban viewer</code></td>
+      <td><a href="https://en.wikipedia.org/wiki/Template:Goban_viewer"><code>Template:Goban viewer</code></a></td>
       <td><a href="src/go/wiki/Goban_viewer.wikitext"><code>src/go/wiki/Goban_viewer.wikitext</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td><code>MediaWiki:Gadget-GobanViewer.js</code> (an interface administrator only, with a line in <code>MediaWiki:Gadgets-definition</code>), or a user script such as <code>User:Fanaro009/GobanViewer.js</code>, loaded from <code>common.js</code></td>
+      <td><code>MediaWiki:Gadget-GobanViewer.js</code> (an interface administrator only, with a line in <a href="https://en.wikipedia.org/wiki/MediaWiki:Gadgets-definition"><code>MediaWiki:Gadgets-definition</code></a>), or a user script such as <a href="https://en.wikipedia.org/wiki/User:Fanaro009/GobanViewer.js"><code>User:Fanaro009/GobanViewer.js</code></a>, loaded from <code>common.js</code></td>
       <td><a href="src/go/js/goban-keys.js"><code>src/go/js/goban-keys.js</code></a></td>
       <td>yes</td>
     </tr>
     <tr>
-      <td>a user subpage, e.g. <code>User:Fanaro009/Goban viewer demo</code></td>
+      <td>a user subpage, e.g. <a href="https://en.wikipedia.org/wiki/User:Fanaro009/Goban_viewer_demo"><code>User:Fanaro009/Goban viewer demo</code></a></td>
       <td><a href="src/go/wiki/Goban_viewer_demo.wikitext"><code>src/go/wiki/Goban_viewer_demo.wikitext</code></a></td>
       <td>no: the demo article, made by <code>tools/build.lua</code></td>
     </tr>
     <tr>
-      <td>a user subpage, e.g. <code>User:Fanaro009/Ko fight</code></td>
+      <td>a user subpage, e.g. <a href="https://en.wikipedia.org/wiki/User:Fanaro009/Ko_fight"><code>User:Fanaro009/Ko fight</code></a></td>
       <td><a href="src/go/wiki/Ko_fight.wikitext"><code>src/go/wiki/Ko_fight.wikitext</code></a></td>
       <td>no: a copy of the article <a href="https://en.wikipedia.org/wiki/Ko_fight">Ko fight</a> whose diagram is a Goban viewer</td>
     </tr>
     <tr>
-      <td>a user subpage, e.g. <code>User:Fanaro009/Pinwheel Ko</code></td>
+      <td>a user subpage, e.g. <a href="https://en.wikipedia.org/wiki/User:Fanaro009/Pinwheel_Ko"><code>User:Fanaro009/Pinwheel Ko</code></a></td>
       <td><a href="src/go/wiki/Pinwheel_Ko.wikitext"><code>src/go/wiki/Pinwheel_Ko.wikitext</code></a></td>
       <td>no: a copy of the Sensei's Library page <a href="https://senseis.xmp.net/?PinwheelKo">Pinwheel Ko</a> whose diagrams are Goban viewers</td>
     </tr>
