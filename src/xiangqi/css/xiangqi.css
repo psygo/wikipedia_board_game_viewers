@@ -100,6 +100,8 @@
    the intersection, so that it shows round the piece that moved and where it came from */
 .xv-h {
 	position: absolute;
+	/* over the lines (written before it, with the same z-index), under the pieces */
+	z-index: 1;
 	width: 1.12em;
 	height: 1.12em;
 	margin: -0.06em;
@@ -107,7 +109,8 @@
 	height: calc( 2 * round( 0.56em - 0.5px, 1px ) + 1px );
 	margin: calc( round( down, 0.5em, 1px ) - round( 0.56em - 0.5px, 1px ) );
 	border-radius: 50%;
-	background: rgba( 255, 214, 51, 0.6 );
+	/* the yellow over the board's own colour, opaque: the lines under it do not show through */
+	background: linear-gradient( rgba( 255, 214, 51, 0.6 ), rgba( 255, 214, 51, 0.6 ) ), #cd9a5a;
 }
 /* where the piece came from: a third of the size, so that it marks the point without hiding the board */
 .xv-hf {

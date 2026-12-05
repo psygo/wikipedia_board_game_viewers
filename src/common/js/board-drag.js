@@ -1299,12 +1299,15 @@
 		'.bd-on .bv-grid :is(' + MARKS + '){visibility:hidden}' +
 		'.bd-on .bv-grid .bd-layer :is(' + MARKS + '){visibility:visible}' +
 		'.bd-on .sv-hands{display:none}' +
-		// no z-index: what the layer holds is stacked with the board's own lines, the marks under them, the pieces over
+		// no z-index: what the layer holds is stacked with the board's own lines, the marks under them (over them in xiangqi
+		// and janggi), the pieces over
 		'.bd-layer{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-user-select:none;user-select:none}' +
 		'.bd-on .bv-grid{touch-action:none}' +
 		'.bd-s,.bd-t,.bd-chc{position:absolute;width:1em;height:1em}' +
 		'.bd-s{background:rgba(255,214,51,.55)}' +
-		'.xv .bd-s,.jv .bd-s{width:1.12em;height:1.12em;margin:-.06em}' +
+		// over the lines, as the stylesheets put xv-h and jv-h (the layer comes after the lines), under the pieces, and
+		// opaque (the yellow over the board's colour) so that the lines do not show through
+		'.xv .bd-s,.jv .bd-s{z-index:1;width:1.12em;height:1.12em;margin:-.06em;background:linear-gradient(rgba(255,214,51,.55),rgba(255,214,51,.55)),#cd9a5a}' +
 		'.xv .bd-s{border-radius:50%}' +
 		'.jv .bd-s{clip-path:' + OCTAGON + '}' +
 		'.bd-t{z-index:3;cursor:pointer}' +
