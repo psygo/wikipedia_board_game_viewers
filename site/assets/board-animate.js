@@ -16,8 +16,8 @@
  * Mahjong draws a hand as one element: when a step swaps it for the next, the tiles of the two are compared, those
  * that stay put are left alone and the others are paired like pieces (a tile discarded slides from the hand to the
  * discards, the tile drawn into its place in the hand, its neighbours by one place).
- * A click that changes many pieces (⏮ ⏭) is not animated. Nothing is animated
- * for readers who prefer reduced motion.
+ * A click that changes many pieces (⏮ ⏭) is not animated. The slide stays for readers who prefer reduced motion:
+ * it shows which piece moved, as chess.com's slide does with that setting on (animation=no turns it off for a viewer).
  *
  * The slide is the Web Animations API on the CSS property translate, so it does not touch the pieces' own
  * transform (the shogi pieces of the second player are turned around by it) or their position.
@@ -35,8 +35,6 @@
 	if ( !window.MutationObserver || !document.documentElement.animate ) {
 		return;
 	}
-	var reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' );
-
 	function matches( el, selector ) {
 		var f = el.matches || el.msMatchesSelector;
 		return f ? f.call( el, selector ) : false;
@@ -148,7 +146,7 @@
 		var go = matches( all[ 0 ], STONE );
 		var ms = parseInt( box.getAttribute( 'data-anim' ), 10 );
 		ms = isNaN( ms ) ? DURATION : ms;
-		var late = go || ( reduce && reduce.matches ) ? 0 : ms * 0.7;
+		var late = go ? 0 : ms * 0.7;
 		// mahjong takes nothing: a draw or a call shows more tiles than it hides, and that is no capture
 		var taken = go ? all.length > 1 : !box.classList.contains( 'mj' ) && shown.length !== hidden.length;
 		tap( late, taken ? 700 : 1400, taken );
@@ -206,7 +204,7 @@
 			max = MAXTILES;
 		}
 		var first = shown[ 0 ] || hidden[ 0 ];
-		if ( ( reduce && reduce.matches ) || !first || shown.length > max || hidden.length > max + 1 || matches( first, STONE ) ) {
+		if ( !first || shown.length > max || hidden.length > max + 1 || matches( first, STONE ) ) {
 			return;
 		}
 		var usedShown = [];

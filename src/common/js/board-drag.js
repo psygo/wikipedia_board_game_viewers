@@ -1705,10 +1705,11 @@
 
 	// the pieces that moved slide from where they were (the same kind, the nearest)
 	function slide( S, before, after, rects ) {
-		var ms = parseInt( S.box.getAttribute( 'data-anim' ), 10 ), reduce = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+		// as board-animate.js, also for readers who prefer reduced motion
+		var ms = parseInt( S.box.getAttribute( 'data-anim' ), 10 );
 		var had = {}, has = {}, gone = [], added = [], pairs = [], usedG = [], usedA = [], sz = size( S );
 		ms = isNaN( ms ) ? 300 : ms;
-		if ( !ms || reduce || !document.documentElement.animate ) {
+		if ( !ms || !document.documentElement.animate ) {
 			return;
 		}
 		var attr = S.eng.draw ? 'data-slot' : 'data-sq';
